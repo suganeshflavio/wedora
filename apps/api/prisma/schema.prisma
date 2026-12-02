@@ -1,0 +1,923 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum UserGlobalRole {
+  SUPER_ADMIN
+  USER
+}
+
+enum OrganisationStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum GatewayKycStatus {
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum OrgMemberRole {
+  ORG_OWNER
+  ORG_ADMIN
+  EVENT_MANAGER
+}
+
+enum MemberStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+}
+
+enum BillingCycle {
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  CANCELLED
+}
+
+enum EventMemberRole {
+  EVENT_MANAGER
+  COUPLE
+}
+
+enum EventGuestRole {
+  GUEST
+  COUPLE
+}
+
+enum RsvpStatus {
+  INVITED
+  JOINED
+  DECLINED
+}
+
+enum GuestSide {
+  BRIDE
+  GROOM
+  BOTH
+  FRIENDS
+}
+
+enum EventGuestStatus {
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum Gender {
+  MAN
+  WOMAN
+  NON_BINARY
+  PREFER_NOT_TO_SAY
+}
+
+enum LookingFor {
+  MEN
+  WOMEN
+  EVERYONE
+}
+
+enum SwipeAction {
+  LIKE
+  SKIP
+}
+
+enum MatchStatus {
+  ACTIVE
+  UNMATCHED
+  BLOCKED
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  SYSTEM
+}
+
+enum GiftGoalVisibility {
+  PUBLIC
+  PRIVATE
+  ARCHIVED
+}
+
+enum ContributionStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentGateway {
+  RAZORPAY
+  CASHFREE
+}
+
+enum PaymentStatus {
+  CREATED
+  ATTEMPTED
+  CAPTURED
+  FAILED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum LedgerEntryType {
+  GROSS_CAPTURE
+  GATEWAY_FEE
+  PLATFORM_FEE
+  BENEFICIARY_SETTLEMENT
+  REFUND_DEBIT
+}
+
+enum LedgerDirection {
+  CREDIT
+  DEBIT
+}
+
+enum LedgerAccountBucket {
+  GATEWAY_ESCROW
+  PLATFORM_REVENUE
+  GATEWAY_COST
+  COUPLE_BENEFICIARY
+}
+
+enum NotificationType {
+  MATCH_CREATED
+  NEW_MESSAGE
+  GIFT_CONTRIBUTION
+  PAYMENT_RECEIPT
+  STAFF_INVITE
+  REPORT_UPDATE
+  SYSTEM
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
+
+enum ReportTargetType {
+  GUEST_PROFILE
+  CHAT_MESSAGE
+  CONTRIBUTION_MESSAGE
+  EVENT
+}
+
+enum ReportReason {
+  HARASSMENT
+  FAKE_PROFILE
+  UNDERAGE_SUSPECTED
+  SPAM
+  INAPPROPRIATE_CONTENT
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED_ACTION_TAKEN
+  DISMISSED
+}
+
+enum OtpPurpose {
+  LOGIN
+  ONBOARDING
+  VERIFY_PHONE
+}
+
+// ============================================================================
+// CORE IDENTITY & AUTHENTICATION
+// ============================================================================
+
+model User {
+  id                  String         @id @default(uuid()) @db.Uuid
+  mobileCountryCode   String         @default("+91") @map("mobile_country_code") @db.VarChar(8)
+  mobileNumber        String?        @unique @map("mobile_number") @db.VarChar(20)
+  email               String?        @unique @db.VarChar(255)
+  passwordHash        String?        @map("password_hash") @db.VarChar(255)
+  fullName            String?        @map("full_name") @db.VarChar(120)
+  avatarUrl           String?        @map("avatar_url") @db.Text
+  dateOfBirth         DateTime?      @map("date_of_birth") @db.Date
+  globalRole          UserGlobalRole @default(USER) @map("global_role")
+  isActive            Boolean        @default(true) @map("is_active")
+  dpdpConsentAt       DateTime?      @map("dpdp_consent_at")
+  dpdpConsentVersion  String?        @map("dpdp_consent_version") @db.VarChar(32)
+  lastLoginAt         DateTime?      @map("last_login_at")
+  deletedAt           DateTime?      @map("deleted_at")
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
+
+  authSessions          AuthSession[]
+  organisationMembers   OrganisationMember[] @relation("OrgMemberUser")
+  invitedOrgMembers     OrganisationMember[] @relation("OrgMemberInvitedBy")
+  eventMemberships      EventMember[]        @relation("EventMemberUser")
+  assignedEventMembers  EventMember[]        @relation("EventMemberAssignedBy")
+  createdInvitations    EventInvitation[]    @relation("InvitationCreator")
+  eventGuestEntries     EventGuest[]
+  createdGiftGoals      GiftGoal[]           @relation("GiftGoalCreator")
+  contributions         Contribution[]       @relation("UserContributions")
+  notifications         Notification[]
+  reportsFiled          UserReport[]         @relation("ReportReporterUser")
+  reportsReceived       UserReport[]         @relation("ReportReportedUser")
+  reportsReviewed       UserReport[]         @relation("ReportReviewerUser")
+  auditLogs             AuditLog[]           @relation("AuditLogActor")
+  platformSettingsSaved PlatformSetting[]    @relation("PlatformSettingUpdater")
+
+  @@index([globalRole, isActive])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model OtpChallenge {
+  id          String     @id @default(uuid()) @db.Uuid
+  mobileE164  String     @map("mobile_e164") @db.VarChar(24)
+  purpose     OtpPurpose @default(LOGIN)
+  otpHash     String     @map("otp_hash") @db.VarChar(255)
+  attempts    Int        @default(0)
+  maxAttempts Int        @default(5) @map("max_attempts")
+  ipAddress   String?    @map("ip_address") @db.VarChar(64)
+  expiresAt   DateTime   @map("expires_at")
+  verifiedAt  DateTime?  @map("verified_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  @@index([mobileE164, purpose, expiresAt])
+  @@map("otp_challenges")
+}
+
+model AuthSession {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  familyId            String    @map("family_id") @db.Uuid
+  refreshTokenHash    String    @unique @map("refresh_token_hash") @db.VarChar(255)
+  userAgent           String?   @map("user_agent") @db.VarChar(512)
+  ipAddress           String?   @map("ip_address") @db.VarChar(64)
+  expiresAt           DateTime  @map("expires_at")
+  revokedAt           DateTime? @map("revoked_at")
+  replacedBySessionId String?   @map("replaced_by_session_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@map("auth_sessions")
+}
+
+// ============================================================================
+// MULTI-TENANT ORGANISATIONS & SUBSCRIPTIONS
+// ============================================================================
+
+model Organisation {
+  id               String             @id @default(uuid()) @db.Uuid
+  name             String             @db.VarChar(150)
+  slug             String             @unique @db.VarChar(120)
+  legalName        String?            @map("legal_name") @db.VarChar(200)
+  gstin            String?            @db.VarChar(32)
+  supportEmail     String?            @map("support_email") @db.VarChar(255)
+  supportPhone     String?            @map("support_phone") @db.VarChar(24)
+  logoUrl          String?            @map("logo_url") @db.Text
+  status           OrganisationStatus @default(ACTIVE)
+  gatewayAccountId String?            @map("gateway_account_id") @db.VarChar(120)
+  gatewayKycStatus GatewayKycStatus   @default(NOT_STARTED) @map("gateway_kyc_status")
+  settingsJson     Json?              @map("settings_json")
+  deletedAt        DateTime?          @map("deleted_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+
+  members       OrganisationMember[]
+  subscriptions Subscription[]
+  events        Event[]
+  eventMembers  EventMember[]
+  invitations   EventInvitation[]
+  eventGuests   EventGuest[]
+  guestProfiles GuestProfile[]
+  guestBlocks   GuestBlock[]
+  likes         Like[]
+  matches       Match[]
+  conversations Conversation[]
+  messages      Message[]
+  giftGoals     GiftGoal[]
+  contributions Contribution[]
+  payments      Payment[]
+  ledgerEntries PaymentLedgerEntry[]
+  notifications Notification[]
+  reports       UserReport[]
+  auditLogs     AuditLog[]
+
+  @@index([status, deletedAt])
+  @@map("organisations")
+}
+
+model OrganisationMember {
+  id              String        @id @default(uuid()) @db.Uuid
+  organisationId  String        @map("organisation_id") @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  role            OrgMemberRole
+  status          MemberStatus  @default(INVITED)
+  invitedByUserId String?       @map("invited_by_user_id") @db.Uuid
+  joinedAt        DateTime?     @map("joined_at")
+  deletedAt       DateTime?     @map("deleted_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  user         User         @relation("OrgMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy    User?        @relation("OrgMemberInvitedBy", fields: [invitedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([organisationId, userId])
+  @@index([userId, status])
+  @@index([organisationId, role, status])
+  @@map("organisation_members")
+}
+
+model SubscriptionPlan {
+  id                String   @id @default(uuid()) @db.Uuid
+  code              String   @unique @db.VarChar(60)
+  name              String   @db.VarChar(120)
+  description       String?  @db.Text
+  monthlyPricePaise Int      @map("monthly_price_paise")
+  annualPricePaise  Int      @map("annual_price_paise")
+  maxEventsPerYear  Int      @map("max_events_per_year")
+  maxGuestsPerEvent Int      @map("max_guests_per_event")
+  featuresJson      Json     @map("features_json")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  subscriptions Subscription[]
+
+  @@map("subscription_plans")
+}
+
+model Subscription {
+  id                    String             @id @default(uuid()) @db.Uuid
+  organisationId        String             @map("organisation_id") @db.Uuid
+  planId                String             @map("plan_id") @db.Uuid
+  status                SubscriptionStatus @default(TRIAL)
+  billingCycle          BillingCycle       @default(ANNUAL) @map("billing_cycle")
+  currentPeriodStart    DateTime           @map("current_period_start")
+  currentPeriodEnd      DateTime           @map("current_period_end")
+  gatewaySubscriptionId String?            @map("gateway_subscription_id") @db.VarChar(120)
+  cancelAtPeriodEnd     Boolean            @default(false) @map("cancel_at_period_end")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+
+  organisation Organisation     @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  plan         SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([organisationId, status])
+  @@map("subscriptions")
+}
+
+// ============================================================================
+// WEDDING EVENTS & QR INVITATIONS
+// ============================================================================
+
+model Event {
+  id                           String      @id @default(uuid()) @db.Uuid
+  organisationId               String      @map("organisation_id") @db.Uuid
+  slug                         String      @unique @db.VarChar(140)
+  title                        String      @db.VarChar(180)
+  coupleNames                  String      @map("couple_names") @db.VarChar(180)
+  brideName                    String?     @map("bride_name") @db.VarChar(100)
+  groomName                    String?     @map("groom_name") @db.VarChar(100)
+  weddingDate                  DateTime    @map("wedding_date")
+  venueName                    String?     @map("venue_name") @db.VarChar(200)
+  venueCity                    String?     @map("venue_city") @db.VarChar(100)
+  coverImageUrl                String?     @map("cover_image_url") @db.Text
+  storyText                    String?     @map("story_text") @db.Text
+  status                       EventStatus @default(DRAFT)
+  matchmakingEnabled           Boolean     @default(true) @map("matchmaking_enabled")
+  giftsEnabled                 Boolean     @default(true) @map("gifts_enabled")
+  coupleBeneficiaryAccountId   String?     @map("couple_beneficiary_account_id") @db.VarChar(120)
+  platformFeeBps               Int         @default(200) @map("platform_fee_bps")
+  settingsJson                 Json?       @map("settings_json")
+  deletedAt                    DateTime?   @map("deleted_at")
+  createdAt                    DateTime    @default(now()) @map("created_at")
+  updatedAt                    DateTime    @updatedAt @map("updated_at")
+
+  organisation  Organisation       @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  eventMembers  EventMember[]
+  invitations   EventInvitation[]
+  eventGuests   EventGuest[]
+  guestProfiles GuestProfile[]
+  guestBlocks   GuestBlock[]
+  likes         Like[]
+  matches       Match[]
+  conversations Conversation[]
+  messages      Message[]
+  giftGoals     GiftGoal[]
+  contributions Contribution[]
+  payments      Payment[]
+  ledgerEntries PaymentLedgerEntry[]
+  notifications Notification[]
+  reports       UserReport[]
+  auditLogs     AuditLog[]
+
+  @@index([organisationId, status, deletedAt])
+  @@index([weddingDate])
+  @@map("events")
+}
+
+model EventMember {
+  id               String          @id @default(uuid()) @db.Uuid
+  organisationId   String          @map("organisation_id") @db.Uuid
+  eventId          String          @map("event_id") @db.Uuid
+  userId           String          @map("user_id") @db.Uuid
+  role             EventMemberRole
+  assignedByUserId String?         @map("assigned_by_user_id") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user         User         @relation("EventMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  assignedBy   User?        @relation("EventMemberAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([eventId, userId, role])
+  @@index([organisationId, eventId])
+  @@index([userId])
+  @@map("event_members")
+}
+
+model EventInvitation {
+  id              String    @id @default(uuid()) @db.Uuid
+  organisationId  String    @map("organisation_id") @db.Uuid
+  eventId         String    @map("event_id") @db.Uuid
+  token           String    @unique @db.VarChar(96)
+  label           String    @db.VarChar(120)
+  qrImageUrl      String?   @map("qr_image_url") @db.Text
+  maxUses         Int?      @map("max_uses")
+  usesCount       Int       @default(0) @map("uses_count")
+  expiresAt       DateTime? @map("expires_at")
+  isActive        Boolean   @default(true) @map("is_active")
+  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation("InvitationCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  eventGuests  EventGuest[]
+
+  @@index([organisationId, eventId, isActive])
+  @@map("event_invitations")
+}
+
+// ============================================================================
+// GUEST PARTICIPATION & WEDORA CONNECT MATCHMAKING (18+ OPT-IN, EVENT-SCOPED)
+// ============================================================================
+
+model EventGuest {
+  id                   String           @id @default(uuid()) @db.Uuid
+  organisationId       String           @map("organisation_id") @db.Uuid
+  eventId              String           @map("event_id") @db.Uuid
+  userId               String           @map("user_id") @db.Uuid
+  invitationId         String?          @map("invitation_id") @db.Uuid
+  role                 EventGuestRole   @default(GUEST)
+  rsvpStatus           RsvpStatus       @default(JOINED) @map("rsvp_status")
+  guestSide            GuestSide        @default(BOTH) @map("guest_side")
+  matchmakingOptIn     Boolean          @default(false) @map("matchmaking_opt_in")
+  matchmakingConsentAt DateTime?        @map("matchmaking_consent_at")
+  ageVerified18Plus    Boolean          @default(false) @map("age_verified_18_plus")
+  status               EventGuestStatus @default(ACTIVE)
+  joinedAt             DateTime         @default(now()) @map("joined_at")
+  deletedAt            DateTime?        @map("deleted_at")
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+
+  organisation Organisation     @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invitation   EventInvitation? @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+
+  profile          GuestProfile?
+  blocksInitiated  GuestBlock[]   @relation("GuestBlocksInitiated")
+  blocksReceived   GuestBlock[]   @relation("GuestBlocksReceived")
+  likesSent        Like[]         @relation("LikesSent")
+  likesReceived    Like[]         @relation("LikesReceived")
+  matchesAsA       Match[]        @relation("MatchGuestA")
+  matchesAsB       Match[]        @relation("MatchGuestB")
+  unmatchedMatches Match[]        @relation("MatchUnmatchedBy")
+  messagesSent     Message[]      @relation("MessageSender")
+  contributions    Contribution[] @relation("GuestContributions")
+  reportsFiled     UserReport[]   @relation("ReportReporterGuest")
+  reportsReceived  UserReport[]   @relation("ReportReportedGuest")
+
+  @@unique([eventId, userId])
+  @@index([organisationId, eventId, status, matchmakingOptIn])
+  @@index([userId])
+  @@map("event_guests")
+}
+
+model GuestProfile {
+  id                String     @id @default(uuid()) @db.Uuid
+  organisationId    String     @map("organisation_id") @db.Uuid
+  eventId           String     @map("event_id") @db.Uuid
+  eventGuestId      String     @unique @map("event_guest_id") @db.Uuid
+  displayName       String     @map("display_name") @db.VarChar(80)
+  age               Int
+  gender            Gender
+  lookingFor        LookingFor @map("looking_for")
+  bio               String?     @db.VarChar(500)
+  city              String?     @db.VarChar(100)
+  occupation        String?     @db.VarChar(120)
+  interests         String[]    @default([])
+  photosJson        Json        @default("[]") @map("photos_json")
+  preferredMinAge   Int         @default(18) @map("preferred_min_age")
+  preferredMaxAge   Int         @default(99) @map("preferred_max_age")
+  preferredSides    GuestSide[] @default([]) @map("preferred_sides")
+  showInDiscovery   Boolean     @default(true) @map("show_in_discovery")
+  showAge           Boolean     @default(true) @map("show_age")
+  isProfileComplete Boolean    @default(false) @map("is_profile_complete")
+  deletedAt         DateTime?  @map("deleted_at")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventGuest   EventGuest   @relation(fields: [eventGuestId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId, eventId, showInDiscovery, isProfileComplete])
+  @@map("guest_profiles")
+}
+
+model GuestBlock {
+  id                  String   @id @default(uuid()) @db.Uuid
+  organisationId      String   @map("organisation_id") @db.Uuid
+  eventId             String   @map("event_id") @db.Uuid
+  blockerEventGuestId String   @map("blocker_event_guest_id") @db.Uuid
+  blockedEventGuestId String   @map("blocked_event_guest_id") @db.Uuid
+  reason              String?  @db.VarChar(255)
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  blocker      EventGuest   @relation("GuestBlocksInitiated", fields: [blockerEventGuestId], references: [id], onDelete: Cascade)
+  blocked      EventGuest   @relation("GuestBlocksReceived", fields: [blockedEventGuestId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, blockerEventGuestId, blockedEventGuestId])
+  @@index([organisationId, eventId])
+  @@map("guest_blocks")
+}
+
+model Like {
+  id               String      @id @default(uuid()) @db.Uuid
+  organisationId   String      @map("organisation_id") @db.Uuid
+  eventId          String      @map("event_id") @db.Uuid
+  fromEventGuestId String      @map("from_event_guest_id") @db.Uuid
+  toEventGuestId   String      @map("to_event_guest_id") @db.Uuid
+  action           SwipeAction
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  fromGuest    EventGuest   @relation("LikesSent", fields: [fromEventGuestId], references: [id], onDelete: Cascade)
+  toGuest      EventGuest   @relation("LikesReceived", fields: [toEventGuestId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, fromEventGuestId, toEventGuestId])
+  @@index([organisationId, eventId, toEventGuestId, action])
+  @@map("likes")
+}
+
+model Match {
+  id                 String      @id @default(uuid()) @db.Uuid
+  organisationId     String      @map("organisation_id") @db.Uuid
+  eventId            String      @map("event_id") @db.Uuid
+  guestAId           String      @map("guest_a_id") @db.Uuid
+  guestBId           String      @map("guest_b_id") @db.Uuid
+  status             MatchStatus @default(ACTIVE)
+  matchedAt          DateTime    @default(now()) @map("matched_at")
+  unmatchedAt        DateTime?   @map("unmatched_at")
+  unmatchedByGuestId String?     @map("unmatched_by_guest_id") @db.Uuid
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guestA       EventGuest   @relation("MatchGuestA", fields: [guestAId], references: [id], onDelete: Cascade)
+  guestB       EventGuest   @relation("MatchGuestB", fields: [guestBId], references: [id], onDelete: Cascade)
+  unmatchedBy  EventGuest?  @relation("MatchUnmatchedBy", fields: [unmatchedByGuestId], references: [id], onDelete: SetNull)
+  conversation Conversation?
+
+  @@unique([eventId, guestAId, guestBId])
+  @@index([organisationId, eventId, status])
+  @@map("matches")
+}
+
+model Conversation {
+  id                 String    @id @default(uuid()) @db.Uuid
+  organisationId     String    @map("organisation_id") @db.Uuid
+  eventId            String    @map("event_id") @db.Uuid
+  matchId            String    @unique @map("match_id") @db.Uuid
+  lastMessageAt      DateTime? @map("last_message_at")
+  lastMessagePreview String?   @map("last_message_preview") @db.VarChar(160)
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  match        Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  messages     Message[]
+
+  @@index([organisationId, eventId, lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id                 String      @id @default(uuid()) @db.Uuid
+  organisationId     String      @map("organisation_id") @db.Uuid
+  eventId            String      @map("event_id") @db.Uuid
+  conversationId     String      @map("conversation_id") @db.Uuid
+  senderEventGuestId String      @map("sender_event_guest_id") @db.Uuid
+  messageType        MessageType @default(TEXT) @map("message_type")
+  body               String      @db.Text
+  attachmentKey      String?     @map("attachment_key") @db.Text
+  readAt             DateTime?   @map("read_at")
+  deletedAt          DateTime?   @map("deleted_at")
+  createdAt          DateTime    @default(now()) @map("created_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       EventGuest   @relation("MessageSender", fields: [senderEventGuestId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([organisationId, eventId])
+  @@map("messages")
+}
+
+// ============================================================================
+// WEDORA DREAMS: GIFT GOALS, CONTRIBUTIONS & AUDITABLE PAYMENT LEDGER
+// ============================================================================
+
+model GiftGoal {
+  id                   String             @id @default(uuid()) @db.Uuid
+  organisationId       String             @map("organisation_id") @db.Uuid
+  eventId              String             @map("event_id") @db.Uuid
+  createdByUserId      String?            @map("created_by_user_id") @db.Uuid
+  title                String             @db.VarChar(160)
+  description          String?            @db.Text
+  category             String?            @db.VarChar(80)
+  coverImageUrl        String?            @map("cover_image_url") @db.Text
+  targetAmountPaise    Int                @map("target_amount_paise")
+  collectedAmountPaise Int                @default(0) @map("collected_amount_paise")
+  currency             String             @default("INR") @db.VarChar(3)
+  visibility           GiftGoalVisibility @default(PUBLIC)
+  isPublished          Boolean            @default(false) @map("is_published")
+  publishedAt          DateTime?          @map("published_at")
+  sortOrder            Int                @default(0) @map("sort_order")
+  isCompleted          Boolean            @default(false) @map("is_completed")
+  deletedAt            DateTime?          @map("deleted_at")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
+
+  organisation  Organisation   @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdBy     User?          @relation("GiftGoalCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  contributions Contribution[]
+
+  @@index([organisationId, eventId, isPublished, visibility, deletedAt])
+  @@map("gift_goals")
+}
+
+model Contribution {
+  id                      String             @id @default(uuid()) @db.Uuid
+  organisationId          String             @map("organisation_id") @db.Uuid
+  eventId                 String             @map("event_id") @db.Uuid
+  giftGoalId              String             @map("gift_goal_id") @db.Uuid
+  contributorUserId       String?            @map("contributor_user_id") @db.Uuid
+  contributorEventGuestId String?            @map("contributor_event_guest_id") @db.Uuid
+  contributorName         String             @map("contributor_name") @db.VarChar(120)
+  contributorEmail        String?            @map("contributor_email") @db.VarChar(255)
+  contributorMobile       String?            @map("contributor_mobile") @db.VarChar(24)
+  message                 String?            @db.VarChar(500)
+  isMessagePublic         Boolean            @default(true) @map("is_message_public")
+  isAnonymous             Boolean            @default(false) @map("is_anonymous")
+  grossAmountPaise        Int                @map("gross_amount_paise")
+  platformFeePaise        Int                @map("platform_fee_paise")
+  gatewayFeePaise         Int                @default(0) @map("gateway_fee_paise")
+  netBeneficiaryPaise     Int                @map("net_beneficiary_paise")
+  refundedAmountPaise     Int                @default(0) @map("refunded_amount_paise")
+  currency                String             @default("INR") @db.VarChar(3)
+  status                  ContributionStatus @default(PENDING)
+  receiptNumber           String?            @unique @map("receipt_number") @db.VarChar(64)
+  receiptUrl              String?            @map("receipt_url") @db.Text
+  idempotencyKey          String             @unique @map("idempotency_key") @db.VarChar(128)
+  createdAt               DateTime           @default(now()) @map("created_at")
+  updatedAt               DateTime           @updatedAt @map("updated_at")
+
+  organisation     Organisation         @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event            Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  giftGoal         GiftGoal             @relation(fields: [giftGoalId], references: [id], onDelete: Restrict)
+  contributorUser  User?                @relation("UserContributions", fields: [contributorUserId], references: [id], onDelete: SetNull)
+  contributorGuest EventGuest?          @relation("GuestContributions", fields: [contributorEventGuestId], references: [id], onDelete: SetNull)
+  payments         Payment[]
+  ledgerEntries    PaymentLedgerEntry[]
+
+  @@index([organisationId, eventId, status])
+  @@index([giftGoalId, status])
+  @@map("contributions")
+}
+
+model Payment {
+  id                String         @id @default(uuid()) @db.Uuid
+  organisationId    String         @map("organisation_id") @db.Uuid
+  eventId           String         @map("event_id") @db.Uuid
+  contributionId    String         @map("contribution_id") @db.Uuid
+  gateway           PaymentGateway
+  gatewayOrderId    String         @unique @map("gateway_order_id") @db.VarChar(128)
+  gatewayPaymentId  String?        @unique @map("gateway_payment_id") @db.VarChar(128)
+  gatewaySignature  String?        @map("gateway_signature") @db.VarChar(256)
+  gatewayTransferId String?        @map("gateway_transfer_id") @db.VarChar(128)
+  gatewayRefundId   String?        @unique @map("gateway_refund_id") @db.VarChar(128)
+  amountPaise       Int            @map("amount_paise")
+  refundedAmountPaise Int          @default(0) @map("refunded_amount_paise")
+  currency          String         @default("INR") @db.VarChar(3)
+  status            PaymentStatus  @default(CREATED)
+  failureCode       String?        @map("failure_code") @db.VarChar(80)
+  failureReason     String?        @map("failure_reason") @db.VarChar(255)
+  refundReason      String?        @map("refund_reason") @db.VarChar(255)
+  rawOrderPayload   Json?          @map("raw_order_payload")
+  feeBreakupJson    Json?          @map("fee_breakup_json")
+  verifiedAt        DateTime?      @map("verified_at")
+  refundedAt        DateTime?      @map("refunded_at")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  organisation  Organisation         @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event         Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  contribution  Contribution         @relation(fields: [contributionId], references: [id], onDelete: Restrict)
+  ledgerEntries PaymentLedgerEntry[]
+
+  @@index([organisationId, eventId, status])
+  @@index([contributionId])
+  @@map("payments")
+}
+
+model PaymentWebhookEvent {
+  id              String         @id @default(uuid()) @db.Uuid
+  gateway         PaymentGateway
+  gatewayEventId  String         @unique @map("gateway_event_id") @db.VarChar(160)
+  eventType       String         @map("event_type") @db.VarChar(120)
+  signatureValid  Boolean        @map("signature_valid")
+  payload         Json
+  processedAt     DateTime?      @map("processed_at")
+  processingError String?        @map("processing_error") @db.Text
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  @@index([gateway, eventType, createdAt])
+  @@map("payment_webhook_events")
+}
+
+model PaymentLedgerEntry {
+  id                 String              @id @default(uuid()) @db.Uuid
+  organisationId     String              @map("organisation_id") @db.Uuid
+  eventId            String              @map("event_id") @db.Uuid
+  paymentId          String              @map("payment_id") @db.Uuid
+  contributionId     String              @map("contribution_id") @db.Uuid
+  entryType          LedgerEntryType     @map("entry_type")
+  direction          LedgerDirection
+  amountPaise        Int                 @map("amount_paise")
+  accountBucket      LedgerAccountBucket @map("account_bucket")
+  gatewayReferenceId String?             @map("gateway_reference_id") @db.VarChar(128)
+  description        String              @db.VarChar(255)
+  createdAt          DateTime            @default(now()) @map("created_at")
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  payment      Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  contribution Contribution @relation(fields: [contributionId], references: [id], onDelete: Restrict)
+
+  @@index([organisationId, eventId, createdAt])
+  @@index([paymentId])
+  @@index([contributionId])
+  @@map("payment_ledger_entries")
+}
+
+// ============================================================================
+// NOTIFICATIONS, SAFETY REPORTS, AUDIT LOGS & PLATFORM SETTINGS
+// ============================================================================
+
+model Notification {
+  id              String              @id @default(uuid()) @db.Uuid
+  organisationId  String?             @map("organisation_id") @db.Uuid
+  eventId         String?             @map("event_id") @db.Uuid
+  recipientUserId String              @map("recipient_user_id") @db.Uuid
+  type            NotificationType
+  channel         NotificationChannel @default(IN_APP)
+  title           String              @db.VarChar(160)
+  body            String              @db.Text
+  dataJson        Json?               @map("data_json")
+  readAt          DateTime?           @map("read_at")
+  sentAt          DateTime?           @map("sent_at")
+  createdAt       DateTime            @default(now()) @map("created_at")
+
+  organisation  Organisation? @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event         Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  recipientUser User          @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([recipientUserId, readAt, createdAt])
+  @@index([organisationId, eventId])
+  @@map("notifications")
+}
+
+model UserReport {
+  id                   String           @id @default(uuid()) @db.Uuid
+  organisationId       String           @map("organisation_id") @db.Uuid
+  eventId              String?          @map("event_id") @db.Uuid
+  reporterUserId       String           @map("reporter_user_id") @db.Uuid
+  reporterEventGuestId String?          @map("reporter_event_guest_id") @db.Uuid
+  reportedUserId       String?          @map("reported_user_id") @db.Uuid
+  reportedEventGuestId String?          @map("reported_event_guest_id") @db.Uuid
+  targetType           ReportTargetType @map("target_type")
+  targetId             String           @map("target_id") @db.Uuid
+  reason               ReportReason
+  details              String?          @db.Text
+  status               ReportStatus     @default(OPEN)
+  reviewedByUserId     String?          @map("reviewed_by_user_id") @db.Uuid
+  resolutionNotes      String?          @map("resolution_notes") @db.Text
+  resolvedAt           DateTime?        @map("resolved_at")
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+
+  organisation  Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  event         Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  reporterUser  User         @relation("ReportReporterUser", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reporterGuest EventGuest?  @relation("ReportReporterGuest", fields: [reporterEventGuestId], references: [id], onDelete: SetNull)
+  reportedUser  User?        @relation("ReportReportedUser", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  reportedGuest EventGuest?  @relation("ReportReportedGuest", fields: [reportedEventGuestId], references: [id], onDelete: SetNull)
+  reviewedBy    User?        @relation("ReportReviewerUser", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([organisationId, eventId])
+  @@map("user_reports")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organisationId String?  @map("organisation_id") @db.Uuid
+  eventId        String?  @map("event_id") @db.Uuid
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  actorRole      String   @map("actor_role") @db.VarChar(40)
+  action         String   @db.VarChar(100)
+  entityType     String   @map("entity_type") @db.VarChar(80)
+  entityId       String?  @map("entity_id") @db.VarChar(120)
+  metadataJson   Json?    @map("metadata_json")
+  ipAddress      String?  @map("ip_address") @db.VarChar(64)
+  userAgent      String?  @map("user_agent") @db.VarChar(512)
+  requestId      String?  @map("request_id") @db.VarChar(64)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+  event        Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  actorUser    User?         @relation("AuditLogActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organisationId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model PlatformSetting {
+  id              String   @id @default(uuid()) @db.Uuid
+  key             String   @unique @db.VarChar(100)
+  valueJson       Json     @map("value_json")
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  updatedByUser User? @relation("PlatformSettingUpdater", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@map("platform_settings")
+}

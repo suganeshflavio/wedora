@@ -1,0 +1,26 @@
+{
+  "name": "wedora-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wedora — Multi-Tenant Indian Wedding Experience Platform (Wedora Connect & Wedora Dreams)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@wedora/api run dev",
+    "dev:web": "npm --workspace=@wedora/web run dev",
+    "build:packages": "npm --workspace=@wedora/shared-types run build && npm --workspace=@wedora/validation run build",
+    "build:api": "npm --workspace=@wedora/api run build",
+    "build:web": "npm --workspace=@wedora/web run build",
+    "build": "npm run build:packages && npm run build:api && npm run build:web",
+    "typecheck": "npm --workspace=@wedora/shared-types run typecheck && npm --workspace=@wedora/validation run typecheck && npm --workspace=@wedora/api run typecheck && npm --workspace=@wedora/web run typecheck",
+    "lint": "npm --workspace=@wedora/web run lint",
+    "prisma:validate": "npm --workspace=@wedora/api run prisma:validate",
+    "prisma:generate": "npm --workspace=@wedora/api run prisma:generate"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

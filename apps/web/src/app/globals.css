@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #FAF7F2;
+  --bg-subtle: #F4F0E5;
+  --bg-surface: #FFFFFF;
+  --bg-surface-tinted: #FDFBF7;
+  --border-subtle: #E8DFCF;
+  --border-gold: #C9AE6E;
+  --text-primary: #28231F;
+  --text-secondary: #5F554C;
+  --text-muted: #8C7F73;
+  --brand-primary: #9B6B43;
+  --brand-primary-hover: #845935;
+  --brand-secondary: #7D263D;
+  --brand-secondary-hover: #631C2F;
+  --brand-gold: #AA8B48;
+  --brand-gold-light: #D6BA77;
+  --brand-gold-deep: #846729;
+  --brand-accent: #D9B77E;
+  --shadow-soft: 0 10px 30px -12px rgba(40, 35, 31, 0.1);
+  --shadow-gold: 0 12px 32px -12px rgba(170, 139, 72, 0.22);
+}
+
+.dark {
+  --bg-canvas: #120E0C;
+  --bg-subtle: #1A1411;
+  --bg-surface: #211A16;
+  --bg-surface-tinted: #2A211C;
+  --border-subtle: #3A2F28;
+  --border-gold: #9B7E3E;
+  --text-primary: #F6F1E7;
+  --text-secondary: #CFC3B2;
+  --text-muted: #9A8D7D;
+  --brand-primary: #C89D66;
+  --brand-primary-hover: #D9B77E;
+  --brand-secondary: #B23A58;
+  --brand-secondary-hover: #C94B6A;
+  --brand-gold: #D6BA77;
+  --brand-gold-light: #EAD39C;
+  --brand-gold-deep: #AA8B48;
+  --brand-accent: #E5CA88;
+  --shadow-soft: 0 16px 40px -14px rgba(0, 0, 0, 0.55);
+  --shadow-gold: 0 14px 34px -12px rgba(214, 186, 119, 0.16);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-subtle: var(--bg-subtle);
+  --color-surface: var(--bg-surface);
+  --color-surface-tinted: var(--bg-surface-tinted);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-gold: var(--border-gold);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-secondary: var(--brand-secondary);
+  --color-secondary-hover: var(--brand-secondary-hover);
+  --color-gold: var(--brand-gold);
+  --color-gold-light: var(--brand-gold-light);
+  --color-gold-deep: var(--brand-gold-deep);
+  --color-accent: var(--brand-accent);
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 220ms ease, color 220ms ease;
+  -webkit-font-smoothing: antialiased;
+}

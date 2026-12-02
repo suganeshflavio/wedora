@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Wedora logo light">
+  <defs>
+    <linearGradient id="wedoraGold" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#E7CD8E" />
+      <stop offset="28%" stop-color="#C8A963" />
+      <stop offset="55%" stop-color="#AA8B48" />
+      <stop offset="78%" stop-color="#876A2B" />
+      <stop offset="100%" stop-color="#C9AA64" />
+    </linearGradient>
+    <linearGradient id="wedoraGoldHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3DFAA" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#C0A25F" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#6E541F" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="wedoraIvoryBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF7F2" />
+      <stop offset="100%" stop-color="#F1ECE0" />
+    </linearGradient>
+    <linearGradient id="wedoraDarkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#211A16" />
+      <stop offset="100%" stop-color="#120E0C" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#wedoraIvoryBg)" />
+  <g fill="none" stroke="url(#wedoraGold)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="56" y="72" width="400" height="368" rx="44" />
+    <circle cx="196" cy="256" r="98" />
+    <circle cx="316" cy="256" r="98" />
+  </g>
+  <g fill="none" stroke="url(#wedoraGoldHighlight)" stroke-width="3" opacity="0.65">
+    <rect x="50" y="66" width="412" height="380" rx="48" />
+  </g>
+</svg>
