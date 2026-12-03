@@ -39,6 +39,13 @@ const envSchema = z.object({
     : z.string().min(16).optional(),
   MSG91_AUTH_KEY: z.string().optional(),
   MSG91_TEMPLATE_ID: z.string().optional(),
+  BREVO_API_KEY: z.string().optional(),
+  BREVO_SENDER_EMAIL: z.string().email().optional(),
+  BREVO_SENDER_NAME: z.string().default('Wedora'),
+  EMAIL_NOTIFICATIONS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
   PAYMENT_GATEWAY_PROVIDER: z.enum(['RAZORPAY', 'CASHFREE']).default('RAZORPAY'),
   PAYMENT_GATEWAY_MODE: z.enum(['SANDBOX', 'LIVE_API']).default('SANDBOX'),
   RAZORPAY_KEY_ID: z.string().optional(),

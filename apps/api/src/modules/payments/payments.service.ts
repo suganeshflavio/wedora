@@ -475,7 +475,7 @@ export class PaymentsService {
               organisationId: contribution.organisationId,
               role: { in: ['COUPLE', 'EVENT_MANAGER'] },
             },
-            select: { userId: true },
+            select: { userId: true, role: true },
           });
 
           for (const recipient of eventRecipients) {
@@ -492,6 +492,71 @@ export class PaymentsService {
                   contributionId: contribution.id,
                   giftGoalId: contribution.giftGoalId,
                   grossAmountPaise: contribution.grossAmountPaise,
+                },
+              },
+            });
+          }
+
+          // Email copies (delivered asynchronously by the email notification worker via Brevo).
+          // Only users with an email on file get one; phone-only guests keep the in-app receipt.
+          const coupleUserIds = eventRecipients
+            .filter((recipient) => recipient.role === 'COUPLE')
+            .map((recipient) => recipient.userId);
+          const emailCandidateIds = [
+            ...(contribution.contributorUserId ? [contribution.contributorUserId] : []),
+            ...coupleUserIds,
+          ];
+          const usersWithEmail = emailCandidateIds.length
+            ? await tx.user.findMany({
+                where: { id: { in: emailCandidateIds }, deletedAt: null },
+                select: { id: true, email: true },
+              })
+            : [];
+          const hasEmail = new Set(
+            usersWithEmail.filter((user) => Boolean(user.email)).map((user) => user.id),
+          );
+          const amountLabel = formatInrFromPaise(contribution.grossAmountPaise);
+          const goalLabel = goal?.title ?? 'the wedding gift goal';
+
+          if (contribution.contributorUserId && hasEmail.has(contribution.contributorUserId)) {
+            await tx.notification.create({
+              data: {
+                organisationId: contribution.organisationId,
+                eventId: contribution.eventId,
+                recipientUserId: contribution.contributorUserId,
+                type: 'PAYMENT_RECEIPT',
+                channel: 'EMAIL',
+                title: `Your Wedora Dreams receipt ${receiptNumber}`,
+                body: [
+                  `Thank you! Your gift contribution of ${amountLabel} towards "${goalLabel}" has been confirmed.`,
+                  `Receipt number: ${receiptNumber}`,
+                ].join('\n'),
+                dataJson: {
+                  contributionId: contribution.id,
+                  receiptNumber,
+                  actionPath: receiptUrl,
+                  actionLabel: 'View receipt',
+                },
+              },
+            });
+          }
+
+          for (const coupleUserId of new Set(coupleUserIds)) {
+            if (!hasEmail.has(coupleUserId)) continue;
+            await tx.notification.create({
+              data: {
+                organisationId: contribution.organisationId,
+                eventId: contribution.eventId,
+                recipientUserId: coupleUserId,
+                type: 'GIFT_CONTRIBUTION',
+                channel: 'EMAIL',
+                title: 'New Wedora Dreams gift received',
+                body: `${contribution.isAnonymous ? 'An anonymous guest' : contribution.contributorName} contributed ${amountLabel} towards "${goalLabel}".`,
+                dataJson: {
+                  contributionId: contribution.id,
+                  giftGoalId: contribution.giftGoalId,
+                  actionPath: `/couple/events/${contribution.eventId}`,
+                  actionLabel: 'View your event',
                 },
               },
             });
@@ -776,4 +841,12 @@ export class PaymentsService {
       payload,
     });
   }
+}
+
+function formatInrFromPaise(paise: number): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 2,
+  }).format(paise / 100);
 }

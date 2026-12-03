@@ -70,6 +70,17 @@ Copy `.env.example` files and supply environment secrets:
 - Backend API: `apps/api/.env.example` -> `apps/api/.env`
 - Frontend Web: `apps/web/.env.example` -> `apps/web/.env.local`
 
+**Transactional email (Brevo).** Staff invitations, digital receipts and couple gift alerts are emailed via Brevo's HTTP API by a background worker in the API (`apps/api/src/jobs/email-notifications.job.ts`). Set in `apps/api/.env`:
+
+| Variable | Purpose |
+|---|---|
+| `BREVO_API_KEY` | Brevo API key (`xkeysib-…`, not the SMTP key) |
+| `BREVO_SENDER_EMAIL` | Must be a verified sender in Brevo |
+| `BREVO_SENDER_NAME` | Display name, defaults to `Wedora` |
+| `EMAIL_NOTIFICATIONS_ENABLED` | `false` disables the worker (default `true`) |
+
+Without `BREVO_API_KEY`/`BREVO_SENDER_EMAIL`, emails are printed to the API console instead of sent.
+
 ### 4. Prisma Schema Validation, Client Generation, Migrations & Seed
 ```bash
 npm run prisma:validate
@@ -84,7 +95,7 @@ npm --workspace=@wedora/api run prisma:seed
 # Terminal 1 — Backend API (http://localhost:4000, Swagger at /api/docs)
 npm run dev:api
 
-# Terminal 2 — Frontend Web (http://localhost:3000)
+# Terminal 2 — Frontend Web (http://localhost:3001)
 npm run dev:web
 ```
 

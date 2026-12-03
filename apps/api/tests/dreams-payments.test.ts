@@ -660,6 +660,21 @@ describe('Wedora Dreams Gift Goals, Sandbox Gateway, Signed Webhooks, Idempotenc
     expect(store.giftGoals[0].collectedAmountPaise).toBe(500_000);
     expect(store.giftGoals[0].isCompleted).toBe(true);
     expect(store.paymentLedgerEntries).toHaveLength(4);
+
+    // Exactly one receipt email for the contributor and one gift email for the couple (replay adds none)
+    const emailNotifications = store.notifications.filter((n) => n.channel === 'EMAIL');
+    expect(emailNotifications.map((n) => n.type).sort()).toEqual([
+      'GIFT_CONTRIBUTION',
+      'PAYMENT_RECEIPT',
+    ]);
+    const receiptEmail = emailNotifications.find((n) => n.type === 'PAYMENT_RECEIPT')!;
+    const contribution = store.contributions[0];
+    expect(receiptEmail.recipientUserId).toBe(contribution.contributorUserId);
+    expect(receiptEmail.body).toContain(String(contribution.receiptNumber));
+    expect((receiptEmail.dataJson as { actionPath: string }).actionPath).toBe(contribution.receiptUrl);
+    const coupleEmail = emailNotifications.find((n) => n.type === 'GIFT_CONTRIBUTION')!;
+    expect(coupleEmail.recipientUserId).toBe(coupleUserId);
+    expect(coupleEmail.body).toContain('₹5,000');
     expect(store.paymentLedgerEntries.map((l) => l.entryType)).toEqual([
       'GROSS_CAPTURE',
       'GATEWAY_FEE',
