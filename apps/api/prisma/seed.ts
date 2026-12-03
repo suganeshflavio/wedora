@@ -1077,7 +1077,7 @@ async function seed(): Promise<void> {
     '- Guest OTP Demo Mobiles: +91 9876543210 (Arjun), +91 9876543211 (Meera), +91 9876543212 (Rhea), +91 9876543213 (Ishaan)',
   );
   console.info(
-    '- QR Join URLs: http://localhost:3000/join/wedora_royal_vip_invite_2026_01 | http://localhost:3000/join/wedora_sangeet_friends_2026_02',
+    '- QR Join URLs: http://localhost:3001/join/wedora_royal_vip_invite_2026_01 | http://localhost:3001/join/wedora_sangeet_friends_2026_02',
   );
 }
 
