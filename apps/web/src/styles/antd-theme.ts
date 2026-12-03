@@ -41,6 +41,14 @@ export function buildAntdTheme(mode: ThemeMode): ThemeConfig {
         headerBg: palette.bgSubtle,
         colorBgContainer: palette.bgSurface,
       },
+      Menu: {
+        itemBg: 'transparent',
+        itemSelectedBg: palette.bgSubtle,
+        itemSelectedColor: palette.brandPrimary,
+        itemHoverBg: palette.bgSurfaceTinted,
+        itemMarginInline: 10,
+        itemBorderRadius: 10,
+      },
     },
   };
 }

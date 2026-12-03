@@ -18,12 +18,12 @@ export function ThemeToggle() {
       {mode === 'dark' ? (
         <>
           <Sun className="h-4 w-4 text-gold" />
-          <span>Ivory Light</span>
+          {/* <span>Ivory Light</span> */}
         </>
       ) : (
         <>
           <Moon className="h-4 w-4 text-secondary" />
-          <span>Velvet Dark</span>
+          {/* <span>Velvet Dark</span> */}
         </>
       )}
     </button>

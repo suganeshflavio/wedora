@@ -1,36 +1,20 @@
 'use client';
 
-import {
-  App,
-  Button,
-  Card,
-  Drawer,
-  Grid,
-  Layout,
-  Menu,
-  Result,
-  Select,
-  Space,
-  Tag,
-  Typography,
-} from 'antd';
+import { App, Button, Card, Result, Select, Space, Tag, Tooltip, Typography } from 'antd';
 import {
   BarChart3,
   Building2,
   CalendarHeart,
   Crown,
   LayoutDashboard,
-  LogOut,
-  Menu as MenuIcon,
   Settings,
   ShieldAlert,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
-import { BrandLogo } from '@/components/brand/brand-logo';
-import { ThemeToggle } from '@/components/brand/theme-toggle';
+import { useEffect, type ReactNode } from 'react';
+import { DashboardShell } from '@/components/ui/dashboard-shell';
 import { LoadingState } from '@/components/ui/state-feedback';
 import { useCurrentPrincipal, useLogout } from '@/hooks/use-auth';
 import {
@@ -41,8 +25,6 @@ import {
 import { ApiClientError } from '@/services/api-client';
 import { useAppDispatch } from '@/store/hooks';
 import { setActiveOrganisationId } from '@/store/slices/organisation.slice';
-
-const { Header, Sider, Content } = Layout;
 
 const ORG_NAV_ITEMS = [
   {
@@ -94,10 +76,6 @@ export function OrganisationShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { message } = App.useApp();
-  const screens = Grid.useBreakpoint();
-  const isMobile = !screens.lg;
-
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const { data: principal, isLoading: authLoading, isError: authError } = useCurrentPrincipal();
   const { isLoading: orgsLoading } = useMyOrganisations(Boolean(principal));
@@ -216,125 +194,79 @@ export function OrganisationShell({ children }: { children: ReactNode }) {
     : ORG_NAV_ITEMS;
 
   const activeKey = resolveActiveNavKey(pathname);
+  const managerForbiddenOnRoute =
+    isManagerOnly && !pathname.startsWith('/organisation/events');
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between py-4">
-      <div>
-        <div className="px-5 pb-5">
-          <BrandLogo size="sm" showWordmark href="/organisation/dashboard" />
-        </div>
-        <Menu
-          mode="inline"
-          selectedKeys={[activeKey]}
-          items={visibleNavItems}
-          onClick={() => setMobileMenuOpen(false)}
-          style={{ borderInlineEnd: 'none', background: 'transparent' }}
-        />
+  const headerLeft =
+    activeMemberships.length > 1 ? (
+      <Select
+        value={current.organisationId}
+        onChange={(orgId) => dispatch(setActiveOrganisationId(orgId))}
+        className="w-48 sm:w-56"
+        options={activeMemberships.map((m) => ({
+          label: `${m.organisationName} (${m.role})`,
+          value: m.organisationId,
+        }))}
+      />
+    ) : (
+      <div className="flex min-w-0 items-center gap-2">
+        <Typography.Text strong className="truncate font-serif text-lg sm:text-xl text-ink">
+          {current.organisationName}
+        </Typography.Text>
+        <Tag color="gold" className="hidden sm:inline-flex">
+          {current.role}
+        </Tag>
       </div>
-      <div className="px-5 pt-4 border-t border-border-subtle">
-        <div className="text-xs font-medium text-ink truncate">{current.organisationName}</div>
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <Tag color="gold">{current.role}</Tag>
-          <span className="text-[11px] text-ink-muted truncate">{principal.email}</span>
-        </div>
+    );
+
+  const sidebarFooter = (
+    <div className="px-1.5">
+      <div className="text-xs font-medium text-ink truncate">{current.organisationName}</div>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <Tag color="gold" className="!mr-0">
+          {current.role}
+        </Tag>
+        <span className="text-[11px] text-ink-muted truncate">{principal.email}</span>
       </div>
     </div>
   );
 
-  const managerForbiddenOnRoute =
-    isManagerOnly && !pathname.startsWith('/organisation/events');
+  const sidebarCollapsedFooter = (
+    <Tooltip
+      title={`${current.organisationName} (${current.role}) · ${principal.email ?? ''}`}
+      placement="right"
+    >
+      <Tag color="gold" className="!mr-0 cursor-default font-semibold">
+        {current.organisationName.slice(0, 2).toUpperCase()}
+      </Tag>
+    </Tooltip>
+  );
 
   return (
-    <Layout className="min-h-screen bg-canvas">
-      {!isMobile && (
-        <Sider
-          width={256}
-          className="border-r border-border-subtle"
-          style={{ background: 'var(--bg-surface)' }}
-        >
-          {sidebarContent}
-        </Sider>
-      )}
-
-      <Drawer
-        placement="left"
-        open={isMobile && mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-        width={260}
-        styles={{ body: { padding: 0, background: 'var(--bg-surface)' } }}
-      >
-        {sidebarContent}
-      </Drawer>
-
-      <Layout className="bg-canvas">
-        <Header
-          className="sticky top-0 z-20 flex items-center justify-between border-b border-border-subtle px-4 sm:px-6"
-          style={{
-            background: 'var(--bg-surface)',
-            height: 64,
-            lineHeight: 'normal',
-          }}
-        >
-          <div className="flex items-center gap-3">
-            {isMobile && (
-              <Button
-                type="text"
-                icon={<MenuIcon className="h-5 w-5" />}
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Open navigation menu"
-              />
-            )}
-            {activeMemberships.length > 1 ? (
-              <Select
-                value={current.organisationId}
-                onChange={(orgId) => dispatch(setActiveOrganisationId(orgId))}
-                className="w-56"
-                options={activeMemberships.map((m) => ({
-                  label: `${m.organisationName} (${m.role})`,
-                  value: m.organisationId,
-                }))}
-              />
-            ) : (
-              <div className="flex items-center gap-2">
-                <Typography.Text strong className="font-serif text-lg sm:text-xl text-ink">
-                  {current.organisationName}
-                </Typography.Text>
-                <Tag color="gold" className="hidden sm:inline-flex">
-                  {current.role}
-                </Tag>
-              </div>
-            )}
-          </div>
-
-          <Space size="small">
-            <ThemeToggle />
-            <Button
-              icon={<LogOut className="h-4 w-4" />}
-              onClick={() => void handleLogout()}
-              loading={logoutMutation.isPending}
-            >
-              <span className="hidden sm:inline">Sign Out</span>
+    <DashboardShell
+      brandHref="/organisation/dashboard"
+      navItems={visibleNavItems}
+      activeKey={activeKey}
+      headerLeft={headerLeft}
+      sidebarFooter={sidebarFooter}
+      sidebarCollapsedFooter={sidebarCollapsedFooter}
+      onLogout={() => void handleLogout()}
+      logoutLoading={logoutMutation.isPending}
+    >
+      {managerForbiddenOnRoute ? (
+        <Result
+          status="403"
+          title="Event Manager Scope"
+          subTitle="Event Managers have access to their assigned wedding events. Contact your Organisation Owner or Admin for full organisation access."
+          extra={
+            <Button type="primary" onClick={() => router.push('/organisation/events')}>
+              Go to Assigned Events
             </Button>
-          </Space>
-        </Header>
-
-        <Content className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
-          {managerForbiddenOnRoute ? (
-            <Result
-              status="403"
-              title="Event Manager Scope"
-              subTitle="Event Managers have access to their assigned wedding events. Contact your Organisation Owner or Admin for full organisation access."
-              extra={
-                <Button type="primary" onClick={() => router.push('/organisation/events')}>
-                  Go to Assigned Events
-                </Button>
-              }
-            />
-          ) : (
-            children
-          )}
-        </Content>
-      </Layout>
-    </Layout>
+          }
+        />
+      ) : (
+        children
+      )}
+    </DashboardShell>
   );
 }
