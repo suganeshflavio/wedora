@@ -127,10 +127,10 @@ export function HomeExperience() {
             </div>
             <p className="font-serif text-2xl font-semibold text-ink">Wedora Brand Identity</p>
             <p className="mt-1.5 text-xs uppercase tracking-[0.2em] text-gold">
-              Champagne Gold · Royal Burgundy · Warm Ivory
+              Rani Pink · Marigold Gold · Royal Plum
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {['#FAF7F2', '#AA8B48', '#9B6B43', '#7D263D', '#28231F', '#120E0C'].map((hex) => (
+              {['#FFF7F2', '#F5B83D', '#C7820C', '#B0124F', '#5E2A8C', '#150A12'].map((hex) => (
                 <span
                   key={hex}
                   title={hex}

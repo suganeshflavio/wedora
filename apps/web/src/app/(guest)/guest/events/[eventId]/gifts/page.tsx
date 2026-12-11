@@ -169,7 +169,7 @@ export default function GuestEventGiftsPage() {
                         </div>
                         <div className="h-2 w-full overflow-hidden rounded-full bg-subtle">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#9B6B43] to-[#AA8B48] transition-all"
+                            className="h-full rounded-full bg-[image:var(--gold-sheen)] transition-all"
                             style={{ width: `${goal.progressPercent}%` }}
                           />
                         </div>

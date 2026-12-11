@@ -387,7 +387,7 @@ export function CoupleGiftStudio({
           <Progress
             percent={g.progressPercent}
             size="small"
-            strokeColor={g.isCompleted ? '#AA8B48' : '#7D263D'}
+            strokeColor={g.isCompleted ? 'var(--brand-gold)' : 'var(--brand-primary)'}
             showInfo={false}
           />
         </div>

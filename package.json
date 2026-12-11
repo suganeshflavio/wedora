@@ -8,26 +8,18 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:api": "npm --workspace=@wedora/api run dev",
     "dev:web": "npm --workspace=@wedora/web run dev",
     "build:packages": "npm --workspace=@wedora/shared-types run build && npm --workspace=@wedora/validation run build",
-    "build:api": "npm --workspace=@wedora/api run build",
     "build:web": "npm --workspace=@wedora/web run build",
-    "build": "npm run build:packages && npm run build:api && npm run build:web",
-    "typecheck": "npm --workspace=@wedora/shared-types run typecheck && npm --workspace=@wedora/validation run typecheck && npm --workspace=@wedora/api run typecheck && npm --workspace=@wedora/web run typecheck",
-    "lint": "npm --workspace=@wedora/web run lint",
-    "prisma:validate": "npm --workspace=@wedora/api run prisma:validate",
-    "prisma:generate": "npm --workspace=@wedora/api run prisma:generate"
+    "build": "npm run build:packages && npm run build:web",
+    "typecheck": "npm --workspace=@wedora/shared-types run typecheck && npm --workspace=@wedora/validation run typecheck && npm --workspace=@wedora/web run typecheck",
+    "lint": "npm --workspace=@wedora/web run lint"
   },
   "engines": {
     "node": ">=20.0.0",
     "npm": ">=10.0.0"
   },
   "allowScripts": {
-    "prisma@6.19.3": true,
-    "@prisma/client@6.19.3": true,
-    "@prisma/engines@6.19.3": true,
-    "esbuild@0.28.2": true,
     "fsevents@2.3.3": true
   }
 }

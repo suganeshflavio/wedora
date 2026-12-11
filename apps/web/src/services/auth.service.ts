@@ -3,6 +3,7 @@ import type {
   AuthLoginResult,
   OtpRequestResponse,
   OtpVerifyResponse,
+  PasswordTokenInfo,
 } from '@wedora/shared-types';
 import type {
   OtpRequestInput,
@@ -48,4 +49,28 @@ export async function verifyMobileOtp(input: OtpVerifyInput): Promise<OtpVerifyR
   });
   setStoredAccessToken(result.accessToken);
   return result;
+}
+
+export function fetchPasswordTokenInfo(token: string): Promise<PasswordTokenInfo> {
+  return apiRequest<PasswordTokenInfo>('/api/v1/auth/password/token', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+}
+
+/** Sets the password from an invite/reset link; the API signs the user in (same shape as /login). */
+export async function setPasswordWithToken(token: string, password: string): Promise<AuthLoginResult> {
+  const result = await apiRequest<AuthLoginResult>('/api/v1/auth/password/set', {
+    method: 'POST',
+    body: JSON.stringify({ token, password }),
+  });
+  setStoredAccessToken(result.accessToken);
+  return result;
+}
+
+export function requestPasswordReset(email: string): Promise<{ sent: boolean }> {
+  return apiRequest<{ sent: boolean }>('/api/v1/auth/password/forgot', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
 }

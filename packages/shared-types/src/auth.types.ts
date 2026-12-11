@@ -39,3 +39,10 @@ export interface JwtAccessClaims {
   iat?: number;
   exp?: number;
 }
+
+export interface PasswordTokenInfo {
+  purpose: 'invite' | 'reset';
+  email: string | null;
+  fullName: string | null;
+  hasPassword: boolean;
+}

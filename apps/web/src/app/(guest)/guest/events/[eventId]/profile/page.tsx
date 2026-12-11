@@ -516,7 +516,7 @@ export default function GuestEventMatchProfilePage() {
                         type="checkbox"
                         checked={field.value}
                         onChange={(e) => field.onChange(e.target.checked)}
-                        className="h-4 w-4 accent-[#9B6B43]"
+                        className="h-4 w-4 accent-[var(--brand-primary)]"
                       />
                     )}
                   />
@@ -531,7 +531,7 @@ export default function GuestEventMatchProfilePage() {
                         type="checkbox"
                         checked={field.value}
                         onChange={(e) => field.onChange(e.target.checked)}
-                        className="h-4 w-4 accent-[#9B6B43]"
+                        className="h-4 w-4 accent-[var(--brand-primary)]"
                       />
                     )}
                   />

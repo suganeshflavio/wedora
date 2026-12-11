@@ -325,7 +325,7 @@ export default function JoinWeddingInvitationPage() {
                             type="checkbox"
                             checked={field.value}
                             onChange={(e) => field.onChange(e.target.checked)}
-                            className="mt-1 h-5 w-5 accent-[#7D263D] cursor-pointer"
+                            className="mt-1 h-5 w-5 accent-[var(--brand-primary)] cursor-pointer"
                           />
                         )}
                       />
@@ -341,7 +341,7 @@ export default function JoinWeddingInvitationPage() {
                               type="checkbox"
                               checked={field.value}
                               onChange={(e) => field.onChange(e.target.checked)}
-                              className="mt-0.5 h-4 w-4 accent-[#9B6B43]"
+                              className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
                             />
                           )}
                         />
@@ -369,7 +369,7 @@ export default function JoinWeddingInvitationPage() {
                         type="checkbox"
                         checked={field.value}
                         onChange={(e) => field.onChange(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 accent-[#9B6B43]"
+                        className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
                       />
                     )}
                   />

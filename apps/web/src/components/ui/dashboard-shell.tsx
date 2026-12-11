@@ -142,7 +142,7 @@ export function DashboardShell({
           collapsedWidth={80}
           className="border-r border-border-subtle"
           style={{
-            background: 'var(--bg-surface)',
+            background: 'linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-surface-tinted) 100%)',
             position: 'sticky',
             top: 0,
             height: '100vh',
@@ -165,9 +165,8 @@ export function DashboardShell({
 
       <Layout className="min-w-0 bg-canvas">
         <Header
-          className="sticky top-0 z-20 flex items-center justify-between border-b border-border-subtle px-4 sm:px-6"
+          className="wedora-glass sticky top-0 z-20 flex items-center justify-between border-b border-border-subtle px-4 sm:px-6"
           style={{
-            background: 'var(--bg-surface)',
             height: 64,
             lineHeight: 'normal',
           }}

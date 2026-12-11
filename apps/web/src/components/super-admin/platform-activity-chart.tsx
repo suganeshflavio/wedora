@@ -19,17 +19,17 @@ const METRIC_META: Record<
 > = {
   eventsCount: {
     label: 'Wedding Events',
-    color: '#9B6B43',
+    color: 'var(--brand-primary)',
     formatter: (v) => `${v} events`,
   },
   guestsCount: {
     label: 'Guest Joins',
-    color: '#7D263D',
+    color: 'var(--brand-secondary)',
     formatter: (v) => `${v} guests`,
   },
   contributionsPaise: {
     label: 'Gift Volume',
-    color: '#AA8B48',
+    color: 'var(--brand-gold)',
     formatter: (v) => formatInrFromPaise(v),
   },
 };

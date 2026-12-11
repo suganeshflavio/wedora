@@ -9,11 +9,11 @@ interface WedoraButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-primary text-white hover:bg-primary-hover shadow-[0_8px_20px_-8px_rgba(155,107,67,0.55)]',
+    'bg-[image:var(--brand-gradient)] text-white hover:brightness-110 shadow-[0_10px_24px_-10px_rgba(176,18,79,0.55)]',
   secondary:
-    'bg-secondary text-white hover:bg-secondary-hover shadow-[0_8px_20px_-8px_rgba(125,38,61,0.45)]',
+    'bg-secondary text-white hover:bg-secondary-hover shadow-[0_10px_24px_-10px_rgba(94,42,140,0.5)]',
   gold:
-    'bg-gold text-[#17120F] font-semibold hover:bg-gold-light shadow-[0_8px_24px_-8px_rgba(214,186,119,0.5)]',
+    'bg-[image:var(--gold-sheen)] text-[#2B1420] font-semibold hover:brightness-105 shadow-[0_10px_24px_-10px_rgba(227,138,27,0.55)]',
   outline:
     'border border-border-gold bg-transparent text-ink hover:bg-surface-tinted',
   ghost: 'bg-transparent text-ink-secondary hover:bg-subtle hover:text-ink',

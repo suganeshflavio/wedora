@@ -214,7 +214,7 @@ export default function GuestSingleEventHubPage() {
                         type="checkbox"
                         checked={ageConfirmed}
                         onChange={(e) => setAgeConfirmed(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 accent-[#7D263D]"
+                        className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
                       />
                       <span>I confirm I am aged 18 or above.</span>
                     </label>

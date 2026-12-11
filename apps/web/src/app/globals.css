@@ -3,47 +3,63 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #FAF7F2;
-  --bg-subtle: #F4F0E5;
+  --bg-canvas: #FFF7F2;
+  --bg-subtle: #FCEBE4;
   --bg-surface: #FFFFFF;
-  --bg-surface-tinted: #FDFBF7;
-  --border-subtle: #E8DFCF;
-  --border-gold: #C9AE6E;
-  --text-primary: #28231F;
-  --text-secondary: #5F554C;
-  --text-muted: #8C7F73;
-  --brand-primary: #9B6B43;
-  --brand-primary-hover: #845935;
-  --brand-secondary: #7D263D;
-  --brand-secondary-hover: #631C2F;
-  --brand-gold: #AA8B48;
-  --brand-gold-light: #D6BA77;
-  --brand-gold-deep: #846729;
-  --brand-accent: #D9B77E;
-  --shadow-soft: 0 10px 30px -12px rgba(40, 35, 31, 0.1);
-  --shadow-gold: 0 12px 32px -12px rgba(170, 139, 72, 0.22);
+  --bg-surface-tinted: #FFFAF6;
+  --border-subtle: #F2DCD3;
+  --border-gold: #EBB85C;
+  --text-primary: #2B1420;
+  --text-secondary: #61404F;
+  --text-muted: #937383;
+  --brand-primary: #B0124F;
+  --brand-primary-hover: #8F0C3F;
+  --brand-secondary: #5E2A8C;
+  --brand-secondary-hover: #4A1F70;
+  --brand-gold: #C7820C;
+  --brand-gold-light: #F5B83D;
+  --brand-gold-deep: #9A6206;
+  --brand-accent: #F7C65A;
+  --shadow-soft: 0 1px 2px rgba(43, 20, 32, 0.04), 0 10px 30px -14px rgba(90, 20, 50, 0.14);
+  --shadow-lift: 0 2px 4px rgba(43, 20, 32, 0.05), 0 22px 46px -18px rgba(120, 20, 60, 0.26);
+  --shadow-gold: 0 1px 2px rgba(176, 18, 79, 0.06), 0 16px 38px -14px rgba(199, 130, 12, 0.34);
+  --bg-glass: rgba(255, 255, 255, 0.72);
+  --gold-sheen: linear-gradient(135deg, #F7C65A 0%, #E38A1B 48%, #C2185B 100%);
+  --brand-gradient: linear-gradient(135deg, #C2185B 0%, #B0124F 45%, #7A1E8C 100%);
+  --canvas-glow:
+    radial-gradient(1100px 560px at 95% -10%, rgba(245, 184, 61, 0.26), transparent 62%),
+    radial-gradient(900px 520px at -8% 105%, rgba(194, 24, 91, 0.12), transparent 60%),
+    radial-gradient(800px 460px at 40% 0%, rgba(255, 255, 255, 0.75), transparent 70%);
 }
 
 .dark {
-  --bg-canvas: #120E0C;
-  --bg-subtle: #1A1411;
-  --bg-surface: #211A16;
-  --bg-surface-tinted: #2A211C;
-  --border-subtle: #3A2F28;
-  --border-gold: #9B7E3E;
-  --text-primary: #F6F1E7;
-  --text-secondary: #CFC3B2;
-  --text-muted: #9A8D7D;
-  --brand-primary: #C89D66;
-  --brand-primary-hover: #D9B77E;
-  --brand-secondary: #B23A58;
-  --brand-secondary-hover: #C94B6A;
-  --brand-gold: #D6BA77;
-  --brand-gold-light: #EAD39C;
-  --brand-gold-deep: #AA8B48;
-  --brand-accent: #E5CA88;
-  --shadow-soft: 0 16px 40px -14px rgba(0, 0, 0, 0.55);
-  --shadow-gold: 0 14px 34px -12px rgba(214, 186, 119, 0.16);
+  --bg-canvas: #150A12;
+  --bg-subtle: #1F1019;
+  --bg-surface: #28141F;
+  --bg-surface-tinted: #321A28;
+  --border-subtle: #46283A;
+  --border-gold: #C08A2E;
+  --text-primary: #FCEFF4;
+  --text-secondary: #E0C4D1;
+  --text-muted: #A88A99;
+  --brand-primary: #F2649C;
+  --brand-primary-hover: #F688B3;
+  --brand-secondary: #BB8EE6;
+  --brand-secondary-hover: #CDA9EF;
+  --brand-gold: #F5B83D;
+  --brand-gold-light: #FAD27A;
+  --brand-gold-deep: #D9951A;
+  --brand-accent: #F9CB63;
+  --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 50px -18px rgba(0, 0, 0, 0.7);
+  --shadow-gold: 0 1px 0 rgba(250, 210, 122, 0.06) inset, 0 18px 42px -14px rgba(242, 100, 156, 0.22);
+  --bg-glass: rgba(31, 16, 25, 0.72);
+  --gold-sheen: linear-gradient(135deg, #FAD27A 0%, #F5A23D 48%, #F2649C 100%);
+  --brand-gradient: linear-gradient(135deg, #F2649C 0%, #E04A8A 45%, #A66BD9 100%);
+  --canvas-glow:
+    radial-gradient(1100px 560px at 95% -10%, rgba(245, 184, 61, 0.12), transparent 62%),
+    radial-gradient(900px 520px at -8% 105%, rgba(242, 100, 156, 0.12), transparent 60%),
+    radial-gradient(700px 420px at 30% 40%, rgba(166, 107, 217, 0.06), transparent 70%);
 }
 
 @theme inline {
@@ -82,4 +98,169 @@ body {
   font-family: var(--font-sans);
   transition: background-color 220ms ease, color 220ms ease;
   -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Atmosphere ---------- */
+
+body,
+.bg-canvas {
+  background-image: var(--canvas-glow);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(245, 184, 61, 0.38);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-gold) transparent;
+}
+
+/* Gold gradient text for display accents, e.g. <span className="text-gold-sheen"> */
+.text-gold-sheen {
+  background: var(--gold-sheen);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Glass chrome (dashboard header / sidebar) ---------- */
+
+.wedora-glass {
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+}
+
+/* ---------- Ant Design refinements ---------- */
+
+.ant-card {
+  box-shadow: var(--shadow-soft);
+  transition: box-shadow 220ms ease, transform 220ms ease, border-color 220ms ease;
+}
+
+.ant-card-hoverable:hover,
+.ant-card:has(.ant-statistic):hover {
+  box-shadow: var(--shadow-lift);
+  border-color: var(--border-gold);
+}
+
+.ant-card:has(.ant-statistic):hover {
+  transform: translateY(-2px);
+}
+
+.ant-card .ant-card-head-title {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+.ant-statistic .ant-statistic-title {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ant-statistic .ant-statistic-content {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ant-statistic .ant-statistic-content .ant-statistic-content-prefix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-inline-end: 0.6rem;
+  border-radius: 0.75rem;
+  background: var(--bg-subtle);
+  color: var(--brand-gold);
+  font-size: 1rem;
+  vertical-align: middle;
+}
+
+.ant-statistic .ant-statistic-content .ant-statistic-content-prefix > svg {
+  margin: 0;
+}
+
+.ant-statistic .ant-statistic-content .ant-statistic-content-suffix {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ant-tag {
+  font-weight: 600;
+  font-size: 11px;
+  padding-inline: 8px;
+}
+
+.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%), var(--brand-gradient);
+  border-color: transparent;
+}
+
+.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):hover {
+  filter: brightness(1.06) saturate(1.05);
+}
+
+.ant-progress-bg {
+  background-image: var(--gold-sheen);
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+/* Selected sidebar item: gold indicator bar */
+.ant-menu-inline .ant-menu-item-selected,
+.ant-menu-vertical .ant-menu-item-selected {
+  font-weight: 600;
+  position: relative;
+}
+
+.ant-menu-inline .ant-menu-item-selected::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--gold-sheen);
+}
+
+.ant-modal .ant-modal-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+.ant-alert {
+  border-width: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-card,
+  .ant-card:has(.ant-statistic):hover {
+    transition: none;
+    transform: none;
+  }
 }

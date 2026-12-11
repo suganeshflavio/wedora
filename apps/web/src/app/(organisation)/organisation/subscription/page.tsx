@@ -80,7 +80,7 @@ export default function OrganisationSubscriptionPage() {
                 100,
                 Math.round((data.usage.eventsThisYear / sub.maxEventsPerYear) * 100),
               )}
-              strokeColor="#AA8B48"
+              strokeColor="var(--brand-gold)"
             />
           </div>
 

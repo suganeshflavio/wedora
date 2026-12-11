@@ -30,21 +30,24 @@ All 10 technical architecture specifications are maintained in [`docs/`](./docs/
 wedora/
   apps/
     web/        # Next.js App Router, Tailwind CSS v4, Ant Design v5, Redux Toolkit, TanStack Query
-    api/        # Express.js, TypeScript, Prisma ORM, PostgreSQL, Socket.IO, Swagger/OpenAPI
   packages/
     shared-types/
     validation/
   docs/
 ```
 
+The backend API has moved to [`../wedora_api`](../wedora_api) (Python / FastAPI / SQLAlchemy / Alembic).
+
 ---
 
 ## Brand Palette & Dual Theme
 
-Derived from the official Wedora interlocking-rings champagne-gold emblem:
+"Rani & Marigold": a vibrant Indian-wedding palette. Tokens live in `packages/shared-types/src/theme.types.ts`
+(Ant Design) and `apps/web/src/app/globals.css` (CSS variables / Tailwind).
 
-- **Ivory Light Theme:** Canvas `#FAF7F2`, Emblem Backdrop `#F4F0E5`, Surface `#FFFFFF`, Text `#28231F`, Primary `#9B6B43`, Gold `#AA8B48`, Secondary Burgundy `#7D263D`
-- **Velvet Dark Theme:** Canvas `#120E0C`, Subtle `#1A1411`, Surface `#211A16`, Text `#F6F1E7`, Primary `#C89D66`, Gold `#D6BA77`, Secondary Rose-Burgundy `#B23A58`
+- **Blush Ivory Light Theme:** Canvas `#FFF7F2`, Subtle `#FCEBE4`, Surface `#FFFFFF`, Text `#2B1420`, Primary (Rani) `#B0124F`, Gold (Marigold) `#C7820C` / `#F5B83D`, Secondary (Royal Plum) `#5E2A8C`
+- **Aubergine Dark Theme:** Canvas `#150A12`, Subtle `#1F1019`, Surface `#28141F`, Text `#FCEFF4`, Primary `#F2649C`, Gold `#F5B83D`, Secondary `#BB8EE6`
+- Gradients: `--brand-gradient` (rani → plum, primary buttons) and `--gold-sheen` (marigold → rani, accents and progress)
 
 ---
 
@@ -67,42 +70,20 @@ npm install
 ### 3. Configure Environment Variables
 Copy `.env.example` files and supply environment secrets:
 - Root reference: `.env.example`
-- Backend API: `apps/api/.env.example` -> `apps/api/.env`
 - Frontend Web: `apps/web/.env.example` -> `apps/web/.env.local`
+- Backend API: see `../wedora_api/README.md`
 
-**Transactional email (Brevo).** Staff invitations, digital receipts and couple gift alerts are emailed via Brevo's HTTP API by a background worker in the API (`apps/api/src/jobs/email-notifications.job.ts`). Set in `apps/api/.env`:
-
-| Variable | Purpose |
-|---|---|
-| `BREVO_API_KEY` | Brevo API key (`xkeysib-…`, not the SMTP key) |
-| `BREVO_SENDER_EMAIL` | Must be a verified sender in Brevo |
-| `BREVO_SENDER_NAME` | Display name, defaults to `Wedora` |
-| `EMAIL_NOTIFICATIONS_ENABLED` | `false` disables the worker (default `true`) |
-
-Without `BREVO_API_KEY`/`BREVO_SENDER_EMAIL`, emails are printed to the API console instead of sent.
-
-### 4. Prisma Schema Validation, Client Generation, Migrations & Seed
+### 4. Run Applications Independently
 ```bash
-npm run prisma:validate
-npm run prisma:generate
-# Once PostgreSQL is running:
-npm --workspace=@wedora/api run prisma:migrate
-npm --workspace=@wedora/api run prisma:seed
-```
+# Backend API (Python/FastAPI, see ../wedora_api/README.md)
 
-### 5. Run Applications Independently
-```bash
-# Terminal 1 — Backend API (http://localhost:4000, Swagger at /api/docs)
-npm run dev:api
-
-# Terminal 2 — Frontend Web (http://localhost:3001)
+# Frontend Web (http://localhost:3001)
 npm run dev:web
 ```
 
-### 6. Verification Commands
+### 5. Verification Commands
 ```bash
 npm run typecheck
-npm --workspace=@wedora/api run test
 npm run lint
 npm run build
 ```

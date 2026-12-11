@@ -1,18 +1,17 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Alert, Button, Card, Form, Input, Typography } from 'antd';
+import { Alert, Button, Form, Input } from 'antd';
 import { LockKeyhole, Mail } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { passwordLoginSchema, type PasswordLoginInput } from '@wedora/validation';
-import { BrandLogo } from '@/components/brand/brand-logo';
-import { ThemeToggle } from '@/components/brand/theme-toggle';
+import Link from 'next/link';
+import { AuthPageLayout } from '@/components/auth/auth-page-layout';
 import { usePasswordLogin } from '@/hooks/use-auth';
 import { ApiClientError } from '@/services/api-client';
-import { fetchCurrentPrincipal } from '@/services/auth.service';
-import { fetchMyOrganisations } from '@/services/organisation.service';
+import { resolvePostSignInPath } from '@/lib/post-sign-in';
 
 function LoginFormContent() {
   const router = useRouter();
@@ -33,51 +32,19 @@ function LoginFormContent() {
 
   const onSubmit = async (values: PasswordLoginInput) => {
     const result = await loginMutation.mutateAsync(values);
-    const nextPath = searchParams.get('next');
-    if (nextPath && nextPath.startsWith('/')) {
-      router.replace(nextPath);
-      return;
-    }
-    if (result.user.globalRole === 'SUPER_ADMIN') {
-      router.replace('/super-admin/dashboard');
-      return;
-    }
-    try {
-      const memberships = await fetchMyOrganisations();
-      if (memberships.length > 0) {
-        router.replace('/organisation/dashboard');
-        return;
-      }
-      const principal = await fetchCurrentPrincipal();
-      const coupleEvent = principal.events.find((e) => e.role === 'COUPLE');
-      if (coupleEvent) {
-        router.replace(`/couple/events/${coupleEvent.eventId}`);
-        return;
-      }
-    } catch {
-      // Fallback safely to home if caller has no organisation memberships
-    }
-    router.replace('/');
+    router.replace(await resolvePostSignInPath(result, searchParams.get('next')));
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col">
-      <header className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface/80 backdrop-blur-md">
-        <BrandLogo size="sm" showWordmark href="/" />
-        <ThemeToggle />
-      </header>
-
-      <main className="flex flex-1 items-center justify-center p-4 sm:p-6">
-        <Card className="w-full max-w-md border-border-gold/50 bg-surface shadow-[var(--shadow-gold)]">
-          <div className="mb-6 text-center space-y-2">
-            <Typography.Title level={2} className="!mb-0 !font-serif !text-3xl">
-              Platform Console Sign In
-            </Typography.Title>
-            <Typography.Text className="text-ink-secondary text-sm">
-              Sign in with your Super Admin or staff credentials
-            </Typography.Text>
-          </div>
-
+    <AuthPageLayout
+      title="Platform Console Sign In"
+      subtitle="Sign in with your Super Admin or staff credentials"
+      footer={
+        <>
+          New here? Use the <strong>Set up your account</strong> link in your invitation email.
+        </>
+      }
+    >
           {loginMutation.isError && (
             <Alert
               type="error"
@@ -134,6 +101,12 @@ function LoginFormContent() {
               />
             </Form.Item>
 
+            <div className="-mt-3 mb-4 text-right">
+              <Link href="/forgot-password" className="text-sm font-medium text-primary hover:text-primary-hover">
+                Forgot password?
+              </Link>
+            </div>
+
             <Button
               type="primary"
               htmlType="submit"
@@ -145,9 +118,7 @@ function LoginFormContent() {
               Sign In to Wedora
             </Button>
           </Form>
-        </Card>
-      </main>
-    </div>
+    </AuthPageLayout>
   );
 }
 

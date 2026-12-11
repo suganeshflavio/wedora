@@ -219,7 +219,7 @@ export default function OrganisationDashboardPage() {
                 <div className="text-lg font-semibold text-ink">
                   {subOverview.usage.eventsThisYear} / {sub.maxEventsPerYear} events
                 </div>
-                <Progress percent={quotaPct} size="small" strokeColor="#AA8B48" />
+                <Progress percent={quotaPct} size="small" strokeColor="var(--brand-gold)" />
               </>
             ) : (
               <div className="text-sm text-ink-muted">Contact Super Admin to assign a plan.</div>
