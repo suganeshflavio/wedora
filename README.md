@@ -36,7 +36,13 @@ wedora/
   docs/
 ```
 
-The backend API has moved to [`../wedora_api`](../wedora_api) (Python / FastAPI / SQLAlchemy / Alembic).
+The backend API lives in a separate repository: **[appster-tech/wedora-api](https://github.com/appster-tech/wedora-api)** (Python / FastAPI / SQLAlchemy / Alembic). Clone it next to this repo as `wedora_api`:
+
+```bash
+git clone git@github.com:appster-tech/wedora-api.git ../wedora_api
+```
+
+The web app expects it on `http://localhost:4001` (override with `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_SOCKET_URL`).
 
 ---
 
@@ -71,11 +77,12 @@ npm install
 Copy `.env.example` files and supply environment secrets:
 - Root reference: `.env.example`
 - Frontend Web: `apps/web/.env.example` -> `apps/web/.env.local`
-- Backend API: see `../wedora_api/README.md`
+- Backend API: see the [wedora-api README](https://github.com/appster-tech/wedora-api#readme)
 
 ### 4. Run Applications Independently
 ```bash
-# Backend API (Python/FastAPI, see ../wedora_api/README.md)
+# Backend API (http://localhost:4001), from ../wedora_api
+cd ../wedora_api && source .venv/bin/activate && uvicorn app.main:app --reload --port 4001
 
 # Frontend Web (http://localhost:3001)
 npm run dev:web
