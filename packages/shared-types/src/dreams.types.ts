@@ -26,6 +26,8 @@ export interface GiftGoalItem {
   sortOrder: number;
   isCompleted: boolean;
   contributionsCount: number;
+  /** UPI IDs guests can pay this goal into (shown as UPI QR at checkout). */
+  upiAccounts: GiftGoalUpiAccount[];
   createdAt: string;
   updatedAt: string;
 }
@@ -101,6 +103,8 @@ export interface ContributionPaymentSummary {
   receiptUrl: string | null;
   idempotencyKey: string;
   awaitingWebhookSettlement: boolean;
+  /** One UPI QR payload per UPI ID on the gift goal (empty when none are configured). */
+  upiOptions: UpiPaymentDetails[];
   refundReason: string | null;
   refundedAt: string | null;
   createdAt: string;
@@ -182,4 +186,21 @@ export interface CoupleMemberItem {
   mobileE164: string | null;
   role: 'COUPLE';
   createdAt: string;
+}
+
+export interface UpiPaymentDetails {
+  payeeUpiId: string;
+  payeeName: string;
+  amountRupees: string;
+  amountPaise: number;
+  currency: 'INR';
+  transactionNote: string;
+  transactionRef: string;
+  /** Standard NPCI deep link (upi://pay?...) encoded into the QR. */
+  upiUri: string;
+}
+
+export interface GiftGoalUpiAccount {
+  upiId: string;
+  payeeName: string | null;
 }

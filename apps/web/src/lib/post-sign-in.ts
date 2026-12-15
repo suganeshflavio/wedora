@@ -1,4 +1,4 @@
-import type { AuthLoginResult } from '@wedora/shared-types';
+import type { UserGlobalRole } from '@wedora/shared-types';
 import { fetchCurrentPrincipal } from '@/services/auth.service';
 import { fetchMyOrganisations } from '@/services/organisation.service';
 
@@ -6,11 +6,14 @@ import { fetchMyOrganisations } from '@/services/organisation.service';
  * Where a staff / owner / couple lands after signing in (password login or set-password link).
  * Pending organisation invitations are accepted from the organisation dashboard.
  */
-export async function resolvePostSignInPath(result: AuthLoginResult, nextPath?: string | null): Promise<string> {
+export async function resolvePostSignInPath(
+  user: { globalRole: UserGlobalRole },
+  nextPath?: string | null,
+): Promise<string> {
   if (nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')) {
     return nextPath;
   }
-  if (result.user.globalRole === 'SUPER_ADMIN') {
+  if (user.globalRole === 'SUPER_ADMIN') {
     return '/super-admin/dashboard';
   }
   try {

@@ -150,7 +150,7 @@ export default function SuperAdminAuditLogsPage() {
             loading={isLoading}
             columns={columns}
             dataSource={data?.items ?? []}
-            scroll={{ x: 820 }}
+            scroll={{ x: 'max-content' }}
             pagination={{
               current: data?.meta.page ?? page,
               pageSize: data?.meta.limit ?? limit,

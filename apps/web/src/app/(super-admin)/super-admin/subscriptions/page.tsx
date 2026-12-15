@@ -276,7 +276,7 @@ export default function SuperAdminSubscriptionsPage() {
                     loading={subsLoading}
                     columns={subscriptionColumns}
                     dataSource={subsData?.items ?? []}
-                    scroll={{ x: 760 }}
+                    scroll={{ x: 'max-content' }}
                     pagination={{
                       current: subsData?.meta.page ?? page,
                       pageSize: subsData?.meta.limit ?? 10,
@@ -297,7 +297,7 @@ export default function SuperAdminSubscriptionsPage() {
                   columns={planColumns}
                   dataSource={plans ?? []}
                   pagination={false}
-                  scroll={{ x: 640 }}
+                  scroll={{ x: 'max-content' }}
                 />
               ),
             },
@@ -345,7 +345,7 @@ export default function SuperAdminSubscriptionsPage() {
             />
           </Form.Item>
           <Row gutter={12}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Billing Cycle">
                 <Controller
                   name="billingCycle"
@@ -362,7 +362,7 @@ export default function SuperAdminSubscriptionsPage() {
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Status">
                 <Controller
                   name="status"
@@ -393,7 +393,7 @@ export default function SuperAdminSubscriptionsPage() {
       >
         <Form layout="vertical" className="mt-4">
           <Row gutter={12}>
-            <Col span={10}>
+            <Col xs={24} sm={10}>
               <Form.Item label="Code" required>
                 <Controller
                   name="code"
@@ -402,7 +402,7 @@ export default function SuperAdminSubscriptionsPage() {
                 />
               </Form.Item>
             </Col>
-            <Col span={14}>
+            <Col xs={24} sm={14}>
               <Form.Item label="Plan Name" required>
                 <Controller
                   name="name"
@@ -411,7 +411,7 @@ export default function SuperAdminSubscriptionsPage() {
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Monthly Price (Paise)" required>
                 <Controller
                   name="monthlyPricePaise"
@@ -422,7 +422,7 @@ export default function SuperAdminSubscriptionsPage() {
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Annual Price (Paise)" required>
                 <Controller
                   name="annualPricePaise"
@@ -433,7 +433,7 @@ export default function SuperAdminSubscriptionsPage() {
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Max Events / Yr">
                 <Controller
                   name="maxEventsPerYear"
@@ -442,7 +442,7 @@ export default function SuperAdminSubscriptionsPage() {
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Max Guests / Event">
                 <Controller
                   name="maxGuestsPerEvent"

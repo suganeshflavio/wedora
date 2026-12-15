@@ -46,6 +46,7 @@ import type {
   GiftGoalVisibility,
   PaymentLedgerEntryItem,
 } from '@wedora/shared-types';
+import { MAX_UPI_ACCOUNTS_PER_GOAL, upiAccountsSchema } from '@wedora/validation';
 import { BrandLogo } from '@/components/brand/brand-logo';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { StatusBadge } from '@/components/super-admin/status-badge';
@@ -62,6 +63,7 @@ import {
   useUpdateBeneficiarySettings,
   useUpdateGiftGoal,
 } from '@/hooks/use-dreams';
+import { webEnv } from '@/lib/env';
 import { formatDate, formatDateTime, formatInrFromPaise } from '@/lib/format';
 import { ApiClientError } from '@/services/api-client';
 
@@ -74,6 +76,7 @@ interface GoalFormState {
   visibility: GiftGoalVisibility;
   isPublished: boolean;
   sortOrder: number;
+  upiAccounts: { upiId: string; payeeName: string }[];
 }
 
 const DEFAULT_GOAL_FORM: GoalFormState = {
@@ -85,7 +88,10 @@ const DEFAULT_GOAL_FORM: GoalFormState = {
   visibility: 'PUBLIC',
   isPublished: false,
   sortOrder: 0,
+  upiAccounts: [{ upiId: '', payeeName: '' }],
 };
+
+const GATEWAY_ENABLED = webEnv.paymentGatewayEnabled;
 
 export function CoupleGiftStudio({
   eventId,
@@ -153,6 +159,9 @@ export function CoupleGiftStudio({
       visibility: goal.visibility,
       isPublished: goal.isPublished,
       sortOrder: goal.sortOrder,
+      upiAccounts: goal.upiAccounts.length
+        ? goal.upiAccounts.map((a) => ({ upiId: a.upiId, payeeName: a.payeeName ?? '' }))
+        : [{ upiId: '', payeeName: '' }],
     });
     setGoalModalOpen(true);
   };
@@ -177,6 +186,21 @@ export function CoupleGiftStudio({
       message.warning('Enter a goal title and target amount of at least ₹100');
       return;
     }
+    // Blank rows are ignored; everything else must be a valid, unique UPI ID.
+    const upiParse = upiAccountsSchema.safeParse(
+      goalForm.upiAccounts
+        .filter((a) => a.upiId.trim() || a.payeeName.trim())
+        .map((a) => ({ upiId: a.upiId, payeeName: a.payeeName })),
+    );
+    if (!upiParse.success) {
+      message.warning(upiParse.error.issues[0]?.message ?? 'Check the UPI IDs');
+      return;
+    }
+    const upiAccounts = upiParse.data;
+    if (upiAccounts.length === 0 && goalForm.isPublished && goalForm.visibility !== 'ARCHIVED') {
+      message.warning('Add at least one UPI ID so guests can pay this goal');
+      return;
+    }
 
     try {
       if (editingGoal) {
@@ -191,6 +215,7 @@ export function CoupleGiftStudio({
             visibility: goalForm.visibility,
             isPublished: goalForm.visibility === 'ARCHIVED' ? false : goalForm.isPublished,
             sortOrder: goalForm.sortOrder,
+            upiAccounts,
           },
         });
         message.success('Gift goal updated');
@@ -204,6 +229,7 @@ export function CoupleGiftStudio({
           visibility: goalForm.visibility,
           isPublished: goalForm.visibility === 'ARCHIVED' ? false : goalForm.isPublished,
           sortOrder: goalForm.sortOrder,
+          upiAccounts,
         });
         message.success('Gift goal created');
       }
@@ -306,7 +332,9 @@ export function CoupleGiftStudio({
         gatewayRefundId: item.gatewayRefundId ?? undefined,
         amountPaise: item.grossAmountPaise,
       });
-      message.success(`Signed ${eventType} webhook settled cleanly`);
+      message.success(
+        GATEWAY_ENABLED ? `Signed ${eventType} webhook settled cleanly` : "Gift marked as received",
+      );
       await refetchContributions();
     } catch (err) {
       message.error(err instanceof ApiClientError ? err.message : 'Webhook simulation failed');
@@ -401,6 +429,13 @@ export function CoupleGiftStudio({
           <Tag color={g.isPublished ? 'success' : 'default'}>
             {g.isPublished ? 'Published' : 'Draft'}
           </Tag>
+          {g.upiAccounts.length > 0 ? (
+            <Tag color="green">
+              {g.upiAccounts.length} UPI ID{g.upiAccounts.length > 1 ? 's' : ''}
+            </Tag>
+          ) : (
+            <Tag color="error">No UPI ID</Tag>
+          )}
           <Tag
             color={
               g.visibility === 'PUBLIC'
@@ -491,9 +526,11 @@ export function CoupleGiftStudio({
       render: (_v, item) => (
         <div className="space-y-1">
           <StatusBadge status={item.status} />
-          <div className="text-[11px] font-mono text-ink-muted">
-            {item.gateway} &bull; {item.gatewayOrderId}
-          </div>
+          {GATEWAY_ENABLED && (
+            <div className="text-[11px] font-mono text-ink-muted">
+              {item.gateway} &bull; {item.gatewayOrderId}
+            </div>
+          )}
         </div>
       ),
     },
@@ -517,10 +554,11 @@ export function CoupleGiftStudio({
                 onClick={() => void handleSimulateWebhookSettle(item, 'payment.captured')}
                 loading={dispatchWebhookMutation.isPending}
               >
-                Settle Webhook
+                {GATEWAY_ENABLED ? 'Settle Webhook' : 'Mark Received'}
               </Button>
             )}
-          {(item.status === 'CAPTURED' || item.status === 'PARTIALLY_REFUNDED') &&
+          {GATEWAY_ENABLED &&
+            (item.status === 'CAPTURED' || item.status === 'PARTIALLY_REFUNDED') &&
             item.paymentStatus !== 'REFUND_PENDING' && (
               <Button
                 size="small"
@@ -531,7 +569,7 @@ export function CoupleGiftStudio({
                 Refund
               </Button>
             )}
-          {item.gatewayMode === 'SANDBOX' && item.paymentStatus === 'REFUND_PENDING' && (
+          {GATEWAY_ENABLED && item.gatewayMode === 'SANDBOX' && item.paymentStatus === 'REFUND_PENDING' && (
             <Button
               size="small"
               onClick={() => void handleSimulateWebhookSettle(item, 'refund.processed')}
@@ -641,7 +679,9 @@ export function CoupleGiftStudio({
                 </Typography.Text>
               </div>
               <Space wrap>
-                <Button onClick={openBeneficiaryModal}>Beneficiary Routing</Button>
+                <Button onClick={openBeneficiaryModal}>
+                  {GATEWAY_ENABLED ? 'Beneficiary Routing' : 'Gift Settings'}
+                </Button>
                 <Button
                   type="primary"
                   icon={<Plus className="h-4 w-4" />}
@@ -652,6 +692,7 @@ export function CoupleGiftStudio({
               </Space>
             </div>
 
+            {GATEWAY_ENABLED ? (
             <Alert
               type="info"
               showIcon
@@ -668,6 +709,21 @@ export function CoupleGiftStudio({
                 </span>
               }
             />
+            ) : (
+              <Alert
+                type="info"
+                showIcon
+                icon={<ShieldCheck className="h-4 w-4" />}
+                message="Guests pay with UPI QR, straight to your UPI IDs"
+                description={
+                  <span>
+                    Each dream goal lists the UPI IDs guests can pay into; Wedora never holds the money.
+                    Check your UPI app, then use <strong>Mark Received</strong> on the gift to confirm it
+                    (Registry: <strong>{overview.event.giftsEnabled ? 'Enabled' : 'Disabled'}</strong>).
+                  </span>
+                }
+              />
+            )}
 
             <Row gutter={[16, 16]}>
               <Col xs={12} md={6}>
@@ -734,7 +790,7 @@ export function CoupleGiftStudio({
                           columns={goalColumns}
                           dataSource={overview.goals}
                           pagination={false}
-                          scroll={{ x: 760 }}
+                          scroll={{ x: 'max-content' }}
                         />
                       </Card>
                     ),
@@ -750,7 +806,7 @@ export function CoupleGiftStudio({
                         columns={contributionColumns}
                         dataSource={contributionsData?.items ?? []}
                         pagination={false}
-                        scroll={{ x: 820 }}
+                        scroll={{ x: 'max-content' }}
                       />
                     </Card>
                   ),
@@ -766,7 +822,7 @@ export function CoupleGiftStudio({
                         columns={ledgerColumns}
                         dataSource={contributionsData?.ledgerEntries ?? []}
                         pagination={false}
-                        scroll={{ x: 760 }}
+                        scroll={{ x: 'max-content' }}
                       />
                     </Card>
                   ),
@@ -794,7 +850,7 @@ export function CoupleGiftStudio({
             />
           </Form.Item>
           <Row gutter={12}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Target Amount (INR ₹)" required>
                 <InputNumber
                   min={100}
@@ -808,7 +864,7 @@ export function CoupleGiftStudio({
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Category">
                 <Input
                   value={goalForm.category}
@@ -833,8 +889,65 @@ export function CoupleGiftStudio({
               placeholder="https://images.unsplash.com/..."
             />
           </Form.Item>
+          <Form.Item
+            label={`UPI IDs for this goal (up to ${MAX_UPI_ACCOUNTS_PER_GOAL})`}
+            extra="Guests see only these UPI IDs at checkout and pay by scanning the UPI QR. Double-check them: money sent to a wrong UPI ID can't be reversed."
+            required
+          >
+            <div className="space-y-2">
+              {goalForm.upiAccounts.map((account, index) => (
+                <div key={index} className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    value={account.upiId}
+                    placeholder="e.g. name@oksbi or 98xxxxxx10@ybl"
+                    autoCapitalize="none"
+                    onChange={(e) => {
+                      const next = [...goalForm.upiAccounts];
+                      next[index] = { ...account, upiId: e.target.value };
+                      setGoalForm({ ...goalForm, upiAccounts: next });
+                    }}
+                  />
+                  <Input
+                    value={account.payeeName}
+                    placeholder="Payee name (optional)"
+                    onChange={(e) => {
+                      const next = [...goalForm.upiAccounts];
+                      next[index] = { ...account, payeeName: e.target.value };
+                      setGoalForm({ ...goalForm, upiAccounts: next });
+                    }}
+                  />
+                  <Button
+                    danger
+                    type="text"
+                    icon={<Trash2 className="h-4 w-4" />}
+                    aria-label="Remove UPI ID"
+                    disabled={goalForm.upiAccounts.length === 1}
+                    onClick={() =>
+                      setGoalForm({
+                        ...goalForm,
+                        upiAccounts: goalForm.upiAccounts.filter((_, i) => i !== index),
+                      })
+                    }
+                  />
+                </div>
+              ))}
+              <Button
+                type="dashed"
+                icon={<Plus className="h-4 w-4" />}
+                disabled={goalForm.upiAccounts.length >= MAX_UPI_ACCOUNTS_PER_GOAL}
+                onClick={() =>
+                  setGoalForm({
+                    ...goalForm,
+                    upiAccounts: [...goalForm.upiAccounts, { upiId: '', payeeName: '' }],
+                  })
+                }
+              >
+                Add another UPI ID
+              </Button>
+            </div>
+          </Form.Item>
           <Row gutter={12}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Visibility">
                 <Select
                   value={goalForm.visibility}
@@ -853,7 +966,7 @@ export function CoupleGiftStudio({
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="Publish Immediately">
                 <div className="flex items-center justify-between rounded-lg border border-border-subtle px-3 py-1.5">
                   <span className="text-xs">Visible on registry</span>
@@ -873,12 +986,13 @@ export function CoupleGiftStudio({
 
       <Modal
         open={beneficiaryModalOpen}
-        title="Beneficiary Settlement Routing"
+        title={GATEWAY_ENABLED ? 'Beneficiary Settlement Routing' : 'Gift Settings'}
         onCancel={() => setBeneficiaryModalOpen(false)}
         onOk={() => void handleSaveBeneficiary()}
         confirmLoading={beneficiaryMutation.isPending}
       >
         <Form layout="vertical" className="mt-3">
+          {GATEWAY_ENABLED && (
           <Form.Item
             label="Gateway Linked Beneficiary Account ID (Razorpay Route / Cashfree Vendor)"
             extra="Guest contributions settle directly to this linked bank beneficiary through the gateway."
@@ -889,6 +1003,7 @@ export function CoupleGiftStudio({
               placeholder="acc_..."
             />
           </Form.Item>
+          )}
           <Form.Item label="Enable Wedora Dreams Gift Registry">
             <div className="flex items-center justify-between rounded-lg border border-border-subtle px-3 py-2">
               <span className="text-sm">Accept guest gift contributions</span>

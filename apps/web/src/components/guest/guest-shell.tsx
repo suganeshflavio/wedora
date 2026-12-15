@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { Mandala, Toran } from '@/components/brand/ornaments';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { useCurrentPrincipal, useLogout } from '@/hooks/use-auth';
 
@@ -87,7 +88,11 @@ export function GuestShell({ children }: { children: ReactNode }) {
       ];
 
   return (
-    <div className="min-h-screen bg-canvas text-ink pb-24">
+    <div className="wedora-rangoli-bg relative min-h-screen overflow-x-hidden bg-canvas text-ink pb-24">
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+        <Mandala className="wedora-spin-slow absolute -right-32 top-24 h-80 w-80 opacity-[0.07]" />
+        <Mandala className="wedora-spin-slow absolute -bottom-24 -left-28 h-72 w-72 opacity-[0.06]" />
+      </div>
       <header className="sticky top-0 z-30 border-b border-border-subtle bg-canvas/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
           <BrandLogo size="sm" showWordmark href="/guest/events" />
@@ -105,9 +110,10 @@ export function GuestShell({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
+        <Toran className="absolute inset-x-0 top-full h-6 w-full opacity-70" flowers={15} />
       </header>
 
-      <main className="mx-auto max-w-lg px-4 py-6">{children}</main>
+      <main className="relative mx-auto max-w-lg px-4 pb-6 pt-10">{children}</main>
 
       <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-border-subtle bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-lg items-center justify-around py-2">

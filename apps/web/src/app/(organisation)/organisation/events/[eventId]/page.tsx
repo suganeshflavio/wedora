@@ -457,6 +457,7 @@ export default function OrganisationEventDetailPage() {
         )}
 
         <Table
+          scroll={{ x: 'max-content' }}
           rowKey="assignmentId"
           columns={managerColumns}
           dataSource={event.managers}
@@ -504,6 +505,7 @@ export default function OrganisationEventDetailPage() {
         </div>
 
         <Table<CoupleMemberItem>
+          scroll={{ x: 'max-content' }}
           rowKey="eventMemberId"
           pagination={false}
           size="small"

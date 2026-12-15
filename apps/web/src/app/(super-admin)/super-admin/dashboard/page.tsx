@@ -252,7 +252,7 @@ export default function SuperAdminDashboardPage() {
               dataSource={data.recentOrganisations}
               pagination={false}
               size="small"
-              scroll={{ x: 420 }}
+              scroll={{ x: 'max-content' }}
             />
           </Card>
         </Col>
@@ -269,7 +269,7 @@ export default function SuperAdminDashboardPage() {
               dataSource={data.recentEvents}
               pagination={false}
               size="small"
-              scroll={{ x: 460 }}
+              scroll={{ x: 'max-content' }}
             />
           </Card>
         </Col>
@@ -282,7 +282,7 @@ export default function SuperAdminDashboardPage() {
           dataSource={data.recentTransactions}
           pagination={false}
           size="small"
-          scroll={{ x: 680 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
     </div>

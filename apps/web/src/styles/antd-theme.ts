@@ -14,24 +14,24 @@ const SEMANTIC = {
   light: {
     success: '#18845F', // emerald
     warning: '#D9800B', // marigold amber
-    error: '#D23A2E', // vermilion (distinct from the rani primary)
-    info: '#C7820C', // marigold instead of AntD blue
+    error: '#E0442E', // vermilion (slightly orange, distinct from the bridal-red primary)
+    info: '#D4920A', // marigold instead of AntD blue
     blue: '#3D63B8', // royal sapphire
     green: '#18845F',
-    purple: '#5E2A8C', // royal plum
+    purple: '#7F1D1D', // maroon
     cyan: '#0E8A8A', // peacock teal
     orange: '#D9800B',
   },
   dark: {
     success: '#4CC79A',
-    warning: '#F5B83D',
+    warning: '#F4BE3C',
     error: '#FF7A6B',
-    info: '#F5B83D',
+    info: '#F4BE3C',
     blue: '#7FA2F0',
     green: '#4CC79A',
-    purple: '#BB8EE6',
+    purple: '#EE9A86',
     cyan: '#4FD1C5',
-    orange: '#F5A23D',
+    orange: '#F0A33D',
   },
 } as const;
 
@@ -39,7 +39,7 @@ export function buildAntdTheme(mode: ThemeMode): ThemeConfig {
   const isDark = mode === 'dark';
   const palette = isDark ? WEDORA_DARK_PALETTE : WEDORA_LIGHT_PALETTE;
   const semantic = isDark ? SEMANTIC.dark : SEMANTIC.light;
-  const focusRing = isDark ? 'rgba(242, 100, 156, 0.3)' : 'rgba(176, 18, 79, 0.16)';
+  const focusRing = isDark ? 'rgba(240, 71, 94, 0.3)' : 'rgba(200, 16, 46, 0.16)';
 
   return {
     algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
@@ -115,8 +115,8 @@ export function buildAntdTheme(mode: ThemeMode): ThemeConfig {
         controlHeight: 40,
         fontWeight: 600,
         primaryShadow: isDark
-          ? '0 12px 26px -12px rgba(242, 100, 156, 0.6)'
-          : '0 12px 26px -12px rgba(176, 18, 79, 0.55)',
+          ? '0 12px 26px -12px rgba(240, 71, 94, 0.6)'
+          : '0 12px 26px -12px rgba(200, 16, 46, 0.55)',
         defaultShadow: 'none',
         dangerShadow: 'none',
         defaultBorderColor: palette.borderSubtle,
@@ -167,7 +167,7 @@ export function buildAntdTheme(mode: ThemeMode): ThemeConfig {
         itemColor: palette.textSecondary,
         itemHoverColor: palette.textPrimary,
         itemHoverBg: palette.bgSurfaceTinted,
-        itemSelectedBg: isDark ? 'rgba(242, 100, 156, 0.14)' : 'rgba(176, 18, 79, 0.08)',
+        itemSelectedBg: isDark ? 'rgba(240, 71, 94, 0.14)' : 'rgba(200, 16, 46, 0.08)',
         itemSelectedColor: palette.brandPrimary,
         itemActiveBg: palette.bgSubtle,
         itemMarginInline: 12,

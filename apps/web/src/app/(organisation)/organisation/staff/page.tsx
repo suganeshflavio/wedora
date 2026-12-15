@@ -278,7 +278,7 @@ export default function OrganisationStaffPage() {
             loading={isLoading}
             columns={columns}
             dataSource={data?.items ?? []}
-            scroll={{ x: 840 }}
+            scroll={{ x: 'max-content' }}
             pagination={{
               current: data?.meta.page ?? page,
               pageSize: data?.meta.limit ?? limit,

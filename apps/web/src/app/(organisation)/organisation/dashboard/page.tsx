@@ -241,7 +241,7 @@ export default function OrganisationDashboardPage() {
               dataSource={analytics.recentEvents}
               pagination={false}
               size="small"
-              scroll={{ x: 460 }}
+              scroll={{ x: 'max-content' }}
             />
           </Card>
         </Col>
@@ -254,7 +254,7 @@ export default function OrganisationDashboardPage() {
               dataSource={analytics.recentContributions}
               pagination={false}
               size="small"
-              scroll={{ x: 400 }}
+              scroll={{ x: 'max-content' }}
             />
           </Card>
         </Col>

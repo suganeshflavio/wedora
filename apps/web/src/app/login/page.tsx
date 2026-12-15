@@ -4,19 +4,31 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Form, Input } from 'antd';
 import { LockKeyhole, Mail } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { passwordLoginSchema, type PasswordLoginInput } from '@wedora/validation';
 import Link from 'next/link';
 import { AuthPageLayout } from '@/components/auth/auth-page-layout';
-import { usePasswordLogin } from '@/hooks/use-auth';
-import { ApiClientError } from '@/services/api-client';
+import { LoadingState } from '@/components/ui/state-feedback';
+import { useCurrentPrincipal, usePasswordLogin } from '@/hooks/use-auth';
+import { ApiClientError, getStoredAccessToken } from '@/services/api-client';
 import { resolvePostSignInPath } from '@/lib/post-sign-in';
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const loginMutation = usePasswordLogin();
+
+  // Already signed in? Skip the form and go straight to the requested page / role home.
+  const [hasStoredToken, setHasStoredToken] = useState(false);
+  useEffect(() => setHasStoredToken(Boolean(getStoredAccessToken())), []);
+  const { data: principal } = useCurrentPrincipal(hasStoredToken);
+  const [redirecting, setRedirecting] = useState(false);
+  useEffect(() => {
+    if (!principal || loginMutation.isPending || loginMutation.isSuccess) return;
+    setRedirecting(true);
+    void resolvePostSignInPath(principal, searchParams.get('next')).then((path) => router.replace(path));
+  }, [principal, loginMutation.isPending, loginMutation.isSuccess, router, searchParams]);
 
   const {
     control,
@@ -32,8 +44,18 @@ function LoginFormContent() {
 
   const onSubmit = async (values: PasswordLoginInput) => {
     const result = await loginMutation.mutateAsync(values);
-    router.replace(await resolvePostSignInPath(result, searchParams.get('next')));
+    router.replace(await resolvePostSignInPath(result.user, searchParams.get('next')));
   };
+
+  if (redirecting) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
+        <div className="w-full max-w-md">
+          <LoadingState label="Already signed in, redirecting..." />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <AuthPageLayout

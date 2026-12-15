@@ -13,7 +13,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     'bg-secondary text-white hover:bg-secondary-hover shadow-[0_10px_24px_-10px_rgba(94,42,140,0.5)]',
   gold:
-    'bg-[image:var(--gold-sheen)] text-[#2B1420] font-semibold hover:brightness-105 shadow-[0_10px_24px_-10px_rgba(227,138,27,0.55)]',
+    'bg-[image:var(--gold-sheen)] text-[#2A1214] font-semibold hover:brightness-105 shadow-[0_10px_24px_-10px_rgba(227,138,27,0.55)]',
   outline:
     'border border-border-gold bg-transparent text-ink hover:bg-surface-tinted',
   ghost: 'bg-transparent text-ink-secondary hover:bg-subtle hover:text-ink',

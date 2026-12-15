@@ -8,7 +8,6 @@ import {
   Crown,
   LayoutDashboard,
   Settings,
-  ShieldAlert,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -83,6 +82,14 @@ export function OrganisationShell({ children }: { children: ReactNode }) {
   const acceptInviteMutation = useAcceptOrgInvitation();
   const logoutMutation = useLogout();
 
+  // Not signed in: go straight to the sign-in page (and come back here afterwards).
+  const needsSignIn = !authLoading && (authError || !principal);
+  useEffect(() => {
+    if (needsSignIn) {
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [needsSignIn, router, pathname]);
+
   useEffect(() => {
     if (current) {
       dispatch(setActiveOrganisationId(current.organisationId));
@@ -116,23 +123,9 @@ export function OrganisationShell({ children }: { children: ReactNode }) {
   if (authError || !principal) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
-        <Result
-          status="403"
-          icon={<ShieldAlert className="mx-auto h-12 w-12 text-gold" />}
-          title="Organisation Sign-In Required"
-          subTitle="Sign in with your Organisation Owner, Admin, or Event Manager account."
-          extra={
-            <Space>
-              <Button
-                type="primary"
-                onClick={() => router.push(`/login?next=${encodeURIComponent(pathname)}`)}
-              >
-                Go to Sign In
-              </Button>
-              <Button onClick={() => router.push('/')}>Back Home</Button>
-            </Space>
-          }
-        />
+        <div className="w-full max-w-md">
+          <LoadingState label="Redirecting to sign in..." />
+        </div>
       </div>
     );
   }

@@ -119,8 +119,6 @@ export default function OrganisationEventsPage() {
     {
       title: 'Actions',
       key: 'actions',
-      fixed: 'right',
-      width: 340,
       render: (_, r) => (
         <Space size="small" wrap>
           <Link href={`/events/${r.id}/qr-code`}>
@@ -223,7 +221,7 @@ export default function OrganisationEventsPage() {
             loading={isLoading}
             columns={columns}
             dataSource={data?.items ?? []}
-            scroll={{ x: 880 }}
+            scroll={{ x: 'max-content' }}
             pagination={{
               current: data?.meta.page ?? page,
               pageSize: data?.meta.limit ?? limit,

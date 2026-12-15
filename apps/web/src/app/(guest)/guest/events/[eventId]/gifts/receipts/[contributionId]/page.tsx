@@ -136,6 +136,8 @@ export default function DigitalGiftReceiptPage() {
                   </dd>
                 </div>
               )}
+              {webEnv.paymentGatewayEnabled && (
+                <>
               <div className="flex justify-between py-2.5">
                 <dt className="text-ink-muted">Gateway / Order</dt>
                 <dd className="font-mono text-ink text-right">
@@ -153,6 +155,8 @@ export default function DigitalGiftReceiptPage() {
                   <dt className="text-ink-muted">Split Transfer ID</dt>
                   <dd className="font-mono text-ink">{receipt.gatewayTransferId}</dd>
                 </div>
+              )}
+                </>
               )}
               <div className="flex justify-between py-2.5">
                 <dt className="text-ink-muted">Confirmed At</dt>

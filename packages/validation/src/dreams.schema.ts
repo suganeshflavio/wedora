@@ -17,6 +17,35 @@ const optionalUrlSchema = z
   .optional()
   .or(z.literal('').transform(() => null));
 
+export const UPI_ID_REGEX = /^[a-z0-9][a-z0-9._-]{0,255}@[a-z][a-z0-9.-]{1,63}$/;
+export const MAX_UPI_ACCOUNTS_PER_GOAL = 5;
+
+export const upiAccountSchema = z.object({
+  upiId: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(100)
+    .regex(UPI_ID_REGEX, 'Enter a valid UPI ID, like name@oksbi, 9876543210@ybl or name@paytm'),
+  payeeName: z
+    .string()
+    .trim()
+    .min(2, 'Payee name must be at least 2 characters')
+    .max(60)
+    .nullable()
+    .optional()
+    .or(z.literal('').transform(() => null)),
+});
+
+export type UpiAccountInput = z.infer<typeof upiAccountSchema>;
+
+export const upiAccountsSchema = z
+  .array(upiAccountSchema)
+  .max(MAX_UPI_ACCOUNTS_PER_GOAL, `Add at most ${MAX_UPI_ACCOUNTS_PER_GOAL} UPI IDs per gift goal`)
+  .refine((list) => new Set(list.map((a) => a.upiId)).size === list.length, {
+    message: 'Each UPI ID can only be added once',
+  });
+
 export const createGiftGoalSchema = z.object({
   title: z.string().trim().min(3, 'Goal title must be at least 3 characters').max(160),
   description: z
@@ -42,6 +71,7 @@ export const createGiftGoalSchema = z.object({
   visibility: giftGoalVisibilityEnum.default('PUBLIC'),
   isPublished: z.boolean().default(false),
   sortOrder: z.number().int().min(0).max(9999).default(0),
+  upiAccounts: upiAccountsSchema.default([]),
 });
 
 export type CreateGiftGoalInput = z.infer<typeof createGiftGoalSchema>;
@@ -73,6 +103,7 @@ export const updateGiftGoalSchema = z
     visibility: giftGoalVisibilityEnum.optional(),
     isPublished: z.boolean().optional(),
     sortOrder: z.number().int().min(0).max(9999).optional(),
+    upiAccounts: upiAccountsSchema.optional(),
   })
   .refine((val) => Object.keys(val).length > 0, {
     message: 'Provide at least one field to update',

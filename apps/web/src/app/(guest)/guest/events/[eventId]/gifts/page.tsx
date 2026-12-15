@@ -94,7 +94,7 @@ export default function GuestEventGiftsPage() {
               <div className="flex items-start gap-2 rounded-xl border border-border-gold/40 bg-subtle px-3 py-2 text-[11px] text-ink-secondary">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-gold mt-0.5" />
                 <span>
-                  Every gift goes via gateway split routing directly to the couple&apos;s verified beneficiary account—no pooled wallets or duplicate physical gifts.
+                  Every gift goes straight to the couple&apos;s own UPI IDs. Pay with any UPI app; Wedora never holds the money.
                 </span>
               </div>
               {overview.goals.length > 0 && (

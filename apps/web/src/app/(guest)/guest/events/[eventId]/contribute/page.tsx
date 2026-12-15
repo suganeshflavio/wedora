@@ -20,8 +20,10 @@ import type {
 import { GuestShell } from '@/components/guest/guest-shell';
 import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
+import { UpiPaymentOptions } from '@/components/dreams/upi-qr-payment';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
+import { webEnv } from '@/lib/env';
 import { useCurrentPrincipal } from '@/hooks/use-auth';
 import {
   useContributionStatus,
@@ -47,6 +49,8 @@ declare global {
     Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
   }
 }
+
+const GATEWAY_ENABLED = webEnv.paymentGatewayEnabled;
 
 async function loadRazorpayCheckoutScript(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
@@ -130,6 +134,11 @@ function ContributeContent() {
   };
 
   const handleInitiateOrder = async () => {
+    const goalForCheckout = overview?.goals.find((g) => g.id === selectedGoalId);
+    if (!GATEWAY_ENABLED && goalForCheckout && goalForCheckout.upiAccounts.length === 0) {
+      message.warning('This gift goal has no UPI ID yet. Please choose another goal.');
+      return;
+    }
     if (!selectedGoalId) {
       message.warning('Select a gift goal');
       return;
@@ -155,7 +164,11 @@ function ContributeContent() {
       setActiveOrder(result);
       setActiveSummary(result.contribution);
 
-      if (result.checkout.gatewayMode === 'LIVE_API' && result.checkout.gateway === 'RAZORPAY') {
+      if (
+        GATEWAY_ENABLED &&
+        result.checkout.gatewayMode === 'LIVE_API' &&
+        result.checkout.gateway === 'RAZORPAY'
+      ) {
         const loaded = await loadRazorpayCheckoutScript();
         if (loaded && window.Razorpay) {
           const rzp = new window.Razorpay({
@@ -293,7 +306,9 @@ function ContributeContent() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
-                  Order {activeSummary.gatewayOrderId}
+                  {GATEWAY_ENABLED
+                    ? `Order ${activeSummary.gatewayOrderId}`
+                    : `Gift ref ${activeSummary.contributionId.replace(/-/g, '').slice(0, 12).toUpperCase()}`}
                 </p>
                 <h1 className="font-serif text-2xl font-semibold text-ink">
                   {activeSummary.giftGoalTitle}
@@ -304,6 +319,14 @@ function ContributeContent() {
               </span>
             </div>
 
+            {!GATEWAY_ENABLED ? (
+              <div className="flex items-center justify-between rounded-xl border border-border-subtle bg-surface-tinted p-3.5 text-sm">
+                <span className="text-ink-secondary">Gift Amount</span>
+                <span className="font-semibold text-ink">
+                  {formatInrFromPaise(activeSummary.grossAmountPaise)}
+                </span>
+              </div>
+            ) : (
             <div className="rounded-xl border border-border-subtle bg-surface-tinted p-3.5 text-xs space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-ink-secondary">Gross Gift Amount</span>
@@ -328,6 +351,7 @@ function ContributeContent() {
                 </div>
               )}
             </div>
+            )}
 
             {activeSummary.status === 'CAPTURED' ||
             activeSummary.status === 'PARTIALLY_REFUNDED' ||
@@ -335,7 +359,7 @@ function ContributeContent() {
               <div className="space-y-3 rounded-xl border border-gold/40 bg-subtle p-4 text-center">
                 <CheckCircle2 className="mx-auto h-8 w-8 text-gold" />
                 <div className="font-serif text-xl font-semibold text-ink">
-                  Contribution Confirmed via Signed Webhook
+                  {GATEWAY_ENABLED ? 'Contribution Confirmed via Signed Webhook' : 'Gift received. Thank you!'}
                 </div>
                 <p className="text-xs text-ink-secondary">
                   Receipt <strong>{activeSummary.receiptNumber}</strong> has been issued.
@@ -368,6 +392,23 @@ function ContributeContent() {
               </div>
             ) : (
               <div className="space-y-3 rounded-xl border border-border-gold/50 bg-subtle p-4">
+                {activeSummary.upiOptions.length > 0 ? (
+                  <UpiPaymentOptions options={activeSummary.upiOptions} />
+                ) : (
+                  <div className="rounded-xl border border-dashed border-border-gold/60 bg-surface p-3 text-center text-xs text-ink-secondary">
+                    <strong className="text-ink">UPI QR not available yet.</strong> The organiser
+                    hasn&apos;t added a UPI ID to this gift goal yet.
+                  </div>
+                )}
+                {!GATEWAY_ENABLED ? (
+                  <div className="flex items-start gap-2 text-xs text-ink-secondary">
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                    <span>
+                      After you pay, the couple confirms the gift from their UPI app. Your receipt
+                      appears here once it&apos;s confirmed.
+                    </span>
+                  </div>
+                ) : (
                 <div className="flex items-start gap-2 text-xs text-ink-secondary">
                   <Lock className="h-4 w-4 shrink-0 text-gold mt-0.5" />
                   <span>
@@ -377,7 +418,9 @@ function ContributeContent() {
                   </span>
                 </div>
 
-                {activeOrder?.checkout.gatewayMode !== 'LIVE_API' && (
+                )}
+
+                {GATEWAY_ENABLED && activeOrder?.checkout.gatewayMode !== 'LIVE_API' && (
                   <div className="space-y-2 pt-1">
                     {activeSummary.status === 'PENDING' && (
                       <WedoraButton
@@ -437,13 +480,34 @@ function ContributeContent() {
                 }}
                 className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-gold"
               >
-                {overview.goals.map((goal) => (
-                  <option key={goal.id} value={goal.id}>
-                    {goal.title} ({formatInrFromPaise(goal.collectedAmountPaise)} /{' '}
-                    {formatInrFromPaise(goal.targetAmountPaise)})
-                  </option>
-                ))}
+                {overview.goals.map((goal) => {
+                  const noUpi = !GATEWAY_ENABLED && goal.upiAccounts.length === 0;
+                  return (
+                    <option key={goal.id} value={goal.id} disabled={noUpi}>
+                      {goal.title} ({formatInrFromPaise(goal.collectedAmountPaise)} /{' '}
+                      {formatInrFromPaise(goal.targetAmountPaise)})
+                      {noUpi ? ' · UPI not set up' : ''}
+                    </option>
+                  );
+                })}
               </select>
+              {!GATEWAY_ENABLED &&
+                (() => {
+                  const goal = overview.goals.find((g) => g.id === selectedGoalId);
+                  if (!goal) return null;
+                  return goal.upiAccounts.length > 0 ? (
+                    <p className="text-[11px] text-ink-secondary">
+                      Pay by UPI to:{' '}
+                      {goal.upiAccounts.map((a) => (
+                        <span key={a.upiId} className="mr-1 inline-block rounded-full bg-subtle px-2 py-0.5 font-mono">
+                          {a.upiId}
+                        </span>
+                      ))}
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-secondary">This goal has no UPI ID yet.</p>
+                  );
+                })()}
             </div>
 
             <div className="space-y-2">
@@ -550,7 +614,9 @@ function ContributeContent() {
             <div className="flex items-center gap-2 rounded-xl border border-border-subtle bg-subtle px-3 py-2 text-[11px] text-ink-secondary">
               <ShieldCheck className="h-4 w-4 shrink-0 text-gold" />
               <span>
-                Idempotent server order &bull; Signed webhook capture &bull; No Wedora wallet custody
+                {GATEWAY_ENABLED
+                  ? 'Idempotent server order • Signed webhook capture • No Wedora wallet custody'
+                  : 'Pay with any UPI app • Money goes straight to the couple • Wedora never holds funds'}
               </span>
             </div>
 

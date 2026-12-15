@@ -40,7 +40,7 @@ function SetPasswordContent() {
   const setPassword = useMutation({
     mutationFn: (password: string) => setPasswordWithToken(token, password),
     onSuccess: async (result) => {
-      router.replace(await resolvePostSignInPath(result));
+      router.replace(await resolvePostSignInPath(result.user));
     },
   });
 

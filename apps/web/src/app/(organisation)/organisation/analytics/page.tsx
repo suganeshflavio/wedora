@@ -93,7 +93,7 @@ export default function OrganisationAnalyticsPage() {
           columns={COLUMNS}
           dataSource={data.recentEvents}
           pagination={false}
-          scroll={{ x: 640 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
     </div>

@@ -43,6 +43,7 @@ import {
   useUpdateOrganisation,
   useUpdateOrganisationStatus,
 } from '@/hooks/use-super-admin';
+import { webEnv } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { ApiClientError } from '@/services/api-client';
 
@@ -301,6 +302,7 @@ export default function OrganisationDetailPage() {
                 />
               </Form.Item>
             </Col>
+            {webEnv.paymentGatewayEnabled && (
             <Col xs={24} md={8}>
               <Form.Item label="Gateway KYC Status">
                 <Controller
@@ -320,6 +322,7 @@ export default function OrganisationDetailPage() {
                 />
               </Form.Item>
             </Col>
+            )}
           </Row>
           <Button type="primary" htmlType="submit" loading={updateMutation.isPending}>
             Save Profile Changes
@@ -339,6 +342,7 @@ export default function OrganisationDetailPage() {
             className="border-border-subtle bg-surface"
           >
             <Table
+              scroll={{ x: 'max-content' }}
               rowKey="memberId"
               columns={ownerColumns}
               dataSource={org.owners}
@@ -351,6 +355,7 @@ export default function OrganisationDetailPage() {
         <Col xs={24} lg={12}>
           <Card title="Subscription History" className="border-border-subtle bg-surface">
             <Table
+              scroll={{ x: 'max-content' }}
               rowKey="id"
               columns={subColumns}
               dataSource={org.subscriptions}
@@ -363,6 +368,7 @@ export default function OrganisationDetailPage() {
 
       <Card title="Organisation Wedding Events" className="border-border-subtle bg-surface">
         <Table
+          scroll={{ x: 'max-content' }}
           rowKey="id"
           columns={eventColumns}
           dataSource={org.recentEvents}

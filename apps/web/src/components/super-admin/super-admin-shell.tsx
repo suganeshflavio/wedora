@@ -7,11 +7,10 @@ import {
   Crown,
   LayoutDashboard,
   ScrollText,
-  ShieldAlert,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { DashboardShell } from '@/components/ui/dashboard-shell';
 import { LoadingState } from '@/components/ui/state-feedback';
 import { useCurrentPrincipal, useLogout } from '@/hooks/use-auth';
@@ -57,6 +56,14 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
   const { data: principal, isLoading, isError } = useCurrentPrincipal();
   const logoutMutation = useLogout();
 
+  // Not signed in: go straight to the sign-in page (and come back here afterwards).
+  const needsSignIn = !isLoading && (isError || !principal);
+  useEffect(() => {
+    if (needsSignIn) {
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [needsSignIn, router, pathname]);
+
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
     router.replace('/login');
@@ -75,23 +82,9 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
   if (isError || !principal) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
-        <Result
-          status="403"
-          icon={<ShieldAlert className="mx-auto h-12 w-12 text-gold" />}
-          title="Super Admin Sign-In Required"
-          subTitle="Authenticate with a SUPER_ADMIN account to manage Wedora organisations, subscriptions, global events, and audit logs."
-          extra={
-            <Space>
-              <Button
-                type="primary"
-                onClick={() => router.push(`/login?next=${encodeURIComponent(pathname)}`)}
-              >
-                Go to Sign In
-              </Button>
-              <Button onClick={() => router.push('/')}>Back Home</Button>
-            </Space>
-          }
-        />
+        <div className="w-full max-w-md">
+          <LoadingState label="Redirecting to sign in..." />
+        </div>
       </div>
     );
   }

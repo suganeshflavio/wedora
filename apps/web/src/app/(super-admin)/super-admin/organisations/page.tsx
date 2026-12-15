@@ -139,8 +139,6 @@ export default function SuperAdminOrganisationsPage() {
     {
       title: 'Actions',
       key: 'actions',
-      fixed: 'right',
-      width: 220,
       render: (_, record) => (
         <Space size="small">
           <Button
@@ -268,7 +266,7 @@ export default function SuperAdminOrganisationsPage() {
             loading={isLoading}
             columns={columns}
             dataSource={data?.items ?? []}
-            scroll={{ x: 860 }}
+            scroll={{ x: 'max-content' }}
             pagination={{
               current: data?.meta.page ?? page,
               pageSize: data?.meta.limit ?? limit,

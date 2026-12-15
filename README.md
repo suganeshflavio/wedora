@@ -48,12 +48,12 @@ The web app expects it on `http://localhost:4001` (override with `NEXT_PUBLIC_AP
 
 ## Brand Palette & Dual Theme
 
-"Rani & Marigold": a vibrant Indian-wedding palette. Tokens live in `packages/shared-types/src/theme.types.ts`
+"Bridal Red & Gold": a traditional Indian-wedding palette on a clean white canvas. Tokens live in `packages/shared-types/src/theme.types.ts`
 (Ant Design) and `apps/web/src/app/globals.css` (CSS variables / Tailwind).
 
-- **Blush Ivory Light Theme:** Canvas `#FFF7F2`, Subtle `#FCEBE4`, Surface `#FFFFFF`, Text `#2B1420`, Primary (Rani) `#B0124F`, Gold (Marigold) `#C7820C` / `#F5B83D`, Secondary (Royal Plum) `#5E2A8C`
-- **Aubergine Dark Theme:** Canvas `#150A12`, Subtle `#1F1019`, Surface `#28141F`, Text `#FCEFF4`, Primary `#F2649C`, Gold `#F5B83D`, Secondary `#BB8EE6`
-- Gradients: `--brand-gradient` (rani → plum, primary buttons) and `--gold-sheen` (marigold → rani, accents and progress)
+- **Ivory Light Theme:** Canvas `#FFFCFB`, Subtle `#FBF0EE`, Surface `#FFFFFF`, Text `#2A1214`, Primary (Bridal Red) `#C8102E`, Gold `#D4920A` / `#F4BE3C`, Secondary (Maroon) `#7F1D1D`
+- **Dark Theme:** Canvas `#140A0B`, Subtle `#1E0F11`, Surface `#271416`, Text `#FCEFEF`, Primary `#F0475E`, Gold `#F4BE3C`, Secondary `#EE9A86`
+- Gradients: `--brand-gradient` (red → maroon, primary buttons) and `--gold-sheen` (gold → red, accents and progress)
 
 ---
 

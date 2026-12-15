@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { Mandala, Toran } from '@/components/brand/ornaments';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 
 const { Header, Sider, Content } = Layout;
@@ -75,8 +76,14 @@ export function DashboardShell({
   };
 
   const renderSidebarBody = (isCollapsed: boolean) => (
-    <div className="flex h-full flex-col justify-between overflow-hidden">
-      <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden">
+      {/* Mandala watermark */}
+      <Mandala
+        className={`absolute left-1/2 -translate-x-1/2 opacity-[0.08] ${
+          isCollapsed ? 'bottom-16 h-24 w-24' : '-bottom-20 h-64 w-64'
+        }`}
+      />
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           className={`flex h-16 shrink-0 items-center border-b border-border-subtle ${
             isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
@@ -108,7 +115,7 @@ export function DashboardShell({
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-border-subtle px-3 py-3">
+      <div className="relative shrink-0 border-t border-border-subtle px-3 py-3">
         {isCollapsed ? (
           <div className="flex flex-col items-center gap-2">
             {sidebarCollapsedFooter}
@@ -208,9 +215,16 @@ export function DashboardShell({
               <span className="hidden sm:inline">Sign Out</span>
             </Button>
           </Space>
+          <Toran className="absolute inset-x-0 top-full h-5 w-full opacity-50" flowers={25} />
         </Header>
 
-        <Content className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">{children}</Content>
+        <div aria-hidden className="pointer-events-none fixed bottom-0 right-0 overflow-hidden">
+          <Mandala className="wedora-spin-slow -mb-40 -mr-40 h-[28rem] w-[28rem] opacity-[0.05]" />
+        </div>
+
+        <Content className="relative mx-auto w-full max-w-7xl p-4 pt-8 sm:p-6 sm:pt-9 lg:p-8 lg:pt-10">
+          {children}
+        </Content>
       </Layout>
     </Layout>
   );

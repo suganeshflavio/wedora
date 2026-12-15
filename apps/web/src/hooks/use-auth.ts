@@ -16,11 +16,15 @@ import {
 
 export const AUTH_QUERY_KEY = ['auth', 'me'] as const;
 
-export function useCurrentPrincipal() {
+export function useCurrentPrincipal(enabled = true) {
   return useQuery({
     queryKey: AUTH_QUERY_KEY,
     queryFn: fetchCurrentPrincipal,
     retry: false,
+    enabled,
+    // The session rarely changes mid-visit: reuse it across page navigations
+    // instead of re-fetching /auth/me on every route change.
+    staleTime: 5 * 60 * 1000,
   });
 }
 

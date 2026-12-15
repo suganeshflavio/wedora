@@ -12,6 +12,7 @@ import {
   useOrgProfile,
   useUpdateOrgProfile,
 } from '@/hooks/use-organisation';
+import { webEnv } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { ApiClientError } from '@/services/api-client';
 
@@ -104,7 +105,9 @@ export default function OrganisationProfilePage() {
           <Descriptions.Item label="Status">
             <StatusBadge status={profile.status} />
           </Descriptions.Item>
-          <Descriptions.Item label="Gateway KYC">{profile.gatewayKycStatus}</Descriptions.Item>
+          {webEnv.paymentGatewayEnabled && (
+            <Descriptions.Item label="Gateway KYC">{profile.gatewayKycStatus}</Descriptions.Item>
+          )}
           <Descriptions.Item label="Member Since">{formatDate(profile.createdAt)}</Descriptions.Item>
         </Descriptions>
 
