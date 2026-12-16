@@ -28,8 +28,8 @@ All 10 technical architecture specifications are maintained in [`docs/`](./docs/
 
 ```text
 wedora/
-  apps/
-    web/        # Next.js App Router, Tailwind CSS v4, Ant Design v5, Redux Toolkit, TanStack Query
+  src/          # Next.js App Router, Tailwind CSS v4, Ant Design v5, Redux Toolkit, TanStack Query
+  public/       # Brand SVG/PNG assets
   packages/
     shared-types/
     validation/
@@ -49,7 +49,7 @@ The web app expects it on `http://localhost:4001` (override with `NEXT_PUBLIC_AP
 ## Brand Palette & Dual Theme
 
 "Bridal Red & Gold": a traditional Indian-wedding palette on a clean white canvas. Tokens live in `packages/shared-types/src/theme.types.ts`
-(Ant Design) and `apps/web/src/app/globals.css` (CSS variables / Tailwind).
+(Ant Design) and `src/app/globals.css` (CSS variables / Tailwind).
 
 - **Ivory Light Theme:** Canvas `#FFFCFB`, Subtle `#FBF0EE`, Surface `#FFFFFF`, Text `#2A1214`, Primary (Bridal Red) `#C8102E`, Gold `#D4920A` / `#F4BE3C`, Secondary (Maroon) `#7F1D1D`
 - **Dark Theme:** Canvas `#140A0B`, Subtle `#1E0F11`, Surface `#271416`, Text `#FCEFEF`, Primary `#F0475E`, Gold `#F4BE3C`, Secondary `#EE9A86`
@@ -61,31 +61,24 @@ The web app expects it on `http://localhost:4001` (override with `NEXT_PUBLIC_AP
 
 ### Prerequisites
 - Node.js `>= 20` and npm `>= 10`
-- Docker (recommended for PostgreSQL 16 & Redis 7) or local PostgreSQL + Redis instances
 
-### 1. Start PostgreSQL & Redis
-```bash
-docker compose up -d
-```
-
-### 2. Install Workspace Dependencies
+### 1. Install Dependencies
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
-Copy `.env.example` files and supply environment secrets:
-- Root reference: `.env.example`
-- Frontend Web: `apps/web/.env.example` -> `apps/web/.env.local`
+### 2. Configure Environment Variables
+Copy `.env.example` and supply environment variables:
+- Frontend Web: `.env.example` -> `.env.local`
 - Backend API: see the [wedora-api README](https://github.com/appster-tech/wedora-api#readme)
 
-### 4. Run Applications Independently
+### 3. Run Application
 ```bash
 # Backend API (http://localhost:4001), from ../wedora_api
 cd ../wedora_api && source .venv/bin/activate && uvicorn app.main:app --reload --port 4001
 
 # Frontend Web (http://localhost:3001)
-npm run dev:web
+npm run dev
 ```
 
 ### 5. Verification Commands
