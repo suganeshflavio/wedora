@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { BrandLogo } from '@/components/brand/brand-logo';
 import {
   CornerFlourish,
   Diya,
@@ -24,7 +23,8 @@ import {
   Paisley,
   Toran,
 } from '@/components/brand/ornaments';
-import { ThemeToggle } from '@/components/brand/theme-toggle';
+import { PublicFooter, PublicHeader } from '@/components/brand/public-chrome';
+import { HomeServicesExplorer } from '@/components/brand/services-showcase';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { useAppSelector } from '@/store/hooks';
 
@@ -84,37 +84,10 @@ const fadeUp = {
 
 export function HomeExperience() {
   const mode = useAppSelector((state) => state.theme.mode);
-  const year = new Date().getFullYear();
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink">
-      {/* ---------- Header ---------- */}
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-canvas/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <BrandLogo size="md" showWordmark />
-          <nav className="flex items-center gap-1 sm:gap-2">
-            <a
-              href="#features"
-              className="hidden rounded-full px-3 py-1.5 text-sm text-ink-secondary hover:text-primary md:inline"
-            >
-              Features
-            </a>
-            <a
-              href="#how-it-works"
-              className="hidden rounded-full px-3 py-1.5 text-sm text-ink-secondary hover:text-primary md:inline"
-            >
-              How it works
-            </a>
-            <ThemeToggle />
-            <Link href="/login" className="hidden sm:block">
-              <WedoraButton variant="outline" className="h-9 px-4 text-sm">
-                Sign in
-              </WedoraButton>
-            </Link>
-          </nav>
-        </div>
-        <Toran className="absolute inset-x-0 top-full h-8 w-full opacity-80 sm:h-10" />
-      </header>
+      <PublicHeader activeRoute="/" />
 
       {/* ---------- Hero ---------- */}
       <section className="relative">
@@ -144,12 +117,12 @@ export function HomeExperience() {
             </p>
 
             <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-              <Link href="/login" className="w-full sm:w-auto">
+              <a href="#services" className="w-full sm:w-auto">
                 <WedoraButton variant="primary" className="h-12 w-full px-7 text-base sm:w-auto">
-                  <span>Explore Wedora</span>
+                  <span>Explore Services</span>
                   <ArrowRight className="h-4 w-4" />
                 </WedoraButton>
-              </Link>
+              </a>
               <Link href="/guest/onboarding" className="w-full sm:w-auto">
                 <WedoraButton variant="gold" className="h-12 w-full px-7 text-base sm:w-auto">
                   <QrCode className="h-4 w-4" />
@@ -244,6 +217,9 @@ export function HomeExperience() {
         </div>
       </section>
 
+      {/* ---------- 8 Wedding Services Showcase ---------- */}
+      <HomeServicesExplorer />
+
       {/* ---------- How it works ---------- */}
       <section
         id="how-it-works"
@@ -301,66 +277,24 @@ export function HomeExperience() {
               their mobile number from the wedding QR.
             </p>
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href="/login" className="w-full sm:w-auto">
+              <Link href="/services" className="w-full sm:w-auto">
                 <WedoraButton variant="gold" className="h-12 w-full px-8 text-base sm:w-auto">
-                  <span>Explore Wedora</span>
+                  <span>Explore All 8 Services</span>
                   <ArrowRight className="h-4 w-4" />
                 </WedoraButton>
               </Link>
               <Link
-                href="/guest/onboarding"
+                href="/login"
                 className="text-sm font-medium text-white underline-offset-4 hover:underline"
               >
-                I&apos;m a guest →
+                Sign in to Console →
               </Link>
             </div>
           </div>
         </motion.div>
       </section>
 
-      {/* ---------- Footer ---------- */}
-      <footer className="relative overflow-hidden border-t border-border-subtle bg-surface">
-        <Toran className="absolute inset-x-0 top-0 h-7 w-full opacity-60" flowers={21} />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-8 pt-16 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div className="space-y-4">
-            <BrandLogo size="md" showWordmark />
-            <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
-              Where timeless connections meet meaningful dreams. A wedding experience platform
-              for planners, couples and their guests.
-            </p>
-            <Diya className="h-12 w-14" />
-          </div>
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-gold">Explore</p>
-            <ul className="space-y-2 text-sm text-ink-secondary">
-              <li>
-                <a href="#features" className="hover:text-primary">Features</a>
-              </li>
-              <li>
-                <a href="#how-it-works" className="hover:text-primary">How it works</a>
-              </li>
-              <li>
-                <Link href="/guest/onboarding" className="hover:text-primary">Guest Mobile Pass</Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-gold">Account</p>
-            <ul className="space-y-2 text-sm text-ink-secondary">
-              <li>
-                <Link href="/login" className="hover:text-primary">Sign in</Link>
-              </li>
-              <li>
-                <Link href="/forgot-password" className="hover:text-primary">Forgot password</Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-border-subtle px-4 py-5 text-xs text-ink-muted sm:flex-row sm:px-6">
-          <span>© {year} Wedora. All rights reserved.</span>
-          <span>Crafted with love for Indian weddings</span>
-        </div>
-      </footer>
+      <PublicFooter activeRoute="/" />
     </div>
   );
 }
