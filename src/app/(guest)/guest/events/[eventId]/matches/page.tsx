@@ -11,6 +11,7 @@ import {
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { ConnectTabs } from '@/components/guest/connect-tabs';
 import { GuestShell } from '@/components/guest/guest-shell';
 import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { SafetyActionModal } from '@/components/guest/safety-action-modal';
@@ -56,22 +57,10 @@ export default function GuestMatchesPage() {
   return (
     <GuestShell>
       <div className="space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
-              Wedora Connect
-            </p>
-            <h1 className="font-serif text-3xl font-semibold text-ink">Mutual Matches</h1>
-          </div>
-          <Link href={`/guest/events/${eventId}/discover`}>
-            <WedoraButton variant="outline" className="h-9 px-3 text-xs">
-              Discover More
-            </WedoraButton>
-          </Link>
-        </div>
+        <ConnectTabs eventId={eventId} />
 
         {authLoading ? (
-          <LoadingState label="Checking your guest pass..." />
+          <LoadingState label="Checking your sign-in..." />
         ) : !principal ? (
           <GuestOtpCard purpose="LOGIN" />
         ) : isLoading ? (

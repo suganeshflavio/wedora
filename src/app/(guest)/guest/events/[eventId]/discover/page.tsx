@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import type { MatchSummaryItem } from '@wedora/shared-types';
+import { ConnectTabs } from '@/components/guest/connect-tabs';
 import { GuestShell } from '@/components/guest/guest-shell';
 import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { SafetyActionModal } from '@/components/guest/safety-action-modal';
@@ -72,27 +73,14 @@ export default function GuestDiscoverPage() {
   return (
     <GuestShell>
       <div className="space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
-              Wedora Connect
-            </p>
-            <h1 className="font-serif text-3xl font-semibold text-ink">Discover Guests</h1>
-          </div>
-          <Link href={`/guest/events/${eventId}/matches`}>
-            <WedoraButton variant="outline" className="h-9 px-3 text-xs">
-              <HeartHandshake className="h-3.5 w-3.5 text-secondary" />
-              <span>Matches</span>
-            </WedoraButton>
-          </Link>
-        </div>
+        <ConnectTabs eventId={eventId} />
 
         {authLoading ? (
-          <LoadingState label="Checking your guest pass..." />
+          <LoadingState label="Checking your sign-in..." />
         ) : !principal ? (
           <GuestOtpCard purpose="LOGIN" />
         ) : isLoading ? (
-          <LoadingState label="Finding compatible wedding guests..." />
+          <LoadingState label="Finding guests for you..." />
         ) : isError ? (
           errCode === 'PROFILE_INCOMPLETE' ||
           errCode === 'MATCHMAKING_OPT_IN_REQUIRED' ||
@@ -100,7 +88,7 @@ export default function GuestDiscoverPage() {
             <WedoraCard highlighted className="text-center space-y-4">
               <UserCircle2 className="mx-auto h-10 w-10 text-gold" />
               <h2 className="font-serif text-2xl font-semibold text-ink">
-                Setup Your Connect Pass
+                Set Up Your Profile First
               </h2>
               <p className="text-sm text-ink-secondary">
                 {error instanceof ApiClientError ? error.message : 'Opt in and complete your 18+ profile first.'}
@@ -108,12 +96,12 @@ export default function GuestDiscoverPage() {
               <div className="flex flex-col gap-2">
                 <Link href={`/guest/events/${eventId}/profile`}>
                   <WedoraButton variant="primary" className="w-full">
-                    Complete Connect Profile
+                    Complete My Profile
                   </WedoraButton>
                 </Link>
                 <Link href={`/guest/events/${eventId}`}>
                   <WedoraButton variant="outline" className="w-full">
-                    Manage 18+ Opt-In
+                    Turn On Wedora Connect
                   </WedoraButton>
                 </Link>
               </div>
@@ -134,7 +122,7 @@ export default function GuestDiscoverPage() {
                   <WedoraButton variant="outline">Adjust Preferences</WedoraButton>
                 </Link>
                 <WedoraButton variant="primary" onClick={() => void refetch()}>
-                  Refresh Deck
+                  Refresh
                 </WedoraButton>
               </div>
             }

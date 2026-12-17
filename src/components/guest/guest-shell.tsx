@@ -2,12 +2,12 @@
 
 import {
   CalendarHeart,
-  Flame,
   Gift,
   HeartHandshake,
+  Home,
+  LogIn,
   LogOut,
-  MessageCircleHeart,
-  Sparkles,
+  QrCode,
   UserCircle2,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -27,31 +27,22 @@ export function GuestShell({ children }: { children: ReactNode }) {
   const eventId = params?.eventId;
   const inEvent = Boolean(eventId) && pathname.startsWith(`/guest/events/${eventId}`);
 
+  const isConnectPage = ['/discover', '/matches', '/chat'].some((seg) => pathname.endsWith(seg));
+
+  // Inside a wedding: four simple tabs. Discover, Matches and Chats live together under Connect.
   const navItems = inEvent && eventId
     ? [
         {
           href: `/guest/events/${eventId}`,
-          label: 'Hub',
-          icon: CalendarHeart,
+          label: 'Home',
+          icon: Home,
           active: pathname === `/guest/events/${eventId}`,
         },
         {
           href: `/guest/events/${eventId}/discover`,
-          label: 'Discover',
-          icon: Flame,
-          active: pathname.endsWith('/discover'),
-        },
-        {
-          href: `/guest/events/${eventId}/matches`,
-          label: 'Matches',
+          label: 'Connect',
           icon: HeartHandshake,
-          active: pathname.endsWith('/matches'),
-        },
-        {
-          href: `/guest/events/${eventId}/chat`,
-          label: 'Chat',
-          icon: MessageCircleHeart,
-          active: pathname.endsWith('/chat'),
+          active: isConnectPage,
         },
         {
           href: `/guest/events/${eventId}/gifts`,
@@ -61,7 +52,7 @@ export function GuestShell({ children }: { children: ReactNode }) {
         },
         {
           href: `/guest/events/${eventId}/profile`,
-          label: 'Profile',
+          label: 'Me',
           icon: UserCircle2,
           active: pathname.endsWith('/profile'),
         },
@@ -71,18 +62,12 @@ export function GuestShell({ children }: { children: ReactNode }) {
           href: '/guest/events',
           label: 'My Weddings',
           icon: CalendarHeart,
-          active: pathname.startsWith('/guest/events'),
-        },
-        {
-          href: '/guest/profile',
-          label: 'Profiles',
-          icon: UserCircle2,
-          active: pathname === '/guest/profile',
+          active: pathname.startsWith('/guest/events') || pathname === '/guest/profile',
         },
         {
           href: '/guest/onboarding',
-          label: principal ? 'Guest Pass' : 'Sign In',
-          icon: Sparkles,
+          label: principal ? 'Join a Wedding' : 'Sign In',
+          icon: principal ? QrCode : LogIn,
           active: pathname.startsWith('/guest/onboarding') || pathname.startsWith('/join/'),
         },
       ];
@@ -103,9 +88,10 @@ export function GuestShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => void logoutMutation.mutateAsync()}
                 aria-label="Sign out"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-surface text-ink-secondary hover:text-ink cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-3 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
+                <span>Sign out</span>
               </button>
             )}
           </div>
@@ -123,11 +109,12 @@ export function GuestShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-medium transition-colors ${
-                  item.active ? 'text-primary' : 'text-ink-muted hover:text-ink'
+                aria-current={item.active ? 'page' : undefined}
+                className={`flex min-w-[72px] flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  item.active ? 'bg-subtle text-primary' : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-6 w-6" />
                 <span>{item.label}</span>
               </Link>
             );
