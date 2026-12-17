@@ -3,7 +3,7 @@
 import { ArrowRight, CalendarHeart, HeartHandshake, MapPin, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -38,10 +38,10 @@ export default function GuestEventsListPage() {
         {authLoading ? (
           <LoadingState label="Checking your guest pass..." />
         ) : !principal ? (
-          <MobileOtpCard
+          <GuestOtpCard
             purpose="LOGIN"
             heading="Sign In to View Your Weddings"
-            subtitle="Verify your mobile number via OTP to access the wedding celebrations you joined."
+            subtitle="Verify with a one-time code to access the wedding celebrations you joined."
           />
         ) : isLoading ? (
           <LoadingState label="Loading your weddings..." />

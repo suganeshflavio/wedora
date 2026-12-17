@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, ExternalLink, Printer, ShieldCheck } from 'luc
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -53,7 +53,7 @@ export default function DigitalGiftReceiptPage() {
         {authLoading ? (
           <LoadingState label="Verifying receipt access..." />
         ) : !principal ? (
-          <MobileOtpCard
+          <GuestOtpCard
             purpose="LOGIN"
             heading="Sign In to View Digital Receipt"
             subtitle="Contribution receipts are private to the contributor and wedding couple."

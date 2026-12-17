@@ -15,7 +15,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import type { GuestSide } from '@wedora/shared-types';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -99,7 +99,7 @@ export default function GuestSingleEventHubPage() {
         {authLoading ? (
           <LoadingState label="Checking your guest pass..." />
         ) : !principal ? (
-          <MobileOtpCard
+          <GuestOtpCard
             purpose="LOGIN"
             heading="Sign In to Enter Wedding"
             subtitle="Only verified guests registered for this wedding can access its hub."

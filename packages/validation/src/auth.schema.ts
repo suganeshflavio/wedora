@@ -18,6 +18,31 @@ export const otpVerifySchema = z.object({
 
 export type OtpVerifyInput = z.infer<typeof otpVerifySchema>;
 
+const otpEmailSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter your email address')
+  .max(254, 'Email address is too long')
+  .email('Enter a valid email address, like name@gmail.com')
+  .toLowerCase();
+
+const otpCodeSchema = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from your email');
+
+export const emailOtpRequestSchema = z.object({
+  email: otpEmailSchema,
+  purpose: z.enum(['LOGIN', 'ONBOARDING', 'VERIFY_PHONE']).default('LOGIN'),
+});
+
+export type EmailOtpRequestInput = z.infer<typeof emailOtpRequestSchema>;
+
+export const emailOtpVerifySchema = z.object({
+  email: otpEmailSchema,
+  otp: otpCodeSchema,
+  purpose: z.enum(['LOGIN', 'ONBOARDING', 'VERIFY_PHONE']).default('LOGIN'),
+});
+
+export type EmailOtpVerifyInput = z.infer<typeof emailOtpVerifySchema>;
+
 export const passwordLoginSchema = z.object({
   email: z.string().trim().email('Enter a valid email address').toLowerCase(),
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),

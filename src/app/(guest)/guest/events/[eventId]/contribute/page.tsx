@@ -18,7 +18,7 @@ import type {
   InitiateContributionResult,
 } from '@wedora/shared-types';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { UpiPaymentOptions } from '@/components/dreams/upi-qr-payment';
 import { WedoraButton } from '@/components/ui/wedora-button';
@@ -280,7 +280,7 @@ function ContributeContent() {
         {authLoading ? (
           <LoadingState label="Checking guest session..." />
         ) : !principal ? (
-          <MobileOtpCard
+          <GuestOtpCard
             purpose="LOGIN"
             heading="Sign In to Contribute"
             subtitle="Authenticate via OTP so we can link your digital contribution receipt."

@@ -1,11 +1,14 @@
 import type {
   AuthenticatedPrincipal,
   AuthLoginResult,
+  EmailOtpRequestResponse,
   OtpRequestResponse,
   OtpVerifyResponse,
   PasswordTokenInfo,
 } from '@wedora/shared-types';
 import type {
+  EmailOtpRequestInput,
+  EmailOtpVerifyInput,
   OtpRequestInput,
   OtpVerifyInput,
   PasswordLoginInput,
@@ -44,6 +47,22 @@ export function requestMobileOtp(input: OtpRequestInput): Promise<OtpRequestResp
 
 export async function verifyMobileOtp(input: OtpVerifyInput): Promise<OtpVerifyResponse> {
   const result = await apiRequest<OtpVerifyResponse>('/api/v1/auth/otp/verify', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  setStoredAccessToken(result.accessToken);
+  return result;
+}
+
+export function requestEmailOtp(input: EmailOtpRequestInput): Promise<EmailOtpRequestResponse> {
+  return apiRequest<EmailOtpRequestResponse>('/api/v1/auth/otp/email/request', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function verifyEmailOtp(input: EmailOtpVerifyInput): Promise<OtpVerifyResponse> {
+  const result = await apiRequest<OtpVerifyResponse>('/api/v1/auth/otp/email/verify', {
     method: 'POST',
     body: JSON.stringify(input),
   });

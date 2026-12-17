@@ -20,7 +20,7 @@ import {
   type JoinEventViaInvitationInput,
 } from '@wedora/validation';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -196,10 +196,10 @@ export default function JoinWeddingInvitationPage() {
           ) : authLoading ? (
             <LoadingState label="Checking your session..." />
           ) : !principal ? (
-            <MobileOtpCard
+            <GuestOtpCard
               purpose="ONBOARDING"
-              heading="Step 1: Verify Mobile Number"
-              subtitle="Verify your phone via OTP to unlock your private wedding guest pass."
+              heading="Step 1: Verify It's You"
+              subtitle="Verify with a one-time code to unlock your private wedding guest pass."
             />
           ) : (
             <WedoraCard className="space-y-4">

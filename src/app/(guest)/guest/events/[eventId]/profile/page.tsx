@@ -13,7 +13,7 @@ import {
   type UpsertGuestProfileInput,
 } from '@wedora/validation';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -173,7 +173,7 @@ export default function GuestEventMatchProfilePage() {
         {authLoading ? (
           <LoadingState label="Checking your session..." />
         ) : !principal ? (
-          <MobileOtpCard purpose="LOGIN" />
+          <GuestOtpCard purpose="LOGIN" />
         ) : isLoading ? (
           <LoadingState label="Loading your Connect profile..." />
         ) : isError || !profileState ? (

@@ -13,7 +13,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -62,7 +62,7 @@ export default function GuestEventGiftsPage() {
         {authLoading ? (
           <LoadingState label="Checking your wedding pass..." />
         ) : !principal ? (
-          <MobileOtpCard
+          <GuestOtpCard
             purpose="LOGIN"
             heading="Sign In to View Gift Registry"
             subtitle="Only guests invited to this wedding can view couple dream goals and send blessings."

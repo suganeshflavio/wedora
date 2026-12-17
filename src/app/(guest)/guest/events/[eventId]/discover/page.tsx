@@ -19,7 +19,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import type { MatchSummaryItem } from '@wedora/shared-types';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { SafetyActionModal } from '@/components/guest/safety-action-modal';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
@@ -90,7 +90,7 @@ export default function GuestDiscoverPage() {
         {authLoading ? (
           <LoadingState label="Checking your guest pass..." />
         ) : !principal ? (
-          <MobileOtpCard purpose="LOGIN" />
+          <GuestOtpCard purpose="LOGIN" />
         ) : isLoading ? (
           <LoadingState label="Finding compatible wedding guests..." />
         ) : isError ? (

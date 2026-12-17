@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { SafetyActionModal } from '@/components/guest/safety-action-modal';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
@@ -73,7 +73,7 @@ export default function GuestMatchesPage() {
         {authLoading ? (
           <LoadingState label="Checking your guest pass..." />
         ) : !principal ? (
-          <MobileOtpCard purpose="LOGIN" />
+          <GuestOtpCard purpose="LOGIN" />
         ) : isLoading ? (
           <LoadingState label="Loading your wedding matches..." />
         ) : isError ? (

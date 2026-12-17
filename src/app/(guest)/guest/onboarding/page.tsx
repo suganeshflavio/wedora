@@ -4,7 +4,7 @@ import { ArrowRight, CalendarHeart, QrCode, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -41,17 +41,17 @@ export default function GuestOnboardingPage() {
             Celebrate Together on Wedora
           </h1>
           <p className="text-sm text-ink-secondary">
-            Scan your wedding QR invitation or sign in with your mobile number to view your events.
+            Scan your wedding QR invitation or sign in with a one-time code to view your events.
           </p>
         </div>
 
         {isLoading ? (
           <LoadingState label="Checking your guest session..." />
         ) : !principal ? (
-          <MobileOtpCard
+          <GuestOtpCard
             purpose="LOGIN"
-            heading="Sign In with Mobile OTP"
-            subtitle="Access all weddings you have joined using your 10-digit Indian mobile number."
+            heading="Sign In with OTP"
+            subtitle="Access all weddings you have joined with a one-time verification code."
           />
         ) : (
           <WedoraCard highlighted className="space-y-4">

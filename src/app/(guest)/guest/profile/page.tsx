@@ -3,7 +3,7 @@
 import { ArrowRight, HeartHandshake, ShieldCheck, UserCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { GuestShell } from '@/components/guest/guest-shell';
-import { MobileOtpCard } from '@/components/guest/mobile-otp-card';
+import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { EmptyState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -32,10 +32,10 @@ export default function GuestProfilesDirectoryPage() {
         {authLoading ? (
           <LoadingState label="Checking your guest session..." />
         ) : !principal ? (
-          <MobileOtpCard
+          <GuestOtpCard
             purpose="LOGIN"
             heading="Sign In to Manage Profiles"
-            subtitle="Verify your mobile number via OTP to manage your wedding profiles."
+            subtitle="Verify with a one-time code to manage your wedding profiles."
           />
         ) : isLoading ? (
           <LoadingState label="Loading your wedding passes..." />

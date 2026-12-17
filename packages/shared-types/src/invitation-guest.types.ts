@@ -7,6 +7,13 @@ export interface OtpRequestResponse {
   devOtp?: string;
 }
 
+export interface EmailOtpRequestResponse {
+  challengeId: string;
+  maskedEmail: string;
+  expiresInSeconds: number;
+  devOtp?: string;
+}
+
 export interface OtpVerifyResponse {
   accessToken: string;
   isNewUser: boolean;
@@ -14,7 +21,9 @@ export interface OtpVerifyResponse {
     userId: string;
     globalRole: 'SUPER_ADMIN' | 'USER';
     fullName: string | null;
-    mobileE164: string;
+    /** Null for guests who signed in with an email OTP */
+    mobileE164: string | null;
+    email?: string | null;
   };
 }
 
