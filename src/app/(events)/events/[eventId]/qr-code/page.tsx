@@ -35,6 +35,7 @@ import {
   type CreateEventInvitationInput,
 } from '@wedora/validation';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { JoinedGuestsCard } from '@/components/events/joined-guests-card';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { useCurrentPrincipal } from '@/hooks/use-auth';
@@ -282,6 +283,10 @@ export default function EventQrInvitationsPage() {
             })}
           </Row>
         )}
+
+        <div className="mt-8">
+          <JoinedGuestsCard eventId={eventId} />
+        </div>
       </main>
 
       <Modal

@@ -1,4 +1,4 @@
-import type { EventStatus, GuestSide, RsvpStatus } from './domain.enums';
+import type { EventGuestRole, EventGuestStatus, EventStatus, GuestSide, RsvpStatus } from './domain.enums';
 
 export interface OtpRequestResponse {
   challengeId: string;
@@ -83,4 +83,23 @@ export interface GuestEventMembershipItem {
   matchmakingConsentAt: string | null;
   ageVerified18Plus: boolean;
   joinedAt: string;
+}
+
+/** A guest who joined a wedding (staff view: GET /events/:eventId/guests). */
+export interface EventGuestListItem {
+  id: string;
+  userId: string;
+  fullName: string | null;
+  email: string | null;
+  mobileE164: string | null;
+  role: EventGuestRole;
+  guestSide: GuestSide;
+  rsvpStatus: RsvpStatus;
+  status: EventGuestStatus;
+  joinedAt: string;
+  joinedVia: 'INVITATION' | 'DIRECT';
+  invitationId: string | null;
+  invitationLabel: string | null;
+  matchmakingOptIn: boolean;
+  profileComplete: boolean;
 }

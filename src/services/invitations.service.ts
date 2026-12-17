@@ -1,4 +1,5 @@
 import type {
+  EventGuestListItem,
   EventInvitationItem,
   GuestEventMembershipItem,
   PaginationMeta,
@@ -17,6 +18,15 @@ export function fetchEventInvitations(
 ): Promise<{ items: EventInvitationItem[]; meta: PaginationMeta }> {
   return apiPaginatedRequest<EventInvitationItem>(
     `/api/v1/events/${eventId}/invitations${buildQueryString({ ...params })}`,
+  );
+}
+
+export function fetchEventGuests(
+  eventId: string,
+  params: { page?: number; limit?: number },
+): Promise<{ items: EventGuestListItem[]; meta: PaginationMeta }> {
+  return apiPaginatedRequest<EventGuestListItem>(
+    `/api/v1/events/${eventId}/guests${buildQueryString({ ...params })}`,
   );
 }
 

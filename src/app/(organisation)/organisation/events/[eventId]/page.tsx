@@ -25,6 +25,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import type { CoupleMemberItem, EventManagerAssignmentItem } from '@wedora/shared-types';
 import { updateOrgEventSchema, type UpdateOrgEventInput } from '@wedora/validation';
+import { JoinedGuestsCard } from '@/components/events/joined-guests-card';
 import { StatusBadge } from '@/components/super-admin/status-badge';
 import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import {
@@ -544,6 +545,8 @@ export default function OrganisationEventDetailPage() {
           ]}
         />
       </Card>
+
+      <JoinedGuestsCard eventId={eventId} />
     </div>
   );
 }

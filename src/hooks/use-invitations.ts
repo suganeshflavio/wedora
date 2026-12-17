@@ -7,6 +7,7 @@ import type {
 } from '@wedora/validation';
 import {
   createEventInvitation,
+  fetchEventGuests,
   fetchEventInvitations,
   fetchInvitationPreview,
   joinEventViaToken,
@@ -21,6 +22,16 @@ export function useEventInvitations(
     queryKey: ['events', eventId, 'invitations', params],
     queryFn: () => fetchEventInvitations(eventId, params),
     enabled: Boolean(eventId),
+  });
+}
+
+export function useEventGuests(eventId: string, params: { page?: number; limit?: number }) {
+  return useQuery({
+    queryKey: ['events', eventId, 'guests', params],
+    queryFn: () => fetchEventGuests(eventId, params),
+    enabled: Boolean(eventId),
+    // New guests join from their phones while staff watch this list
+    refetchInterval: 30_000,
   });
 }
 

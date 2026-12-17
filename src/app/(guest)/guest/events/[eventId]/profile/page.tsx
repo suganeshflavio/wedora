@@ -438,7 +438,7 @@ export default function GuestEventMatchProfilePage() {
 
                 <div>
                   <p className="mb-1.5 text-[11px] text-ink-secondary">
-                    Preferred Wedding Sides (leave unselected for all)
+                    Preferred Wedding Sides (leave unselected or pick Both Families to see everyone)
                   </p>
                   <div className="grid grid-cols-2 gap-1.5">
                     {SIDE_CHOICES.map((s) => (
