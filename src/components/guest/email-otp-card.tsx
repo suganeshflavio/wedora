@@ -102,9 +102,6 @@ export function EmailOtpCard({
           className="space-y-4"
           noValidate
         >
-          <GoogleSignInButton />
-          <SignInDivider />
-
           <div>
             <label htmlFor="otp-email" className="mb-1.5 block text-xs font-medium text-ink-secondary">
               Email Address
@@ -148,6 +145,9 @@ export function EmailOtpCard({
             <Mail className="h-4 w-4" />
             <span>{requestMutation.isPending ? 'Sending code...' : 'Send Verification Code'}</span>
           </WedoraButton>
+
+          <SignInDivider />
+          <GoogleSignInButton />
         </motion.form>
       ) : (
         <motion.form
