@@ -34,6 +34,16 @@ export async function logoutSession(): Promise<void> {
   }
 }
 
+/** Sliding session: swaps the current (still valid) token for a fresh 15-minute one. */
+export async function refreshSession(): Promise<{ accessToken: string; expiresInSeconds: number }> {
+  const result = await apiRequest<{ accessToken: string; expiresInSeconds: number }>(
+    '/api/v1/auth/session/refresh',
+    { method: 'POST' },
+  );
+  setStoredAccessToken(result.accessToken);
+  return result;
+}
+
 export function fetchCurrentPrincipal(): Promise<AuthenticatedPrincipal> {
   return apiRequest<AuthenticatedPrincipal>('/api/v1/auth/me');
 }

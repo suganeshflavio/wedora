@@ -21,6 +21,34 @@ export function setStoredAccessToken(token: string | null): void {
   }
 }
 
+export const SESSION_EXPIRED_EVENT = 'wedora:session-expired';
+
+/** Reads `iat`/`exp` (seconds) from the stored JWT without verifying it; the API verifies. */
+export function readTokenTimes(token: string): { issuedAt: number; expiresAt: number } | null {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const json = JSON.parse(
+      atob(payload.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(payload.length / 4) * 4, '=')),
+    ) as { iat?: number; exp?: number };
+    if (typeof json.iat !== 'number' || typeof json.exp !== 'number') return null;
+    return { issuedAt: json.iat * 1000, expiresAt: json.exp * 1000 };
+  } catch {
+    return null;
+  }
+}
+
+/** Drops a token the API rejected and tells the app the session ended. */
+function handleRejectedToken(sentToken: string | null, statusCode: number, code: string): void {
+  if (typeof window === 'undefined' || !sentToken || statusCode !== 401) return;
+  if (code !== 'INVALID_TOKEN' && code !== 'USER_INACTIVE') return;
+  // Another tab may already have stored a newer token; only clear the one that failed.
+  if (getStoredAccessToken() === sentToken) {
+    setStoredAccessToken(null);
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+  }
+}
+
 export function buildQueryString(
   params: Record<string, string | number | boolean | undefined | null>,
 ): string {
@@ -59,6 +87,7 @@ export async function apiRequest<TData>(
   path: string,
   init?: RequestInit,
 ): Promise<TData> {
+  const sentToken = getStoredAccessToken();
   const response = await fetch(`${webEnv.apiBaseUrl}${path}`, {
     ...init,
     credentials: 'include',
@@ -68,11 +97,9 @@ export async function apiRequest<TData>(
   const payload = (await response.json()) as ApiResponse<TData>;
 
   if (!response.ok || !payload.success || payload.data === null) {
-    throw new ApiClientError(
-      response.status,
-      payload.error?.code ?? 'API_ERROR',
-      payload.error?.message ?? 'Request failed',
-    );
+    const code = payload.error?.code ?? 'API_ERROR';
+    handleRejectedToken(sentToken, response.status, code);
+    throw new ApiClientError(response.status, code, payload.error?.message ?? 'Request failed');
   }
 
   return payload.data;
@@ -82,6 +109,7 @@ export async function apiPaginatedRequest<TItem>(
   path: string,
   init?: RequestInit,
 ): Promise<{ items: TItem[]; meta: PaginationMeta }> {
+  const sentToken = getStoredAccessToken();
   const response = await fetch(`${webEnv.apiBaseUrl}${path}`, {
     ...init,
     credentials: 'include',
@@ -91,11 +119,9 @@ export async function apiPaginatedRequest<TItem>(
   const payload = (await response.json()) as PaginatedResponse<TItem>;
 
   if (!response.ok || !payload.success) {
-    throw new ApiClientError(
-      response.status,
-      payload.error?.code ?? 'API_ERROR',
-      payload.error?.message ?? 'Request failed',
-    );
+    const code = payload.error?.code ?? 'API_ERROR';
+    handleRejectedToken(sentToken, response.status, code);
+    throw new ApiClientError(response.status, code, payload.error?.message ?? 'Request failed');
   }
 
   return {

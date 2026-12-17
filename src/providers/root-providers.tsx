@@ -11,6 +11,7 @@ import { store } from '@/store';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { setThemeMode } from '@/store/slices/theme.slice';
 import { buildAntdTheme } from '@/styles/antd-theme';
+import { SessionKeeper } from '@/components/auth/session-keeper';
 
 const THEME_STORAGE_KEY = 'wedora_theme';
 
@@ -41,7 +42,10 @@ function ThemeSynchronizer({ children }: { children: ReactNode }) {
 
   return (
     <ConfigProvider theme={buildAntdTheme(effectiveMode)}>
-      <AntdApp>{children}</AntdApp>
+      <AntdApp>
+        <SessionKeeper />
+        {children}
+      </AntdApp>
     </ConfigProvider>
   );
 }
