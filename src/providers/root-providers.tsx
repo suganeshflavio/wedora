@@ -67,7 +67,7 @@ export function RootProviders({ children }: { children: ReactNode }) {
   return (
     <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>
-        <AntdRegistry>
+        <AntdRegistry layer>
           <ThemeSynchronizer>{children}</ThemeSynchronizer>
         </AntdRegistry>
       </QueryClientProvider>

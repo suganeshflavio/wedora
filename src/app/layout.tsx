@@ -42,6 +42,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Fix CSS layer order before any stylesheet (Tailwind or Ant Design) can declare one */}
+        <style dangerouslySetInnerHTML={{ __html: '@layer theme, base, antd, components, utilities;' }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>

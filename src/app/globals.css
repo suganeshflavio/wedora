@@ -1,3 +1,7 @@
+/* Ant Design styles live in the "antd" layer (AntdRegistry layer prop), ordered before
+   Tailwind utilities so classes like text-white win over antd's global link colour. */
+@layer theme, base, antd, components, utilities;
+
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
