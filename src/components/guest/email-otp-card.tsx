@@ -11,6 +11,7 @@ import {
   type EmailOtpRequestInput,
   type EmailOtpVerifyInput,
 } from '@wedora/validation';
+import { GoogleSignInButton, SignInDivider } from '@/components/auth/google-sign-in-button';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
 import { useRequestEmailOtp, useVerifyEmailOtp } from '@/hooks/use-auth';
@@ -101,6 +102,9 @@ export function EmailOtpCard({
           className="space-y-4"
           noValidate
         >
+          <GoogleSignInButton />
+          <SignInDivider />
+
           <div>
             <label htmlFor="otp-email" className="mb-1.5 block text-xs font-medium text-ink-secondary">
               Email Address

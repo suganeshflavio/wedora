@@ -12,4 +12,6 @@ export const webEnv = {
    * Set NEXT_PUBLIC_SMS_OTP_ENABLED=true (and SMS_OTP_ENABLED=true on the API) to restore.
    */
   smsOtpEnabled: process.env.NEXT_PUBLIC_SMS_OTP_ENABLED === 'true',
+  /** "Continue with Google" buttons. Needs GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET on the API. */
+  googleSsoEnabled: process.env.NEXT_PUBLIC_GOOGLE_SSO_ENABLED === 'true',
 } as const;
