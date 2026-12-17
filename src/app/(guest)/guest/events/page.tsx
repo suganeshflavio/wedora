@@ -12,6 +12,13 @@ import { useMyGuestEvents } from '@/hooks/use-guests';
 import { formatDate } from '@/lib/format';
 import { ApiClientError } from '@/services/api-client';
 
+const SIDE_LABELS: Record<string, string> = {
+  BRIDE: "Bride's Side",
+  GROOM: "Groom's Side",
+  BOTH: 'Both Families',
+  FRIENDS: 'Friends',
+};
+
 export default function GuestEventsListPage() {
   const { data: principal, isLoading: authLoading } = useCurrentPrincipal();
   const {
@@ -26,22 +33,17 @@ export default function GuestEventsListPage() {
     <GuestShell>
       <div className="space-y-5">
         <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
-            Multi-Event Guest Pass
-          </p>
-          <h1 className="font-serif text-3xl font-semibold text-ink">My Wedding Events</h1>
-          <p className="text-xs text-ink-secondary">
-            Each wedding keeps your RSVP and matchmaking consent completely separate.
-          </p>
+          <h1 className="font-serif text-3xl font-semibold text-ink">My Weddings</h1>
+          <p className="text-sm text-ink-secondary">Tap a wedding to open it.</p>
         </div>
 
         {authLoading ? (
-          <LoadingState label="Checking your guest pass..." />
+          <LoadingState label="Checking your sign-in..." />
         ) : !principal ? (
           <GuestOtpCard
             purpose="LOGIN"
-            heading="Sign In to View Your Weddings"
-            subtitle="Verify with a one-time code to access the wedding celebrations you joined."
+            heading="Sign In to See Your Weddings"
+            subtitle="Enter your email and we will send you a sign-in code."
           />
         ) : isLoading ? (
           <LoadingState label="Loading your weddings..." />
@@ -52,11 +54,11 @@ export default function GuestEventsListPage() {
           />
         ) : !events || events.length === 0 ? (
           <EmptyState
-            title="No Weddings Joined Yet"
-            description="Scan a wedding QR invitation standee or paste an invitation token to join your first celebration."
+            title="No Weddings Yet"
+            description="Scan the QR code at the wedding, or open the invite link you received."
             action={
               <Link href="/guest/onboarding">
-                <WedoraButton variant="primary">Enter Invitation Token</WedoraButton>
+                <WedoraButton variant="primary">I Have an Invite Link</WedoraButton>
               </Link>
             }
           />
@@ -99,7 +101,7 @@ export default function GuestEventsListPage() {
                       RSVP: {item.rsvpStatus}
                     </span>
                     <span className="rounded-full bg-subtle px-2.5 py-1 font-medium text-ink">
-                      Side: {item.guestSide}
+                      {SIDE_LABELS[item.guestSide] ?? item.guestSide}
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${
@@ -110,11 +112,11 @@ export default function GuestEventsListPage() {
                     >
                       {item.matchmakingOptIn ? (
                         <>
-                          <HeartHandshake className="h-3 w-3" /> Connect Active
+                          <HeartHandshake className="h-3 w-3" /> Connect On
                         </>
                       ) : (
                         <>
-                          <ShieldCheck className="h-3 w-3" /> Connect Private
+                          <ShieldCheck className="h-3 w-3" /> Connect Off
                         </>
                       )}
                     </span>

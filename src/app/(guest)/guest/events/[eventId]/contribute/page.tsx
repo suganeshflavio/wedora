@@ -270,7 +270,7 @@ function ContributeContent() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Gift Goals</span>
+            <span>Back to Wishlist</span>
           </Link>
           <span className="text-[11px] font-semibold uppercase tracking-widest text-gold">
             Secure INR Checkout

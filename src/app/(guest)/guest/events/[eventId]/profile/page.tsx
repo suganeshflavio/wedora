@@ -167,7 +167,7 @@ export default function GuestEventMatchProfilePage() {
           className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to Wedding Hub</span>
+          <span>Back to Home</span>
         </Link>
 
         {authLoading ? (
@@ -175,7 +175,7 @@ export default function GuestEventMatchProfilePage() {
         ) : !principal ? (
           <GuestOtpCard purpose="LOGIN" />
         ) : isLoading ? (
-          <LoadingState label="Loading your Connect profile..." />
+          <LoadingState label="Loading your profile..." />
         ) : isError || !profileState ? (
           <ErrorState
             message={
@@ -189,15 +189,15 @@ export default function GuestEventMatchProfilePage() {
               <Lock className="h-6 w-6" />
             </div>
             <h1 className="font-serif text-2xl font-semibold text-ink">
-              18+ Matchmaking Opt-In Required
+              Turn On Wedora Connect First
             </h1>
             <p className="text-sm text-ink-secondary">
               {!profileState.matchmakingEnabled
-                ? 'Matchmaking is disabled by the wedding organisers.'
-                : 'Wedora Connect is strictly opt-in for verified adults aged 18+. Enable participation from your Wedding Hub first.'}
+                ? 'Meeting other guests is turned off for this wedding.'
+                : 'Your profile is for meeting other guests (18+). Turn on Wedora Connect on the wedding Home screen to set it up.'}
             </p>
-            <Link href={`/guest/events/${eventId}`}>
-              <WedoraButton variant="primary">Go to Wedding Hub</WedoraButton>
+            <Link href={`/guest/events/${eventId}#connect-settings`}>
+              <WedoraButton variant="primary">Turn On Wedora Connect</WedoraButton>
             </Link>
           </WedoraCard>
         ) : (
@@ -208,7 +208,7 @@ export default function GuestEventMatchProfilePage() {
                 <span>Wedora Connect · 18+ Verified</span>
               </div>
               <h1 className="font-serif text-3xl font-semibold text-ink">
-                Your Event Profile &amp; Preferences
+                My Profile
               </h1>
               <p className="text-xs text-ink-secondary flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-gold" />

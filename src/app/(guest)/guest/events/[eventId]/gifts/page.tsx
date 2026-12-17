@@ -51,7 +51,7 @@ export default function GuestEventGiftsPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Wedding Hub</span>
+            <span>Back to Home</span>
           </Link>
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-gold">
             <Gift className="h-3.5 w-3.5" />
