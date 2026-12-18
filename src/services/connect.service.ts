@@ -1,8 +1,10 @@
 import type {
+  BlockedGuestItem,
   ChatConversationItem,
   ChatMessageItem,
   DiscoveryProfileCard,
   GuestBlockResult,
+  GuestUnblockResult,
   GuestMatchProfileItem,
   GuestReportResult,
   MatchSummaryItem,
@@ -59,6 +61,16 @@ export function blockGuestInEvent(
   return apiRequest<GuestBlockResult>(`/api/v1/matchmaking/${eventId}/block`, {
     method: 'POST',
     body: JSON.stringify(input),
+  });
+}
+
+export function fetchBlockedGuests(eventId: string): Promise<BlockedGuestItem[]> {
+  return apiRequest<BlockedGuestItem[]>(`/api/v1/matchmaking/${eventId}/blocks`);
+}
+
+export function unblockGuestInEvent(eventId: string, targetEventGuestId: string): Promise<GuestUnblockResult> {
+  return apiRequest<GuestUnblockResult>(`/api/v1/matchmaking/${eventId}/blocks/${targetEventGuestId}`, {
+    method: 'DELETE',
   });
 }
 

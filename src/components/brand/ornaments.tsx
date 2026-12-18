@@ -36,8 +36,8 @@ export function Mandala({ className = '', style }: OrnamentProps) {
       return (
         <circle
           key={`d${radius}-${i}`}
-          cx={100 + radius * Math.sin(a)}
-          cy={100 - radius * Math.cos(a)}
+          cx={(100 + radius * Math.sin(a)).toFixed(3)}
+          cy={(100 - radius * Math.cos(a)).toFixed(3)}
           r={r}
           fill={fill}
         />

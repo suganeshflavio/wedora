@@ -98,6 +98,20 @@ export interface ChatMessageItem {
   createdAt: string;
 }
 
+export interface BlockedGuestItem {
+  eventGuestId: string;
+  displayName: string;
+  photos: string[];
+  blockedAt: string;
+}
+
+export interface GuestUnblockResult {
+  unblocked: true;
+  unblockedEventGuestId: string;
+  /** The chat that came back, or null if there was none (or the other guest also blocked you). */
+  conversationId: string | null;
+}
+
 export interface GuestBlockResult {
   blocked: true;
   blockedEventGuestId: string;

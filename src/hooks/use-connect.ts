@@ -10,6 +10,7 @@ import type {
 } from '@wedora/validation';
 import {
   blockGuestInEvent,
+  fetchBlockedGuests,
   fetchConversationMessages,
   fetchDiscoveryProfiles,
   fetchEventConversations,
@@ -19,6 +20,7 @@ import {
   saveMyEventProfile,
   sendChatMessage,
   sendSwipeAction,
+  unblockGuestInEvent,
   unmatchInEvent,
 } from '@/services/connect.service';
 
@@ -27,6 +29,7 @@ export const CONNECT_KEYS = {
   discover: (eventId: string) => ['connect', eventId, 'discover'] as const,
   matches: (eventId: string) => ['connect', eventId, 'matches'] as const,
   conversations: (eventId: string) => ['connect', eventId, 'conversations'] as const,
+  blocks: (eventId: string) => ['connect', eventId, 'blocks'] as const,
   messages: (eventId: string, convId: string) =>
     ['connect', eventId, 'messages', convId] as const,
 };
@@ -75,6 +78,25 @@ export function useBlockGuest(eventId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: BlockGuestInput) => blockGuestInEvent(eventId, input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['connect', eventId] });
+    },
+  });
+}
+
+export function useBlockedGuests(eventId: string, enabled = true) {
+  return useQuery({
+    queryKey: CONNECT_KEYS.blocks(eventId),
+    queryFn: () => fetchBlockedGuests(eventId),
+    enabled: enabled && Boolean(eventId),
+    retry: false,
+  });
+}
+
+export function useUnblockGuest(eventId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (targetEventGuestId: string) => unblockGuestInEvent(eventId, targetEventGuestId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['connect', eventId] });
     },
