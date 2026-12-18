@@ -11,6 +11,7 @@ import type {
   MyGuestProfileResponse,
   PaginationMeta,
   SwipeActionResult,
+  UploadedPhotoResult,
 } from '@wedora/shared-types';
 import type {
   BlockGuestInput,
@@ -125,4 +126,14 @@ export function sendChatMessage(
       body: JSON.stringify(input),
     },
   );
+}
+
+export function uploadConnectPhoto(
+  eventId: string,
+  input: { dataBase64: string; contentType: string; makePrimary: boolean },
+): Promise<UploadedPhotoResult> {
+  return apiRequest<UploadedPhotoResult>(`/api/v1/connect-photos/${eventId}`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }

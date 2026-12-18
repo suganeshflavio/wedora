@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import type { MatchSummaryItem } from '@wedora/shared-types';
+import { ProtectedPhoto } from '@/components/connect/protected-photo';
 import { ConnectTabs } from '@/components/guest/connect-tabs';
 import { GuestShell } from '@/components/guest/guest-shell';
 import { GuestOtpCard } from '@/components/guest/guest-otp-card';
@@ -180,14 +181,13 @@ export default function GuestDiscoverPage() {
                 </div>
 
                 {activeCard.photos[0] ? (
-                  <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border-subtle bg-subtle">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={activeCard.photos[0]}
-                      alt={activeCard.displayName}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                  <ProtectedPhoto
+                    eventId={eventId}
+                    photo={activeCard.photos[0]}
+                    className="aspect-[4/3] w-full border border-border-subtle bg-subtle"
+                    rounded="rounded-2xl"
+                    watermark={principal?.email ?? undefined}
+                  />
                 ) : (
                   <div className="flex aspect-[4/2] items-center justify-center rounded-2xl border border-border-gold/40 bg-subtle">
                     <Sparkles className="h-10 w-10 text-gold opacity-70" />

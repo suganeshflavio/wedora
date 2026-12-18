@@ -15,6 +15,20 @@ export const reportReasonEnum = z.enum([
   'OTHER',
 ]);
 
+/** Whole years between a YYYY-MM-DD date of birth and today; null if it isn't a real date. */
+export function ageFromDateOfBirth(value: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const dob = new Date(year, month - 1, day);
+  if (dob.getFullYear() !== year || dob.getMonth() !== month - 1 || dob.getDate() !== day) return null;
+  const today = new Date();
+  if (dob > today) return -1;
+  let age = today.getFullYear() - year;
+  if (today.getMonth() < month - 1 || (today.getMonth() === month - 1 && today.getDate() < day)) age -= 1;
+  return age;
+}
+
 export const upsertGuestProfileSchema = z
   .object({
     displayName: z
@@ -22,11 +36,25 @@ export const upsertGuestProfileSchema = z
       .trim()
       .min(2, 'Display name must be at least 2 characters')
       .max(80),
-    age: z.coerce
-      .number()
-      .int('Age must be a whole number')
-      .min(18, 'You must be at least 18 years old to participate in Wedora Connect')
-      .max(99, 'Enter a valid age'),
+    dateOfBirth: z
+      .string()
+      .trim()
+      .min(1, 'Enter your date of birth')
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter your date of birth')
+      .superRefine((value, ctx) => {
+        const age = ageFromDateOfBirth(value);
+        if (age === null) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a real date of birth' });
+        } else if (age < 0) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Date of birth cannot be in the future' });
+        } else if (age < 18) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'You must be 18 or older to use Wedora Connect' });
+        } else if (age > 100) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a real date of birth' });
+        }
+      }),
+    /** Derived from dateOfBirth by the API; kept optional for older clients. */
+    age: z.coerce.number().int().optional(),
     gender: genderEnum,
     lookingFor: lookingForEnum,
     bio: z.string().trim().max(500).nullable().optional(),
@@ -37,8 +65,8 @@ export const upsertGuestProfileSchema = z
       .max(12, 'Select up to 12 interests')
       .default([]),
     photos: z
-      .array(z.string().trim().url('Enter valid photo URLs'))
-      .max(6, 'Upload up to 6 photos')
+      .array(z.string().trim().url('Invalid photo'))
+      .max(6, 'You can add up to 6 photos')
       .default([]),
     preferredMinAge: z.coerce.number().int().min(18).max(99).default(18),
     preferredMaxAge: z.coerce.number().int().min(18).max(99).default(99),

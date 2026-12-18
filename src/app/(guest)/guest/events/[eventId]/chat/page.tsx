@@ -4,8 +4,10 @@ import { App } from 'antd';
 import {
   ArrowLeft,
   Briefcase,
+  Camera,
   Check,
   CheckCheck,
+  ChevronLeft,
   ChevronRight,
   Flag,
   MapPin,
@@ -28,8 +30,12 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feed
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { useCurrentPrincipal } from '@/hooks/use-auth';
 import { useChatSocket } from '@/hooks/use-chat-socket';
+import { ProtectedPhoto } from '@/components/connect/protected-photo';
+import { prepareProfilePhoto } from '@/lib/photo-upload';
 import {
   useBlockedGuests,
+  useMyEventProfile,
+  useUploadConnectPhoto,
   useConversationMessages,
   useEventConversations,
   useSendChatMessage,
@@ -66,13 +72,19 @@ function listStamp(iso: string | null): string {
 
 // ---- pieces ---------------------------------------------------------------------------------
 
-function Avatar({ name, photo, size = 'md' }: { name: string; photo?: string; size?: 'lg' | 'md' | 'sm' }) {
+function Avatar({
+  eventId,
+  name,
+  photo,
+  size = 'md',
+}: {
+  eventId: string;
+  name: string;
+  photo?: string;
+  size?: 'lg' | 'md' | 'sm';
+}) {
   const box = size === 'lg' ? 'h-28 w-28 text-4xl' : size === 'md' ? 'h-12 w-12 text-lg' : 'h-10 w-10 text-base';
-  if (photo) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={photo} alt="" className={`${box} shrink-0 rounded-full object-cover`} />;
-  }
-  return (
+  const initial = (
     <span
       aria-hidden
       className={`${box} inline-flex shrink-0 items-center justify-center rounded-full bg-secondary/15 font-semibold text-secondary`}
@@ -80,12 +92,148 @@ function Avatar({ name, photo, size = 'md' }: { name: string; photo?: string; si
       {name.trim().charAt(0).toUpperCase() || '?'}
     </span>
   );
+  return <ProtectedPhoto eventId={eventId} photo={photo} className={`${box} shrink-0`} rounded="rounded-full" fallback={initial} />;
+}
+
+/** Full-screen, swipeable view of someone's photos (protected, watermarked with the viewer). */
+function PhotoViewer({
+  eventId,
+  photos,
+  name,
+  startIndex,
+  onClose,
+}: {
+  eventId: string;
+  photos: string[];
+  name: string;
+  startIndex: number;
+  onClose: () => void;
+}) {
+  const { data: principal } = useCurrentPrincipal();
+  const [index, setIndex] = useState(startIndex);
+  const touchX = useRef<number | null>(null);
+  const go = (delta: number) => setIndex((i) => (i + delta + photos.length) % photos.length);
+
+  return (
+    <div
+      className="absolute inset-0 z-20 flex flex-col bg-black"
+      onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
+      onTouchEnd={(e) => {
+        const start = touchX.current;
+        const end = e.changedTouches[0]?.clientX;
+        if (start !== null && end !== undefined && Math.abs(end - start) > 40) go(end < start ? 1 : -1);
+        touchX.current = null;
+      }}
+    >
+      <header className="flex items-center gap-2 px-2 py-3 text-white">
+        <button type="button" onClick={onClose} aria-label="Close photos" className="rounded-full p-2 hover:bg-white/15 cursor-pointer">
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <span className="flex-1 truncate text-base font-semibold">{name}</span>
+        {photos.length > 1 && (
+          <span className="pr-3 text-sm text-white/70">
+            {index + 1} / {photos.length}
+          </span>
+        )}
+      </header>
+      <div className="relative flex-1">
+        <div className="absolute inset-0">
+          <ProtectedPhoto
+            eventId={eventId}
+            photo={photos[index]}
+            className="h-full w-full"
+            fit="contain"
+            watermark={principal?.email ?? undefined}
+          />
+        </div>
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous photo"
+              onClick={() => go(-1)}
+              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white cursor-pointer"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next photo"
+              onClick={() => go(1)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white cursor-pointer"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </>
+        )}
+      </div>
+      {photos.length > 1 && (
+        <div className="flex justify-center gap-1.5 py-4">
+          {photos.map((p, i) => (
+            <span key={`${p}-${i}`} className={`h-1.5 w-1.5 rounded-full ${i === index ? 'bg-white' : 'bg-white/35'}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Your own main photo at the top of Chats, with a camera button to change it. */
+function MyPhotoCard({ eventId }: { eventId: string }) {
+  const { message } = App.useApp();
+  const { data: mine } = useMyEventProfile(eventId);
+  const uploadMutation = useUploadConnectPhoto(eventId);
+  const profile = mine?.profile;
+  if (!profile) return null;
+
+  const change = async (file: File) => {
+    try {
+      const prepared = await prepareProfilePhoto(file);
+      await uploadMutation.mutateAsync({ ...prepared, makePrimary: true });
+      message.success('Profile photo updated');
+    } catch (err) {
+      message.error(err instanceof ApiClientError || err instanceof Error ? err.message : 'Unable to update photo');
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-surface px-4 py-3">
+      <div className="relative">
+        <Avatar eventId={eventId} name={profile.displayName} photo={profile.photos[0]} />
+        <label
+          aria-label="Change my photo"
+          className={`absolute -bottom-1 -right-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[image:var(--brand-gradient)] text-white shadow ${
+            uploadMutation.isPending ? 'opacity-60' : 'cursor-pointer'
+          }`}
+        >
+          <Camera className="h-3.5 w-3.5" />
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            disabled={uploadMutation.isPending}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void change(file);
+            }}
+          />
+        </label>
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[15px] font-semibold text-ink">{profile.displayName}</div>
+        <div className="text-xs text-ink-muted">{uploadMutation.isPending ? 'Updating photo...' : 'Your photo · tap the camera to change'}</div>
+      </div>
+    </div>
+  );
 }
 
 function ChatList({
+  eventId,
   conversations,
   onOpen,
 }: {
+  eventId: string;
   conversations: ChatConversationItem[];
   onOpen: (id: string) => void;
 }) {
@@ -101,7 +249,7 @@ function ChatList({
             onClick={() => onOpen(conv.conversationId)}
             className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-subtle cursor-pointer"
           >
-            <Avatar name={conv.partner.displayName} photo={conv.partner.photos[0]} />
+            <Avatar eventId={eventId} name={conv.partner.displayName} photo={conv.partner.photos[0]} />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
                 <span className="truncate text-base font-semibold text-ink">{conv.partner.displayName}</span>
@@ -172,6 +320,7 @@ function ContactInfo({
   const { message, modal } = App.useApp();
   const partner = conversation.partner;
   const [safetyModal, setSafetyModal] = useState<'BLOCK' | 'REPORT' | null>(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const unmatchMutation = useUnmatch(eventId);
 
   const confirmDelete = () => {
@@ -211,11 +360,31 @@ function ContactInfo({
 
       <div className="flex-1 space-y-3 overflow-y-auto pb-6">
         <section className="flex flex-col items-center gap-2 bg-surface px-4 py-6 text-center">
-          <Avatar name={partner.displayName} photo={partner.photos[0]} size="lg" />
-          <h2 className="font-serif text-2xl font-semibold text-ink">
-            {partner.displayName}
-            {partner.age !== null ? `, ${partner.age}` : ''}
-          </h2>
+          <button
+            type="button"
+            disabled={partner.photos.length === 0}
+            onClick={() => setViewerIndex(0)}
+            aria-label="View photos"
+            className="rounded-full disabled:cursor-default cursor-pointer"
+          >
+            <Avatar eventId={eventId} name={partner.displayName} photo={partner.photos[0]} size="lg" />
+          </button>
+          <h2 className="font-serif text-2xl font-semibold text-ink">{partner.displayName}</h2>
+          {partner.photos.length > 1 && (
+            <div className="flex gap-2 pt-1">
+              {partner.photos.slice(1).map((photo, i) => (
+                <button
+                  key={`${photo}-${i}`}
+                  type="button"
+                  onClick={() => setViewerIndex(i + 1)}
+                  aria-label={`View photo ${i + 2}`}
+                  className="cursor-pointer"
+                >
+                  <ProtectedPhoto eventId={eventId} photo={photo} className="h-14 w-14" rounded="rounded-xl" />
+                </button>
+              ))}
+            </div>
+          )}
           {details && (
             <p className="inline-flex items-center gap-1.5 text-sm text-ink-secondary">
               {partner.occupation ? <Briefcase className="h-4 w-4 text-gold" /> : <MapPin className="h-4 w-4 text-gold" />}
@@ -271,6 +440,16 @@ function ContactInfo({
           ))}
         </ul>
       </div>
+
+      {viewerIndex !== null && (
+        <PhotoViewer
+          eventId={eventId}
+          photos={partner.photos}
+          name={partner.displayName}
+          startIndex={viewerIndex}
+          onClose={() => setViewerIndex(null)}
+        />
+      )}
 
       {safetyModal && (
         <SafetyActionModal
@@ -355,12 +534,9 @@ function ConversationView({
             onClick={() => setShowInfo(true)}
             className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 text-left hover:bg-white/10 cursor-pointer"
           >
-            <Avatar name={partner.displayName} photo={partner.photos[0]} size="sm" />
+            <Avatar eventId={eventId} name={partner.displayName} photo={partner.photos[0]} size="sm" />
             <span className="min-w-0">
-              <span className="block truncate text-base font-semibold">
-                {partner.displayName}
-                {partner.age !== null ? `, ${partner.age}` : ''}
-              </span>
+              <span className="block truncate text-base font-semibold">{partner.displayName}</span>
               <span className="block truncate text-xs text-white/80">Tap here for profile</span>
             </span>
           </button>
@@ -467,7 +643,7 @@ function BlockedList({ eventId, blocked }: { eventId: string; blocked: BlockedGu
       <ul className="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface">
         {blocked.map((guest) => (
           <li key={guest.eventGuestId} className="flex items-center gap-3 px-4 py-3">
-            <Avatar name={guest.displayName} photo={guest.photos[0]} size="sm" />
+            <Avatar eventId={eventId} name={guest.displayName} photo={guest.photos[0]} size="sm" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-semibold text-ink">{guest.displayName}</span>
               <span className="block text-xs text-ink-muted">Blocked {listStamp(guest.blockedAt)}</span>
@@ -527,6 +703,7 @@ function GuestChatContent() {
           />
         ) : (
           <>
+            <MyPhotoCard eventId={eventId} />
             {!conversations || conversations.length === 0 ? (
               <EmptyState
                 title="No Chats Yet"
@@ -542,6 +719,7 @@ function GuestChatContent() {
               />
             ) : (
               <ChatList
+                eventId={eventId}
                 conversations={conversations}
                 onOpen={(id) => router.push(`${basePath}?conversationId=${encodeURIComponent(id)}`)}
               />

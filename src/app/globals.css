@@ -356,3 +356,10 @@ body,
     radial-gradient(circle at 12px 12px, rgba(244, 190, 60, 0.1) 1.4px, transparent 1.6px),
     radial-gradient(circle at 36px 36px, rgba(240, 71, 94, 0.08) 1.2px, transparent 1.4px);
 }
+
+/* Wedora Connect photos are never printed or saved to PDF */
+@media print {
+  .wedora-protected {
+    visibility: hidden !important;
+  }
+}

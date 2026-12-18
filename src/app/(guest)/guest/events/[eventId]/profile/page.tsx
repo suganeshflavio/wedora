@@ -2,13 +2,14 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { App } from 'antd';
-import { ArrowLeft, HeartHandshake, Lock, Plus, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, Camera, HeartHandshake, Lock, ShieldCheck, X } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import type { GuestSide } from '@wedora/shared-types';
 import {
+  ageFromDateOfBirth,
   upsertGuestProfileSchema,
   type UpsertGuestProfileInput,
 } from '@wedora/validation';
@@ -18,7 +19,9 @@ import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
 import { useCurrentPrincipal } from '@/hooks/use-auth';
-import { useMyEventProfile, useSaveEventProfile } from '@/hooks/use-connect';
+import { useMyEventProfile, useSaveEventProfile, useUploadConnectPhoto } from '@/hooks/use-connect';
+import { prepareProfilePhoto } from '@/lib/photo-upload';
+import { ProtectedPhoto } from '@/components/connect/protected-photo';
 import { ApiClientError } from '@/services/api-client';
 
 const INTEREST_SUGGESTIONS = [
@@ -41,11 +44,18 @@ const SIDE_CHOICES: Array<{ value: GuestSide; label: string }> = [
   { value: 'FRIENDS', label: 'Friends' },
 ];
 
+/** Latest date of birth allowed: exactly 18 years ago today (YYYY-MM-DD, local time). */
+function eighteenYearsAgo(): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - 18);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export default function GuestEventMatchProfilePage() {
+  const latestAllowedDob = eighteenYearsAgo();
   const params = useParams<{ eventId: string }>();
   const eventId = params.eventId;
   const { message } = App.useApp();
-  const [photoInput, setPhotoInput] = useState('');
 
   const { data: principal, isLoading: authLoading } = useCurrentPrincipal();
   const {
@@ -62,7 +72,7 @@ export default function GuestEventMatchProfilePage() {
     resolver: zodResolver(upsertGuestProfileSchema),
     defaultValues: {
       displayName: '',
-      age: 24,
+      dateOfBirth: '',
       gender: 'PREFER_NOT_TO_SAY',
       lookingFor: 'EVERYONE',
       bio: '',
@@ -83,7 +93,7 @@ export default function GuestEventMatchProfilePage() {
       const p = profileState.profile;
       form.reset({
         displayName: p.displayName,
-        age: p.age ?? 24,
+        dateOfBirth: p.dateOfBirth ?? '',
         gender: p.gender,
         lookingFor: p.lookingFor,
         bio: p.bio ?? '',
@@ -104,6 +114,9 @@ export default function GuestEventMatchProfilePage() {
 
   const interests = form.watch('interests');
   const photos = form.watch('photos');
+  const dateOfBirth = form.watch('dateOfBirth');
+  const dobAge = dateOfBirth ? ageFromDateOfBirth(dateOfBirth) : null;
+  const uploadMutation = useUploadConnectPhoto(eventId);
   const preferredSides = form.watch('preferredSides');
 
   const toggleInterest = (tag: string) => {
@@ -129,15 +142,20 @@ export default function GuestEventMatchProfilePage() {
     }
   };
 
-  const handleAddPhoto = () => {
-    const trimmed = photoInput.trim();
-    if (!trimmed) return;
+  const handleAddPhoto = async (file: File) => {
     if (photos.length >= 6) {
-      message.warning('Maximum 6 photos allowed');
+      message.warning('You can add up to 6 photos');
       return;
     }
-    form.setValue('photos', [...photos, trimmed]);
-    setPhotoInput('');
+    try {
+      const prepared = await prepareProfilePhoto(file);
+      const result = await uploadMutation.mutateAsync({ ...prepared, makePrimary: false });
+      form.setValue('photos', [...form.getValues('photos'), result.ref], { shouldDirty: true });
+    } catch (err) {
+      message.error(
+        err instanceof ApiClientError || err instanceof Error ? err.message : 'Unable to upload photo',
+      );
+    }
   };
 
   const onSubmit = async (values: UpsertGuestProfileInput) => {
@@ -216,9 +234,9 @@ export default function GuestEventMatchProfilePage() {
               </p>
             </div>
 
-            <form onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
+            <form noValidate onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
                   <label className="mb-1 block text-xs font-medium text-ink-secondary">
                     Display Name
                   </label>
@@ -241,26 +259,30 @@ export default function GuestEventMatchProfilePage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-ink-secondary">
-                    Age (18+)
+                    Date of Birth
                   </label>
                   <Controller
-                    name="age"
+                    name="dateOfBirth"
                     control={form.control}
                     render={({ field }) => (
                       <input
-                        type="number"
-                        min={18}
-                        max={99}
-                        value={field.value}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                        className="h-10 w-full rounded-xl border border-border-subtle bg-surface-tinted px-3 text-sm text-ink outline-none focus:border-border-gold"
+                        type="date"
+                        max={latestAllowedDob}
+                        min="1925-01-01"
+                        value={field.value ?? ''}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        onBlur={field.onBlur}
+                        className="h-10 w-full rounded-xl border border-border-subtle bg-surface-tinted px-2 text-sm text-ink outline-none focus:border-border-gold"
                       />
                     )}
                   />
-                  {form.formState.errors.age && (
+                  {form.formState.errors.dateOfBirth ? (
                     <p className="mt-1 text-xs text-secondary">
-                      {form.formState.errors.age.message}
+                      {form.formState.errors.dateOfBirth.message}
                     </p>
+                  ) : (
+                    dobAge !== null &&
+                    dobAge >= 18 && <p className="mt-1 text-xs text-ink-muted">Age {dobAge}</p>
                   )}
                 </div>
               </div>
@@ -461,48 +483,55 @@ export default function GuestEventMatchProfilePage() {
 
               <div className="space-y-2">
                 <label className="block text-xs font-medium text-ink-secondary">
-                  Profile Photo URLs ({photos.length}/6)
+                  Photos ({photos.length}/6) · the first one is your main photo
                 </label>
-                <div className="flex gap-2">
-                  <input
-                    value={photoInput}
-                    onChange={(e) => setPhotoInput(e.target.value)}
-                    placeholder="https://..."
-                    className="h-9 flex-1 rounded-xl border border-border-subtle bg-surface-tinted px-3 text-xs text-ink"
-                  />
-                  <WedoraButton
-                    type="button"
-                    variant="outline"
-                    className="h-9 px-3 text-xs"
-                    onClick={handleAddPhoto}
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Add
-                  </WedoraButton>
-                </div>
-                {photos.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {photos.map((url, idx) => (
-                      <span
-                        key={`${url}-${idx}`}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-subtle px-2.5 py-1 text-[11px] text-ink"
+                <div className="grid grid-cols-3 gap-2">
+                  {photos.map((photo, idx) => (
+                    <div key={`${photo}-${idx}`} className="relative aspect-square">
+                      <ProtectedPhoto
+                        eventId={eventId}
+                        photo={photo}
+                        className="h-full w-full border border-border-subtle"
+                        rounded="rounded-xl"
+                      />
+                      {idx === 0 && (
+                        <span className="absolute bottom-1 left-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white">
+                          Main
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        aria-label="Remove photo"
+                        onClick={() => form.setValue('photos', photos.filter((_, i) => i !== idx))}
+                        className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white cursor-pointer"
                       >
-                        <span className="max-w-[160px] truncate">{url}</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            form.setValue(
-                              'photos',
-                              photos.filter((_, i) => i !== idx),
-                            )
-                          }
-                          className="text-ink-muted hover:text-secondary cursor-pointer"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  {photos.length < 6 && (
+                    <label
+                      className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border-gold bg-surface-tinted text-xs font-medium text-ink-secondary ${
+                        uploadMutation.isPending ? 'opacity-60' : 'cursor-pointer hover:bg-subtle'
+                      }`}
+                    >
+                      <Camera className="h-6 w-6 text-gold" />
+                      <span>{uploadMutation.isPending ? 'Uploading...' : 'Add Photo'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={uploadMutation.isPending}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (file) void handleAddPhoto(file);
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+                <p className="text-[11px] text-ink-muted">Remember to tap Save after changing photos.</p>
               </div>
 
               <div className="space-y-2 border-t border-border-subtle pt-3 text-xs">

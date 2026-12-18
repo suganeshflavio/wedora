@@ -35,6 +35,16 @@ export interface GuestMatchProfileItem {
   showAge: boolean;
   isProfileComplete: boolean;
   updatedAt: string;
+  /** YYYY-MM-DD; only ever returned to the profile's owner. Null for profiles made before DOB. */
+  dateOfBirth: string | null;
+}
+
+export interface UploadedPhotoResult {
+  photoId: string;
+  /** Reference stored in a profile's photos list: `wedora-photo:<id>`. */
+  ref: string;
+  /** The updated photos list when uploaded as the main photo, else null. */
+  photos: string[] | null;
 }
 
 export interface MyGuestProfileResponse {

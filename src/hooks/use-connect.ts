@@ -22,6 +22,7 @@ import {
   sendSwipeAction,
   unblockGuestInEvent,
   unmatchInEvent,
+  uploadConnectPhoto,
 } from '@/services/connect.service';
 
 export const CONNECT_KEYS = {
@@ -157,6 +158,18 @@ export function useSendChatMessage(eventId: string, convId: string) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: CONNECT_KEYS.messages(eventId, convId) });
       await queryClient.invalidateQueries({ queryKey: CONNECT_KEYS.conversations(eventId) });
+    },
+  });
+}
+
+/** Upload a photo; with makePrimary it becomes the profile's main photo straight away. */
+export function useUploadConnectPhoto(eventId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { dataBase64: string; contentType: string; makePrimary: boolean }) =>
+      uploadConnectPhoto(eventId, input),
+    onSuccess: async (result) => {
+      if (result.photos) await queryClient.invalidateQueries({ queryKey: ['connect', eventId] });
     },
   });
 }
