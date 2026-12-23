@@ -41,6 +41,7 @@ import {
   whatsappHref,
 } from '@/lib/venues';
 import { ApiClientError } from '@/services/api-client';
+import { StarRating, VenueReviews } from '@/components/venues/venue-reviews';
 
 const VenueMap = dynamic(() => import('@/components/venues/venue-map').then((m) => m.VenueMap), {
   ssr: false,
@@ -147,6 +148,11 @@ function VenueView({ venue }: { venue: VenueDetail }) {
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   {[venue.addressLine, venue.area, venue.city, venue.state, venue.pincode].filter(Boolean).join(', ')}
                 </p>
+                {venue.reviewCount ? (
+                  <a href="#reviews" className="mt-1 inline-block">
+                    <StarRating value={venue.ratingAvg} count={venue.reviewCount} size="md" />
+                  </a>
+                ) : null}
               </div>
               <button
                 type="button"
@@ -271,6 +277,9 @@ function VenueView({ venue }: { venue: VenueDetail }) {
               </WedoraButton>
             </a>
           </Section>
+          <div id="reviews" className="scroll-mt-24">
+            <VenueReviews venue={venue} signedIn={signedIn} />
+          </div>
         </div>
 
         {/* Sidebar */}

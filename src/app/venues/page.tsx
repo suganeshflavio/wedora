@@ -218,6 +218,7 @@ export default function VenuesDirectoryPage() {
                 { value: 'price_low', label: 'Price: low to high' },
                 { value: 'price_high', label: 'Price: high to low' },
                 { value: 'capacity', label: 'Biggest first' },
+                { value: 'rating', label: 'Top rated' },
               ]}
             />
             <Segmented

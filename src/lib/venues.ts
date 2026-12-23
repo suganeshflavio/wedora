@@ -151,3 +151,31 @@ export const ENQUIRY_STATUS_STYLES: Record<VenueEnquiryStatus, string> = {
   VISIT_BOOKED: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
   CLOSED: 'bg-black/5 text-ink-muted dark:bg-white/10',
 };
+
+export const VENDOR_CATEGORY_LABELS: Record<import('@wedora/shared-types').VendorCategory, string> = {
+  VENUE: 'Venue',
+  CATERER: 'Caterer',
+  DECORATOR: 'Decorator',
+  PHOTOGRAPHER: 'Photo & video',
+  MAKEUP: 'Makeup',
+  MEHENDI: 'Mehendi',
+  MUSIC: 'Music / DJ',
+  PANDIT: 'Pandit / priest',
+  INVITATIONS: 'Invitations',
+  JEWELLER: 'Jeweller',
+  TAILOR: 'Clothes / tailor',
+  TRANSPORT: 'Transport',
+  OTHER: 'Other',
+};
+
+export const VENDOR_STATUS_LABELS: Record<import('@wedora/shared-types').VendorStatus, string> = {
+  ENQUIRED: 'Talking to',
+  BOOKED: 'Booked',
+  CANCELLED: 'Cancelled',
+};
+
+export const FOOD_PREFERENCE_LABELS: Record<import('@wedora/shared-types').FoodPreference, string> = {
+  VEG: 'Veg',
+  NON_VEG: 'Non-veg',
+  JAIN: 'Jain',
+};

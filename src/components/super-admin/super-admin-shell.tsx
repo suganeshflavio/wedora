@@ -6,6 +6,7 @@ import {
   CalendarHeart,
   Crown,
   Inbox,
+  Star,
   LayoutDashboard,
   Landmark,
   ScrollText,
@@ -42,6 +43,11 @@ const NAV_ITEMS = [
     key: '/super-admin/venue-enquiries',
     icon: <Inbox className="h-4 w-4" />,
     label: <Link href="/super-admin/venue-enquiries">Venue Enquiries</Link>,
+  },
+  {
+    key: '/super-admin/venue-reviews',
+    icon: <Star className="h-4 w-4" />,
+    label: <Link href="/super-admin/venue-reviews">Venue Reviews</Link>,
   },
   {
     key: '/super-admin/subscriptions',

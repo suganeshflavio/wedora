@@ -68,6 +68,8 @@ export interface VenueCard {
   coverPhotoUrl: string | null;
   photoCount: number;
   distanceKm: number | null;
+  ratingAvg: number | null;
+  reviewCount: number;
 }
 
 export interface VenueDetail extends VenueCard {
@@ -195,6 +197,8 @@ export interface CeremonyItem {
   dressCode: string | null;
   notes: string | null;
   visibleToGuests: boolean;
+  /** Only on the guest itinerary: this guest's answer. */
+  myAttending?: boolean | null;
 }
 
 export interface PlannerTaskItem {
@@ -209,6 +213,9 @@ export interface PlannerTaskItem {
 }
 
 export interface BudgetLineItem {
+  /** VENDOR lines come from booked vendors and are edited in the Vendors tab. */
+  source: 'ITEM' | 'VENDOR';
+  vendorId: string | null;
   id: string;
   category: BudgetCategory;
   title: string;
@@ -245,9 +252,131 @@ export interface PlannerOverview {
   ceremonies: CeremonyItem[];
   tasks: PlannerTaskItem[];
   budget: BudgetSummary;
+  vendors: VendorItem[];
+  runSheet: RunSheetEntry[];
+  settings: { remindersEnabled: boolean; runSheetShareToken: string | null };
 }
+
+export type FoodPreference = 'VEG' | 'NON_VEG' | 'JAIN';
 
 export interface GuestItinerary {
   venue: LinkedVenueSummary | null;
   ceremonies: CeremonyItem[];
+  myFoodPreference: FoodPreference | null;
+}
+
+// ---- Phase 2 ------------------------------------------------------------------------------
+
+export interface VenueReviewItem {
+  id: string;
+  rating: number;
+  title: string | null;
+  body: string | null;
+  reviewerName: string;
+  heldHere: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VenueReviewsPage {
+  ratingAvg: number | null;
+  reviewCount: number;
+  distribution: Record<'5' | '4' | '3' | '2' | '1', number>;
+  items: VenueReviewItem[];
+  meta: { page: number; limit: number; totalItems: number; totalPages: number };
+}
+
+export interface MyVenueReview {
+  canReview: boolean;
+  reason: string | null;
+  review: (VenueReviewItem & { status: 'VISIBLE' | 'HIDDEN' }) | null;
+}
+
+export interface AdminVenueReviewItem extends VenueReviewItem {
+  status: 'VISIBLE' | 'HIDDEN';
+  user: { id: string; fullName: string | null; email: string | null } | null;
+  venue: { id: string; slug: string; name: string; city: string };
+}
+
+export type VendorCategory =
+  | 'VENUE'
+  | 'CATERER'
+  | 'DECORATOR'
+  | 'PHOTOGRAPHER'
+  | 'MAKEUP'
+  | 'MEHENDI'
+  | 'MUSIC'
+  | 'PANDIT'
+  | 'INVITATIONS'
+  | 'JEWELLER'
+  | 'TAILOR'
+  | 'TRANSPORT'
+  | 'OTHER';
+
+export type VendorStatus = 'ENQUIRED' | 'BOOKED' | 'CANCELLED';
+
+export interface VendorPaymentItem {
+  id: string;
+  label: string;
+  amountRupees: number;
+  dueDate: string | null;
+  paidOn: string | null;
+}
+
+export interface VendorItem {
+  id: string;
+  category: VendorCategory;
+  name: string;
+  status: VendorStatus;
+  quoteRupees: number;
+  contactName: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+  email: string | null;
+  notes: string | null;
+  paidRupees: number;
+  scheduledRupees: number;
+  balanceRupees: number;
+  nextDue: VendorPaymentItem | null;
+  payments: VendorPaymentItem[];
+}
+
+export interface RunSheetEntry {
+  id: string;
+  startsAt: string;
+  endsAt: string | null;
+  title: string;
+  details: string | null;
+  owner: string | null;
+  location: string | null;
+  ceremonyId: string | null;
+  done: boolean;
+  ceremonyName?: string | null;
+}
+
+export interface PublicRunSheet {
+  event: { title: string; coupleNames: string; weddingDate: string; venueName: string | null; venueCity: string | null };
+  items: RunSheetEntry[];
+}
+
+export interface FoodCounts {
+  VEG: number;
+  NON_VEG: number;
+  JAIN: number;
+  UNKNOWN: number;
+}
+
+export interface PlannerHeadcount {
+  totalGuests: number;
+  food: FoodCounts;
+  ceremonies: {
+    ceremonyId: string;
+    name: string;
+    startsAt: string;
+    visibleToGuests: boolean;
+    going: number;
+    notGoing: number;
+    noReply: number | null;
+    food: FoodCounts;
+  }[];
 }

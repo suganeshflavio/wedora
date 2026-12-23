@@ -1,15 +1,46 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { App, Segmented } from 'antd';
 import dayjs from 'dayjs';
-import { Building2, CalendarClock, MapPin, Navigation, Shirt } from 'lucide-react';
+import { Building2, CalendarClock, Check, MapPin, Navigation, Shirt, UtensilsCrossed, X } from 'lucide-react';
 import Link from 'next/link';
+import type { FoodPreference, GuestItinerary } from '@wedora/shared-types';
 import { WedoraCard } from '@/components/ui/wedora-card';
-import { useGuestItinerary } from '@/hooks/use-venues';
-import { directionsUrl, venuePhotoSrc } from '@/lib/venues';
+import { VENUE_KEYS, useGuestItinerary } from '@/hooks/use-venues';
+import { FOOD_PREFERENCE_LABELS, directionsUrl, venuePhotoSrc } from '@/lib/venues';
+import { plannerApi } from '@/services/venues.service';
+
+function useItineraryAnswers(eventId: string) {
+  const qc = useQueryClient();
+  const { message } = App.useApp();
+  const key = VENUE_KEYS.itinerary(eventId);
+  const patch = (fn: (d: GuestItinerary) => GuestItinerary) =>
+    qc.setQueryData<GuestItinerary>(key, (d) => (d ? fn(d) : d));
+  const onError = (e: unknown) => {
+    void message.error(e instanceof Error ? e.message : 'Could not save your answer');
+    void qc.invalidateQueries({ queryKey: key });
+  };
+  const rsvp = useMutation({
+    mutationFn: ({ ceremonyId, attending }: { ceremonyId: string; attending: boolean }) =>
+      plannerApi.setCeremonyRsvp(eventId, ceremonyId, attending),
+    onMutate: ({ ceremonyId, attending }) =>
+      patch((d) => ({ ...d, ceremonies: d.ceremonies.map((c) => (c.id === ceremonyId ? { ...c, myAttending: attending } : c)) })),
+    onError,
+  });
+  const food = useMutation({
+    mutationFn: (pref: FoodPreference | null) => plannerApi.setFoodPreference(eventId, pref),
+    onMutate: (pref) => patch((d) => ({ ...d, myFoodPreference: pref })),
+    onSuccess: () => void message.success('Food preference saved'),
+    onError,
+  });
+  return { rsvp, food };
+}
 
 /** The wedding venue and the schedule of functions the couple chose to share with guests. */
 export function WeddingItinerary({ eventId }: { eventId: string }) {
   const { data } = useGuestItinerary(eventId);
+  const { rsvp, food } = useItineraryAnswers(eventId);
   if (!data || (!data.venue && data.ceremonies.length === 0)) return null;
   const { venue, ceremonies } = data;
   const cover = venuePhotoSrc(venue?.coverPhotoUrl);
@@ -53,6 +84,22 @@ export function WeddingItinerary({ eventId }: { eventId: string }) {
         </WedoraCard>
       ) : null}
       {ceremonies.length ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border-subtle bg-surface p-3 text-sm">
+          <UtensilsCrossed className="h-4 w-4 text-gold" />
+          <span className="font-medium text-ink">Your food preference</span>
+          <Segmented<FoodPreference | 'NONE'>
+            size="small"
+            className="ml-auto"
+            value={data.myFoodPreference ?? 'NONE'}
+            onChange={(v) => food.mutate(v === 'NONE' ? null : v)}
+            options={[
+              ...(Object.keys(FOOD_PREFERENCE_LABELS) as FoodPreference[]).map((k) => ({ value: k, label: FOOD_PREFERENCE_LABELS[k] })),
+              ...(data.myFoodPreference ? [] : [{ value: 'NONE' as const, label: 'Not set', disabled: true }]),
+            ]}
+          />
+        </div>
+      ) : null}
+      {ceremonies.length ? (
         <ol className="space-y-2">
           {ceremonies.map((c) => (
             <li key={c.id} className="rounded-2xl border border-border-subtle bg-surface p-3">
@@ -92,6 +139,32 @@ export function WeddingItinerary({ eventId }: { eventId: string }) {
                   </a>
                 ) : null}
               </div>
+              {dayjs(c.endsAt ?? c.startsAt).isAfter(dayjs()) ? (
+                <div className="mt-2 flex items-center gap-2 border-t border-border-subtle pt-2 text-xs">
+                  <span className="text-ink-secondary">Going?</span>
+                  {([true, false] as const).map((yes) => {
+                    const active = c.myAttending === yes;
+                    return (
+                      <button
+                        key={String(yes)}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => rsvp.mutate({ ceremonyId: c.id, attending: yes })}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 font-medium transition ${
+                          active
+                            ? yes
+                              ? 'border-emerald-600 bg-emerald-600 text-white'
+                              : 'border-ink-secondary bg-ink-secondary text-white'
+                            : 'border-border-subtle text-ink-secondary hover:bg-subtle'
+                        }`}
+                      >
+                        {yes ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+                        {yes ? 'Yes' : 'No'}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
             </li>
           ))}
         </ol>

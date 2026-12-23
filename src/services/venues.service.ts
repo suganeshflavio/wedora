@@ -1,4 +1,14 @@
 import type {
+  AdminVenueReviewItem,
+  FoodPreference,
+  MyVenueReview,
+  PlannerHeadcount,
+  PublicRunSheet,
+  RunSheetEntry,
+  VendorCategory,
+  VendorItem,
+  VendorStatus,
+  VenueReviewsPage,
   AdminVenueDetail,
   AdminVenueListItem,
   BudgetCategory,
@@ -43,7 +53,7 @@ export interface VenueSearchParams {
   lng?: number;
   radiusKm?: number;
   verifiedOnly?: boolean;
-  sort?: 'recommended' | 'distance' | 'price_low' | 'price_high' | 'capacity';
+  sort?: 'recommended' | 'distance' | 'price_low' | 'price_high' | 'capacity' | 'rating';
   page?: number;
   limit?: number;
 }
@@ -92,6 +102,37 @@ export function sendVenueEnquiry(venueId: string, input: VenueEnquiryInput): Pro
     method: 'POST',
     body: JSON.stringify(input),
   });
+}
+
+export function fetchVenueReviews(venueId: string, page = 1): Promise<VenueReviewsPage> {
+  return apiRequest<VenueReviewsPage>(`/api/v1/venues/${venueId}/reviews${buildQueryString({ page, limit: 10 })}`);
+}
+
+export function fetchMyVenueReview(venueId: string): Promise<MyVenueReview> {
+  return apiRequest<MyVenueReview>(`/api/v1/venues/${venueId}/reviews/me`);
+}
+
+export function saveMyVenueReview(venueId: string, input: { rating: number; title?: string | null; body?: string | null }) {
+  return apiRequest<MyVenueReview>(`/api/v1/venues/${venueId}/reviews/me`, { method: 'PUT', body: JSON.stringify(input) });
+}
+
+export function deleteMyVenueReview(venueId: string) {
+  return apiRequest<{ deleted: boolean }>(`/api/v1/venues/${venueId}/reviews/me`, { method: 'DELETE' });
+}
+
+export function fetchAdminReviews(params: { status?: 'VISIBLE' | 'HIDDEN'; page?: number; limit?: number }) {
+  return apiPaginatedRequest<AdminVenueReviewItem>(`/api/v1/admin/venue-reviews${buildQueryString({ ...params })}`);
+}
+
+export function setAdminReviewStatus(reviewId: string, status: 'VISIBLE' | 'HIDDEN') {
+  return apiRequest<AdminVenueReviewItem>(`/api/v1/admin/venue-reviews/${reviewId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function fetchPublicRunSheet(token: string): Promise<PublicRunSheet> {
+  return apiRequest<PublicRunSheet>(`/api/v1/run-sheets/${encodeURIComponent(token)}`);
 }
 
 export function fetchMyEnquiries(): Promise<VenueEnquiryItem[]> {
@@ -216,6 +257,36 @@ export interface BudgetItemInput {
   notes?: string | null;
 }
 
+export interface VendorInput {
+  category: VendorCategory;
+  name: string;
+  status: VendorStatus;
+  quoteRupees: number;
+  contactName?: string | null;
+  phone?: string | null;
+  whatsapp?: string | null;
+  email?: string | null;
+  notes?: string | null;
+}
+
+export interface VendorPaymentInput {
+  label: string;
+  amountRupees: number;
+  dueDate?: string | null;
+  paidOn?: string | null;
+}
+
+export interface RunSheetInput {
+  startsAt: string;
+  endsAt?: string | null;
+  title: string;
+  details?: string | null;
+  owner?: string | null;
+  location?: string | null;
+  ceremonyId?: string | null;
+  done: boolean;
+}
+
 const P = (eventId: string) => `/api/v1/planner/${eventId}`;
 const json = (method: string, body?: unknown): RequestInit => ({
   method,
@@ -252,4 +323,32 @@ export const plannerApi = {
     apiRequest<BudgetSummary>(`${P(eventId)}/budget/items/${id}`, json('PUT', input)),
   deleteBudgetItem: (eventId: string, id: string) =>
     apiRequest<BudgetSummary>(`${P(eventId)}/budget/items/${id}`, json('DELETE')),
+  setSettings: (eventId: string, remindersEnabled: boolean) =>
+    apiRequest<{ remindersEnabled: boolean }>(`${P(eventId)}/settings`, json('PUT', { remindersEnabled })),
+  headcount: (eventId: string) => apiRequest<PlannerHeadcount>(`${P(eventId)}/headcount`),
+  createVendor: (eventId: string, input: VendorInput) => apiRequest<VendorItem[]>(`${P(eventId)}/vendors`, json('POST', input)),
+  updateVendor: (eventId: string, id: string, input: VendorInput) =>
+    apiRequest<VendorItem[]>(`${P(eventId)}/vendors/${id}`, json('PUT', input)),
+  deleteVendor: (eventId: string, id: string) => apiRequest<VendorItem[]>(`${P(eventId)}/vendors/${id}`, json('DELETE')),
+  addPayment: (eventId: string, vendorId: string, input: VendorPaymentInput) =>
+    apiRequest<VendorItem[]>(`${P(eventId)}/vendors/${vendorId}/payments`, json('POST', input)),
+  updatePayment: (eventId: string, vendorId: string, paymentId: string, input: VendorPaymentInput) =>
+    apiRequest<VendorItem[]>(`${P(eventId)}/vendors/${vendorId}/payments/${paymentId}`, json('PUT', input)),
+  deletePayment: (eventId: string, vendorId: string, paymentId: string) =>
+    apiRequest<VendorItem[]>(`${P(eventId)}/vendors/${vendorId}/payments/${paymentId}`, json('DELETE')),
+  createRunItem: (eventId: string, input: RunSheetInput) =>
+    apiRequest<RunSheetEntry[]>(`${P(eventId)}/run-sheet`, json('POST', input)),
+  updateRunItem: (eventId: string, id: string, input: RunSheetInput) =>
+    apiRequest<RunSheetEntry[]>(`${P(eventId)}/run-sheet/${id}`, json('PUT', input)),
+  setRunDone: (eventId: string, id: string, done: boolean) =>
+    apiRequest<RunSheetEntry[]>(`${P(eventId)}/run-sheet/${id}/done`, json('PATCH', { done })),
+  deleteRunItem: (eventId: string, id: string) => apiRequest<RunSheetEntry[]>(`${P(eventId)}/run-sheet/${id}`, json('DELETE')),
+  shareRunSheet: (eventId: string) =>
+    apiRequest<{ runSheetShareToken: string }>(`${P(eventId)}/run-sheet/share`, json('POST')),
+  unshareRunSheet: (eventId: string) =>
+    apiRequest<{ runSheetShareToken: null }>(`${P(eventId)}/run-sheet/share`, json('DELETE')),
+  setCeremonyRsvp: (eventId: string, ceremonyId: string, attending: boolean) =>
+    apiRequest<{ ceremonyId: string; attending: boolean }>(`${P(eventId)}/itinerary/${ceremonyId}/rsvp`, json('PUT', { attending })),
+  setFoodPreference: (eventId: string, foodPreference: FoodPreference | null) =>
+    apiRequest<{ foodPreference: FoodPreference | null }>(`${P(eventId)}/itinerary/food-preference`, json('PUT', { foodPreference })),
 };

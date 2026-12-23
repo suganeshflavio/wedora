@@ -7,6 +7,13 @@ import {
   compareVenues,
   createAdminVenue,
   deleteAdminVenue,
+  deleteMyVenueReview,
+  fetchAdminReviews,
+  fetchMyVenueReview,
+  fetchPublicRunSheet,
+  fetchVenueReviews,
+  saveMyVenueReview,
+  setAdminReviewStatus,
   fetchAdminEnquiries,
   fetchAdminVenue,
   fetchAdminVenues,
@@ -37,6 +44,11 @@ export const VENUE_KEYS = {
   adminEnquiries: (params: object) => ['venues', 'admin', 'enquiries', params] as const,
   planner: (eventId: string) => ['planner', eventId] as const,
   itinerary: (eventId: string) => ['planner', eventId, 'itinerary'] as const,
+  headcount: (eventId: string) => ['planner', eventId, 'headcount'] as const,
+  reviews: (venueId: string, page: number) => ['venues', 'reviews', venueId, page] as const,
+  myReview: (venueId: string) => ['venues', 'my-review', venueId] as const,
+  adminReviews: (params: object) => ['venues', 'admin', 'reviews', params] as const,
+  runSheet: (token: string) => ['run-sheet', token] as const,
 };
 
 /** True once a session token exists (shortlist / enquiries need a signed-in user). */
@@ -175,4 +187,43 @@ export function usePlannerMutation<TArgs>(eventId: string, fn: (args: TArgs) => 
     mutationFn: fn,
     onSuccess: () => qc.invalidateQueries({ queryKey: VENUE_KEYS.planner(eventId) }),
   });
+}
+
+// ---- Phase 2 ----------------------------------------------------------------------------------
+
+export function useVenueReviews(venueId: string, page = 1) {
+  return useQuery({ queryKey: VENUE_KEYS.reviews(venueId, page), queryFn: () => fetchVenueReviews(venueId, page), placeholderData: keepPreviousData });
+}
+
+export function useMyVenueReview(venueId: string, enabled: boolean) {
+  return useQuery({ queryKey: VENUE_KEYS.myReview(venueId), queryFn: () => fetchMyVenueReview(venueId), enabled, retry: false });
+}
+
+export function useSaveVenueReview(venueId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { rating: number; title?: string | null; body?: string | null } | null) =>
+      (input ? saveMyVenueReview(venueId, input) : deleteMyVenueReview(venueId)) as Promise<unknown>,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['venues'] }),
+  });
+}
+
+export function useAdminReviews(params: { status?: 'VISIBLE' | 'HIDDEN'; page?: number; limit?: number }) {
+  return useQuery({ queryKey: VENUE_KEYS.adminReviews(params), queryFn: () => fetchAdminReviews(params), placeholderData: keepPreviousData });
+}
+
+export function useSetReviewStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: 'VISIBLE' | 'HIDDEN' }) => setAdminReviewStatus(id, status),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['venues'] }),
+  });
+}
+
+export function useHeadcount(eventId: string, enabled = true) {
+  return useQuery({ queryKey: VENUE_KEYS.headcount(eventId), queryFn: () => plannerApi.headcount(eventId), enabled });
+}
+
+export function usePublicRunSheet(token: string) {
+  return useQuery({ queryKey: VENUE_KEYS.runSheet(token), queryFn: () => fetchPublicRunSheet(token), retry: false, refetchInterval: 60_000 });
 }

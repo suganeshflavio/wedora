@@ -20,6 +20,9 @@ import {
 import dayjs, { type Dayjs } from 'dayjs';
 import {
   BadgeCheck,
+  ClipboardList,
+  Handshake,
+  UsersRound,
   Building2,
   CalendarClock,
   CalendarHeart,
@@ -49,6 +52,7 @@ import type {
   PlannerTaskStatus,
 } from '@wedora/shared-types';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
+import { Headcount, RemindersSwitch, RunSheet, Vendors } from '@/components/planner/planner-phase2';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { usePlanner, usePlannerMutation, useVenueSearch } from '@/hooks/use-venues';
 import { formatDate } from '@/lib/format';
@@ -95,6 +99,7 @@ export function EventPlanner({ eventId }: { eventId: string }) {
       </section>
 
       <VenueLink eventId={eventId} venue={data.venue} />
+      <RemindersSwitch eventId={eventId} enabled={data.settings.remindersEnabled} />
 
       <Tabs
         activeKey={tab}
@@ -125,7 +130,34 @@ export function EventPlanner({ eventId }: { eventId: string }) {
                 <Wallet className="h-4 w-4" /> Budget
               </span>
             ),
-            children: <Budget eventId={eventId} budget={data.budget} />,
+            children: <Budget eventId={eventId} budget={data.budget} onOpenVendors={() => setTab('vendors')} />,
+          },
+          {
+            key: 'vendors',
+            label: (
+              <span className="flex items-center gap-1.5">
+                <Handshake className="h-4 w-4" /> Vendors
+              </span>
+            ),
+            children: <Vendors eventId={eventId} vendors={data.vendors} />,
+          },
+          {
+            key: 'guests',
+            label: (
+              <span className="flex items-center gap-1.5">
+                <UsersRound className="h-4 w-4" /> Headcount
+              </span>
+            ),
+            children: <Headcount eventId={eventId} />,
+          },
+          {
+            key: 'run-sheet',
+            label: (
+              <span className="flex items-center gap-1.5">
+                <ClipboardList className="h-4 w-4" /> Run sheet
+              </span>
+            ),
+            children: <RunSheet eventId={eventId} data={data} />,
           },
         ]}
       />
@@ -701,7 +733,7 @@ const rupeeInput = {
   parser: (v?: string) => Number((v ?? '').replace(/[^\d]/g, '')),
 };
 
-function Budget({ eventId, budget }: { eventId: string; budget: BudgetSummary }) {
+function Budget({ eventId, budget, onOpenVendors }: { eventId: string; budget: BudgetSummary; onOpenVendors: () => void }) {
   const { message } = App.useApp();
   const [total, setTotal] = useState<number | null>(budget.totalRupees);
   const [editing, setEditing] = useState<BudgetLineItem | 'new' | null>(null);
@@ -831,11 +863,15 @@ function Budget({ eventId, budget }: { eventId: string; budget: BudgetSummary })
               {budget.items.map((b) => {
                 const finalAmount = b.actualRupees ?? b.estimatedRupees;
                 const due = Math.max(finalAmount - b.paidRupees, 0);
+                const fromVendor = b.source === 'VENDOR';
                 return (
                   <tr key={b.id} className="border-t border-border-subtle">
                     <td className="px-3 py-2">
-                      <button type="button" className="cursor-pointer text-left" onClick={() => openForm(b)}>
-                        <p className="font-medium text-ink">{b.title}</p>
+                      <button type="button" className="cursor-pointer text-left" onClick={() => (fromVendor ? onOpenVendors() : openForm(b))}>
+                        <p className="font-medium text-ink">
+                          {b.title}
+                          {fromVendor ? <Tag className="ml-2 !text-[10px]" color="green">from Vendors</Tag> : null}
+                        </p>
                         <p className="text-xs text-ink-muted">
                           {BUDGET_CATEGORY_LABELS[b.category]}
                           {b.vendorName ? ` · ${b.vendorName}` : ''}
@@ -848,9 +884,11 @@ function Budget({ eventId, budget }: { eventId: string; budget: BudgetSummary })
                     <td className="px-3 py-2 text-right text-ink-secondary">{formatRupees(b.paidRupees)}</td>
                     <td className={`px-3 py-2 text-right font-medium ${due ? 'text-ink' : 'text-emerald-600'}`}>{due ? formatRupees(due) : 'Paid'}</td>
                     <td className="px-2 py-2 text-right">
-                      <Popconfirm title="Delete this expense?" onConfirm={() => remove.mutate(b.id)}>
-                        <Button type="text" size="small" danger icon={<Trash2 className="h-4 w-4" />} aria-label="Delete expense" />
-                      </Popconfirm>
+                      {fromVendor ? null : (
+                        <Popconfirm title="Delete this expense?" onConfirm={() => remove.mutate(b.id)}>
+                          <Button type="text" size="small" danger icon={<Trash2 className="h-4 w-4" />} aria-label="Delete expense" />
+                        </Popconfirm>
+                      )}
                     </td>
                   </tr>
                 );

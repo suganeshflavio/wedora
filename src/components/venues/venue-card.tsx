@@ -4,6 +4,7 @@ import type { VenueCard as VenueCardData } from '@wedora/shared-types';
 import { BadgeCheck, Building2, Heart, MapPin, Users } from 'lucide-react';
 import Link from 'next/link';
 import { formatRupeesShort, venuePhotoSrc } from '@/lib/venues';
+import { StarRating } from './venue-reviews';
 
 interface VenueCardProps {
   venue: VenueCardData;
@@ -50,6 +51,9 @@ export function VenueCard({ venue, shortlisted, onToggleShortlist, selectable, s
             {venue.isVerified ? (
               <BadgeCheck className="mt-1 h-4 w-4 shrink-0 text-gold" aria-label="Verified by Wedora" />
             ) : null}
+            <span className="ml-auto mt-1 shrink-0">
+              <StarRating value={venue.ratingAvg} count={venue.reviewCount} />
+            </span>
           </div>
           <p className="flex items-center gap-1 text-xs text-ink-secondary">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
