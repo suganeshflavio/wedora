@@ -19,6 +19,7 @@ import { useState, type ReactNode } from 'react';
 import type { GuestSide } from '@wedora/shared-types';
 import { GuestShell } from '@/components/guest/guest-shell';
 import { GuestOtpCard } from '@/components/guest/guest-otp-card';
+import { WeddingItinerary } from '@/components/guest/wedding-itinerary';
 import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { WedoraCard } from '@/components/ui/wedora-card';
@@ -241,6 +242,8 @@ export default function GuestSingleEventHubPage() {
                   ))}
               </div>
             </div>
+
+            <WeddingItinerary eventId={eventId} />
 
             {/* Settings for this wedding, below the actions */}
             <WedoraCard className="space-y-4">

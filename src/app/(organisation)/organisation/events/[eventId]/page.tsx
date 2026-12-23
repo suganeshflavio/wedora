@@ -18,7 +18,15 @@ import {
   Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Archive, ArrowLeft, CheckCircle2, Gift, QrCode, UserPlus } from 'lucide-react';
+import {
+  Archive,
+  ArrowLeft,
+  CheckCircle2,
+  Gift,
+  ListChecks,
+  QrCode,
+  UserPlus,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -274,6 +282,9 @@ export default function OrganisationEventDetailPage() {
         <Space wrap>
           <Link href={`/events/${eventId}/gifts`}>
             <Button icon={<Gift className="h-4 w-4" />}>Manage Gift Goals</Button>
+          </Link>
+          <Link href={`/events/${eventId}/planner`}>
+            <Button icon={<ListChecks className="h-4 w-4" />}>Wedding Planner</Button>
           </Link>
           <Link href={`/couple/events/${eventId}`}>
             <Button>Couple Studio</Button>

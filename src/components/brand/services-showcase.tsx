@@ -119,6 +119,15 @@ export function WeddingServiceDetailCard({
               <span className="font-semibold text-ink">With Wedora: </span>
               {service.wedoraSynergy}
             </div>
+
+            {service.action ? (
+              <Link href={service.action.href} className="inline-block">
+                <WedoraButton variant="primary" className="h-10 px-4 text-sm">
+                  <span>{service.action.label}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </WedoraButton>
+              </Link>
+            ) : null}
           </div>
 
           <div className="space-y-4">

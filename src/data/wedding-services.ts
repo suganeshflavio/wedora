@@ -36,6 +36,8 @@ export interface WeddingServiceItem {
   specs: WeddingServiceSpec[];
   packages: WeddingServicePackage[];
   wedoraSynergy: string;
+  /** Optional in-app destination, e.g. the live venue directory. */
+  action?: { href: string; label: string };
 }
 
 export const SERVICE_GROUPS: WeddingServiceGroup[] = [
@@ -193,6 +195,7 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     slug: 'event-halls',
     title: 'Event Halls & Venues',
+    action: { href: '/venues', label: 'Find marriage halls near you' },
     shortLabel: 'Event Hall',
     tagline: 'Grand banquet halls, garden lawns & heritage destination palaces',
     group: 'Venue & Hospitality',

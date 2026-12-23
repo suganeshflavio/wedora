@@ -5,7 +5,9 @@ import {
   Building2,
   CalendarHeart,
   Crown,
+  Inbox,
   LayoutDashboard,
+  Landmark,
   ScrollText,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -30,6 +32,16 @@ const NAV_ITEMS = [
     key: '/super-admin/events',
     icon: <CalendarHeart className="h-4 w-4" />,
     label: <Link href="/super-admin/events">Global Events</Link>,
+  },
+  {
+    key: '/super-admin/venues',
+    icon: <Landmark className="h-4 w-4" />,
+    label: <Link href="/super-admin/venues">Venues</Link>,
+  },
+  {
+    key: '/super-admin/venue-enquiries',
+    icon: <Inbox className="h-4 w-4" />,
+    label: <Link href="/super-admin/venue-enquiries">Venue Enquiries</Link>,
   },
   {
     key: '/super-admin/subscriptions',

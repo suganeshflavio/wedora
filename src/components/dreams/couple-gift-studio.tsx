@@ -644,6 +644,11 @@ export function CoupleGiftStudio({
             </Link>
           </div>
           <div className="flex items-center gap-2">
+            <Link href={`/events/${eventId}/planner`}>
+              <Button size="small" type="primary">
+                Wedding Planner
+              </Button>
+            </Link>
             <Link href={`/guest/events/${eventId}/gifts`}>
               <Button size="small">Guest Registry View</Button>
             </Link>

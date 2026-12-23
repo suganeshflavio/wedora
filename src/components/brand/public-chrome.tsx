@@ -6,7 +6,7 @@ import { Diya, Toran } from '@/components/brand/ornaments';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { WedoraButton } from '@/components/ui/wedora-button';
 
-export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/services' }) {
+export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/services' | '/venues' }) {
   const sectionHref = (hash: string) => (activeRoute === '/' ? hash : `/${hash}`);
 
   return (
@@ -22,13 +22,23 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
           </Link>
           <Link
             href="/services"
-            className={`rounded-full px-2.5 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-sm ${
+            className={`hidden rounded-full px-2.5 py-1 text-xs sm:inline sm:px-3 sm:py-1.5 sm:text-sm ${
               activeRoute === '/services'
                 ? 'font-semibold text-primary'
                 : 'text-ink-secondary hover:text-primary'
             }`}
           >
             Services
+          </Link>
+          <Link
+            href="/venues"
+            className={`rounded-full px-2.5 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-sm ${
+              activeRoute === '/venues'
+                ? 'font-semibold text-primary'
+                : 'text-ink-secondary hover:text-primary'
+            }`}
+          >
+            Venues
           </Link>
           <Link
             href={sectionHref('#how-it-works')}
@@ -38,7 +48,7 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
           </Link>
           <ThemeToggle />
           <Link href="/login">
-            <WedoraButton variant="outline" className="h-9 px-3.5 text-xs sm:px-4 sm:text-sm">
+            <WedoraButton variant="outline" className="h-9 whitespace-nowrap px-3.5 text-xs sm:px-4 sm:text-sm">
               Sign in
             </WedoraButton>
           </Link>
@@ -78,6 +88,11 @@ export function PublicFooter({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
             <li>
               <Link href="/services" className="hover:text-primary">
                 Wedding Services (8)
+              </Link>
+            </li>
+            <li>
+              <Link href="/venues" className="hover:text-primary">
+                Marriage Halls &amp; Venues
               </Link>
             </li>
             <li>

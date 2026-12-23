@@ -7,3 +7,4 @@ export * from './organisation.types';
 export * from './invitation-guest.types';
 export * from './connect.types';
 export * from './dreams.types';
+export * from './venues.types';
