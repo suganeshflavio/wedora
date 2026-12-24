@@ -4,7 +4,8 @@ import { ClipboardList, Heart, Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Mandala } from '@/components/brand/ornaments';
+import { Mandap } from '@/components/brand/illustrations';
+import { WorldBackdrop, WorldGate } from '@/components/brand/worlds';
 import { PublicFooter, PublicHeader } from '@/components/brand/public-chrome';
 
 const TABS = [
@@ -20,11 +21,15 @@ export function VenuesPageChrome({ children }: { children: ReactNode }) {
 
   return (
     <div className="wedora-rangoli-bg relative min-h-screen overflow-x-hidden bg-canvas text-ink">
-      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-        <Mandala className="wedora-spin-slow absolute -right-40 top-40 h-[26rem] w-[26rem] opacity-[0.05]" />
-      </div>
+      <WorldBackdrop world="venues" />
+      <WorldGate world="venues" />
       <PublicHeader activeRoute="/venues" />
       <main className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6">
+        {pathname === '/venues' ? (
+          <div aria-hidden className="pointer-events-none absolute right-4 top-6 hidden h-40 w-52 sm:block lg:right-8">
+            <Mandap className="h-full w-full drop-shadow-md" />
+          </div>
+        ) : null}
         <nav aria-label="Venue sections" className="mb-6 flex gap-1 overflow-x-auto rounded-2xl border border-border-subtle bg-surface p-1 text-xs sm:text-sm">
           {TABS.map(({ href, label, icon: Icon }) => (
             <Link

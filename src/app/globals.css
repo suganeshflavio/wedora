@@ -363,3 +363,224 @@ body,
     visibility: hidden !important;
   }
 }
+
+/* ---------- Worlds: ambient motion per module (components/brand/worlds.tsx) ---------- */
+
+@keyframes wedora-rise {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--particle-opacity, 0.5);
+  }
+  50% {
+    transform: translate3d(var(--sway, 24px), -55vh, 0) rotate(calc(var(--spin, 40deg) / 2));
+  }
+  90% {
+    opacity: var(--particle-opacity, 0.5);
+  }
+  100% {
+    transform: translate3d(0, -110vh, 0) rotate(var(--spin, 40deg));
+    opacity: 0;
+  }
+}
+
+@keyframes wedora-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--particle-opacity, 0.5);
+  }
+  50% {
+    transform: translate3d(var(--sway, 24px), 55vh, 0) rotate(calc(var(--spin, 180deg) / 2));
+  }
+  90% {
+    opacity: var(--particle-opacity, 0.5);
+  }
+  100% {
+    transform: translate3d(0, 110vh, 0) rotate(var(--spin, 180deg));
+    opacity: 0;
+  }
+}
+
+@keyframes wedora-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: var(--particle-opacity, 0.7);
+    transform: scale(1.1);
+  }
+}
+
+@keyframes wedora-heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.18);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes wedora-veil-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes wedora-flicker {
+  0%,
+  100% {
+    transform: scaleY(1) scaleX(1);
+  }
+  33% {
+    transform: scaleY(1.12) scaleX(0.94);
+  }
+  66% {
+    transform: scaleY(0.94) scaleX(1.05);
+  }
+}
+
+@keyframes wedora-door-left {
+  0%,
+  35% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-102%);
+  }
+}
+
+@keyframes wedora-door-right {
+  0%,
+  35% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(102%);
+  }
+}
+
+@keyframes wedora-gate-title {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  20%,
+  45% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+@keyframes wedora-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--spin, 0deg));
+    opacity: 0;
+  }
+}
+
+@keyframes wedora-pop-in {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes wedora-glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(200, 16, 46, 0);
+  }
+}
+
+.wedora-particle-rise {
+  animation: wedora-rise var(--duration, 16s) linear var(--delay, 0s) infinite both;
+}
+.wedora-particle-fall {
+  animation: wedora-fall var(--duration, 16s) linear var(--delay, 0s) infinite both;
+}
+.wedora-particle-twinkle {
+  animation: wedora-twinkle var(--duration, 4s) ease-in-out var(--delay, 0s) infinite both;
+}
+.wedora-heartbeat {
+  animation: wedora-heartbeat 1.6s ease-in-out infinite;
+}
+.wedora-veil-sway {
+  animation: wedora-veil-sway 5s ease-in-out infinite;
+  transform-origin: 120px 50px;
+  transform-box: view-box;
+}
+.wedora-flicker {
+  animation: wedora-flicker 1.2s ease-in-out infinite;
+  transform-box: view-box;
+}
+.wedora-door-left {
+  animation: wedora-door-left 1.1s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+.wedora-door-right {
+  animation: wedora-door-right 1.1s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+.wedora-gate-title {
+  animation: wedora-gate-title 1.1s ease forwards;
+}
+.wedora-burst {
+  animation: wedora-burst var(--duration, 0.9s) cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.wedora-pop-in {
+  animation: wedora-pop-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.wedora-glow-pulse {
+  animation: wedora-glow-pulse 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wedora-particle-rise,
+  .wedora-particle-fall,
+  .wedora-particle-twinkle,
+  .wedora-heartbeat,
+  .wedora-veil-sway,
+  .wedora-flicker,
+  .wedora-glow-pulse {
+    animation: none;
+  }
+  .wedora-particle-rise,
+  .wedora-particle-fall {
+    display: none;
+  }
+}

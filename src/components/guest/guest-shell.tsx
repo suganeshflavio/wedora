@@ -7,6 +7,7 @@ import {
   Home,
   LogIn,
   LogOut,
+  MessageCircleHeart,
   QrCode,
   UserCircle2,
 } from 'lucide-react';
@@ -14,7 +15,8 @@ import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { BrandLogo } from '@/components/brand/brand-logo';
-import { Mandala, Toran } from '@/components/brand/ornaments';
+import { Toran } from '@/components/brand/ornaments';
+import { WorldBackdrop, WorldGate, type World } from '@/components/brand/worlds';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { useCurrentPrincipal, useLogout } from '@/hooks/use-auth';
 
@@ -28,8 +30,10 @@ export function GuestShell({ children }: { children: ReactNode }) {
   const inEvent = Boolean(eventId) && pathname.startsWith(`/guest/events/${eventId}`);
 
   const isConnectPage = ['/discover', '/matches', '/chat'].some((seg) => pathname.endsWith(seg));
+  const isGiftsPage = pathname.includes('/gifts') || pathname.includes('/contribute');
+  const world: World = isConnectPage ? 'connect' : isGiftsPage ? 'gifts' : pathname.endsWith('/profile') ? 'plain' : 'home';
 
-  // Inside a wedding: four simple tabs. Discover, Matches and Chats live together under Connect.
+  // Inside a wedding: Wedora Connect sits in the middle as the raised main button.
   const navItems = inEvent && eventId
     ? [
         {
@@ -39,16 +43,23 @@ export function GuestShell({ children }: { children: ReactNode }) {
           active: pathname === `/guest/events/${eventId}`,
         },
         {
-          href: `/guest/events/${eventId}/discover`,
-          label: 'Connect',
-          icon: HeartHandshake,
-          active: isConnectPage,
-        },
-        {
           href: `/guest/events/${eventId}/gifts`,
           label: 'Gifts',
           icon: Gift,
-          active: pathname.includes('/gifts') || pathname.includes('/contribute'),
+          active: isGiftsPage,
+        },
+        {
+          href: `/guest/events/${eventId}/discover`,
+          label: 'Connect',
+          icon: HeartHandshake,
+          active: pathname.endsWith('/discover') || pathname.endsWith('/matches'),
+          featured: true,
+        },
+        {
+          href: `/guest/events/${eventId}/chat`,
+          label: 'Chats',
+          icon: MessageCircleHeart,
+          active: pathname.endsWith('/chat'),
         },
         {
           href: `/guest/events/${eventId}/profile`,
@@ -74,10 +85,8 @@ export function GuestShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="wedora-rangoli-bg relative min-h-screen overflow-x-hidden bg-canvas text-ink pb-24">
-      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-        <Mandala className="wedora-spin-slow absolute -right-32 top-24 h-80 w-80 opacity-[0.07]" />
-        <Mandala className="wedora-spin-slow absolute -bottom-24 -left-28 h-72 w-72 opacity-[0.06]" />
-      </div>
+      <WorldBackdrop world={world} />
+      <WorldGate world={world} />
       <header className="sticky top-0 z-30 border-b border-border-subtle bg-canvas/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
           <BrandLogo size="sm" showWordmark href="/guest/events" />
@@ -105,12 +114,31 @@ export function GuestShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-lg items-center justify-around py-2">
           {navItems.map((item) => {
             const Icon = item.icon;
+            if ('featured' in item && item.featured) {
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={item.active ? 'page' : undefined}
+                  className="-mt-7 flex min-w-[72px] flex-col items-center gap-1 text-xs font-semibold"
+                >
+                  <span
+                    className={`flex h-14 w-14 items-center justify-center rounded-full border-4 border-surface bg-[image:var(--brand-gradient)] text-white shadow-[var(--shadow-gold)] ${
+                      item.active ? '' : 'wedora-glow-pulse'
+                    }`}
+                  >
+                    <Icon className="h-7 w-7" />
+                  </span>
+                  <span className={item.active ? 'text-primary' : 'text-ink'}>{item.label}</span>
+                </Link>
+              );
+            }
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={item.active ? 'page' : undefined}
-                className={`flex min-w-[72px] flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`flex min-w-[60px] flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-semibold transition-colors ${
                   item.active ? 'bg-subtle text-primary' : 'text-ink-muted hover:text-ink'
                 }`}
               >

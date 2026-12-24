@@ -6,7 +6,6 @@ import {
   Briefcase,
   Flag,
   Heart,
-  HeartHandshake,
   MapPin,
   MessageCircleHeart,
   ShieldBan,
@@ -17,6 +16,8 @@ import {
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { WeddingCouple } from '@/components/brand/illustrations';
+import { CelebrationBurst } from '@/components/brand/worlds';
 import type { MatchSummaryItem } from '@wedora/shared-types';
 import { ProtectedPhoto } from '@/components/connect/protected-photo';
 import { ConnectTabs } from '@/components/guest/connect-tabs';
@@ -36,6 +37,7 @@ export default function GuestDiscoverPage() {
   const { message } = App.useApp();
 
   const [newMatch, setNewMatch] = useState<MatchSummaryItem | null>(null);
+  const [likeBurst, setLikeBurst] = useState(0);
   const [safetyModal, setSafetyModal] = useState<{
     mode: 'BLOCK' | 'REPORT';
     targetEventGuestId: string;
@@ -56,6 +58,7 @@ export default function GuestDiscoverPage() {
 
   const handleSwipe = async (action: 'LIKE' | 'SKIP') => {
     if (!activeCard) return;
+    if (action === 'LIKE') setLikeBurst((n) => n + 1);
     try {
       const result = await swipeMutation.mutateAsync({
         targetEventGuestId: activeCard.eventGuestId,
@@ -238,10 +241,11 @@ export default function GuestDiscoverPage() {
                   </WedoraButton>
                   <WedoraButton
                     variant="secondary"
-                    className="h-12"
+                    className="relative h-12 overflow-visible"
                     disabled={swipeMutation.isPending}
                     onClick={() => void handleSwipe('LIKE')}
                   >
+                    {likeBurst > 0 ? <CelebrationBurst key={likeBurst} kind="hearts" count={14} /> : null}
                     <Heart className="h-5 w-5" />
                     <span>Like</span>
                   </WedoraButton>
@@ -259,11 +263,15 @@ export default function GuestDiscoverPage() {
         centered
       >
         {newMatch && (
-          <div className="py-4 text-center space-y-4">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary/15 text-secondary">
-              <HeartHandshake className="h-8 w-8" />
+          <div className="relative space-y-4 py-2 text-center">
+            <div className="relative mx-auto h-44 w-56">
+              <div className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(244,190,60,0.35),transparent_70%)] blur-xl" />
+              <WeddingCouple animated className="wedora-pop-in relative h-full w-full" />
+              <CelebrationBurst key={newMatch.conversationId} kind="confetti" count={28} />
             </div>
-            <h2 className="font-serif text-3xl font-semibold text-ink">It&apos;s a Match!</h2>
+            <h2 className="wedora-pop-in font-serif text-4xl font-semibold text-gold-sheen" style={{ animationDelay: '0.15s' }}>
+              It&apos;s a Match!
+            </h2>
             <p className="text-sm text-ink-secondary">
               You and <span className="font-semibold text-ink">{newMatch.partner.displayName}</span>{' '}
               liked each other at this wedding.

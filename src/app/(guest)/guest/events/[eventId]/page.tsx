@@ -4,21 +4,19 @@ import { App } from 'antd';
 import {
   ArrowLeft,
   CalendarHeart,
-  Flame,
-  Gift,
   HeartHandshake,
   Lock,
   MapPin,
-  MessageCircleHeart,
-  Send,
   ShieldCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import type { GuestSide } from '@wedora/shared-types';
 import { GuestShell } from '@/components/guest/guest-shell';
+import { ConnectHero } from '@/components/guest/connect-hero';
 import { GuestOtpCard } from '@/components/guest/guest-otp-card';
+import { WorldPortals } from '@/components/guest/world-portals';
 import { WeddingItinerary } from '@/components/guest/wedding-itinerary';
 import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { WedoraButton } from '@/components/ui/wedora-button';
@@ -37,39 +35,6 @@ const SIDE_OPTIONS: Array<{ value: GuestSide; label: string }> = [
   { value: 'BOTH', label: 'Both Families' },
   { value: 'FRIENDS', label: 'Friends' },
 ];
-
-function ActionTile({
-  href,
-  icon,
-  title,
-  hint,
-  tone,
-}: {
-  href: string;
-  icon: ReactNode;
-  title: string;
-  hint: string;
-  tone?: 'primary' | 'secondary';
-}) {
-  const toneClass =
-    tone === 'primary'
-      ? 'bg-[image:var(--brand-gradient)] text-white border-transparent'
-      : tone === 'secondary'
-        ? 'bg-secondary text-white border-transparent'
-        : 'bg-surface text-ink border-border-subtle hover:border-border-gold';
-  return (
-    <Link
-      href={href}
-      className={`flex min-h-[112px] flex-col justify-between rounded-2xl border p-4 transition-transform duration-150 hover:-translate-y-0.5 ${toneClass}`}
-    >
-      {icon}
-      <span>
-        <span className="block text-base font-semibold">{title}</span>
-        <span className={`block text-xs ${tone ? 'text-white/85' : 'text-ink-muted'}`}>{hint}</span>
-      </span>
-    </Link>
-  );
-}
 
 export default function GuestSingleEventHubPage() {
   const params = useParams<{ eventId: string }>();
@@ -165,85 +130,48 @@ export default function GuestSingleEventHubPage() {
           )
         ) : !membership ? null : (
           <>
-            <WedoraCard highlighted className="space-y-3">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
-                {membership.organisationName}
-              </p>
-              <h1 className="font-serif text-3xl font-semibold text-ink">
-                {membership.coupleNames}
-              </h1>
-              <p className="text-sm font-medium text-primary">{membership.eventTitle}</p>
-
-              <div className="flex flex-wrap gap-3 text-xs text-ink-secondary pt-1">
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarHeart className="h-4 w-4 text-secondary" />
-                  {formatDate(membership.weddingDate)}
-                </span>
-                {(membership.venueName || membership.venueCity) && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-gold" />
-                    {[membership.venueName, membership.venueCity].filter(Boolean).join(', ')}
+            <div className="flex items-center gap-3 rounded-2xl border border-border-gold/50 bg-surface/90 px-4 py-3 shadow-[var(--shadow-soft)]">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-gold">{membership.organisationName}</p>
+                <h1 className="truncate font-serif text-2xl font-semibold text-ink">{membership.coupleNames}</h1>
+                <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-ink-secondary">
+                  <span className="inline-flex items-center gap-1">
+                    <CalendarHeart className="h-3.5 w-3.5 text-secondary" />
+                    {formatDate(membership.weddingDate)}
                   </span>
-                )}
-              </div>
-
-              {membership.storyText && (
-                <p className="border-t border-border-subtle pt-3 text-xs leading-relaxed text-ink-secondary">
-                  {membership.storyText}
+                  {(membership.venueName || membership.venueCity) && (
+                    <span className="inline-flex min-w-0 items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-gold" />
+                      <span className="truncate">{[membership.venueName, membership.venueCity].filter(Boolean).join(', ')}</span>
+                    </span>
+                  )}
                 </p>
-              )}
-            </WedoraCard>
-
-            {/* Main actions first: one tap to each feature */}
-            <div className="space-y-2">
-              <h2 className="font-serif text-xl font-semibold text-ink">What would you like to do?</h2>
-              <div className="grid grid-cols-2 gap-3">
-                {membership.giftsEnabled && (
-                  <>
-                    <ActionTile
-                      href={`/guest/events/${eventId}/contribute`}
-                      icon={<Send className="h-6 w-6" />}
-                      title="Send a Gift"
-                      hint="Bless the couple"
-                      tone="primary"
-                    />
-                    <ActionTile
-                      href={`/guest/events/${eventId}/gifts`}
-                      icon={<Gift className="h-6 w-6" />}
-                      title="Gift Wishlist"
-                      hint="See what they wish for"
-                    />
-                  </>
-                )}
-                {membership.matchmakingEnabled &&
-                  (membership.matchmakingOptIn ? (
-                    <>
-                      <ActionTile
-                        href={`/guest/events/${eventId}/discover`}
-                        icon={<Flame className="h-6 w-6" />}
-                        title="Meet Guests"
-                        hint="Wedora Connect"
-                        tone="secondary"
-                      />
-                      <ActionTile
-                        href={`/guest/events/${eventId}/chat`}
-                        icon={<MessageCircleHeart className="h-6 w-6" />}
-                        title="My Chats"
-                        hint="Matches & messages"
-                      />
-                    </>
-                  ) : (
-                    <ActionTile
-                      href="#connect-settings"
-                      icon={<HeartHandshake className="h-6 w-6" />}
-                      title="Meet Guests"
-                      hint="Turn on Wedora Connect below"
-                    />
-                  ))}
               </div>
             </div>
 
-            <WeddingItinerary eventId={eventId} />
+            {membership.matchmakingEnabled && (
+              <ConnectHero
+                eventId={eventId}
+                optedIn={membership.matchmakingOptIn}
+                needsAgeCheck={!membership.ageVerified18Plus}
+                ageConfirmed={ageConfirmed}
+                onAgeConfirmed={setAgeConfirmed}
+                onTurnOn={() => void handleToggleMatchmaking()}
+                pending={updateMutation.isPending}
+              />
+            )}
+
+            <WorldPortals eventId={eventId} giftsEnabled={membership.giftsEnabled} />
+
+            <div id="schedule" className="scroll-mt-24 space-y-3">
+              {membership.storyText && (
+                <WedoraCard className="space-y-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">{membership.eventTitle}</p>
+                  <p className="text-sm leading-relaxed text-ink-secondary">{membership.storyText}</p>
+                </WedoraCard>
+              )}
+              <WeddingItinerary eventId={eventId} />
+            </div>
 
             {/* Settings for this wedding, below the actions */}
             <WedoraCard className="space-y-4">
@@ -276,7 +204,7 @@ export default function GuestSingleEventHubPage() {
                 </div>
               </div>
 
-              {membership.matchmakingEnabled && (
+              {membership.matchmakingEnabled && membership.matchmakingOptIn && (
                 <div
                   id="connect-settings"
                   className="scroll-mt-24 rounded-2xl border border-border-gold/50 bg-subtle p-4 space-y-3"

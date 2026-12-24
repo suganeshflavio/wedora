@@ -3,8 +3,6 @@
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  Building2,
-  Gift,
   HeartHandshake,
   QrCode,
   ShieldCheck,
@@ -12,43 +10,60 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { Bride, HeartMotif, Mandap, MehendiHand, WeddingCouple } from '@/components/brand/illustrations';
+import { AmbientParticles } from '@/components/brand/worlds';
 import {
-  CornerFlourish,
   Diya,
   Kalash,
   Mandala,
   OrnamentDivider,
-  Paisley,
   Toran,
 } from '@/components/brand/ornaments';
 import { PublicFooter, PublicHeader } from '@/components/brand/public-chrome';
 import { HomeServicesExplorer } from '@/components/brand/services-showcase';
 import { WedoraButton } from '@/components/ui/wedora-button';
-import { useAppSelector } from '@/store/hooks';
 
-const FEATURES = [
+const WORLDS = [
   {
-    icon: HeartHandshake,
+    world: 'connect',
+    kicker: 'The heart of Wedora',
     title: 'Wedora Connect',
-    subtitle: '18+ opt-in matchmaking',
-    description:
-      'Guests scan the wedding QR, verify with OTP and choose to opt in. They discover fellow attendees only within that wedding, and chat once both say yes.',
+    cta: 'Meet guests',
+    href: '/guest/onboarding',
+    background: 'linear-gradient(135deg, #F0475E, #A00D25 55%, #5B0F1F)',
+    art: WeddingCouple,
+    artClass: '-right-6 top-2 h-40 w-52',
   },
   {
-    icon: Gift,
+    world: 'gifts',
+    kicker: 'Digital gifting',
     title: 'Wedora Dreams',
-    subtitle: 'Digital gift goals',
-    description:
-      'Couples share meaningful gift goals, from the honeymoon to a first home. Guests bless them with any amount through UPI, with a digital receipt.',
+    cta: 'Bless a couple',
+    href: '/guest/onboarding',
+    background: 'linear-gradient(135deg, #F8CF5E, #D4920A 55%, #A87508)',
+    art: MehendiHand,
+    artClass: 'right-4 top-3 h-40 w-24 rotate-12',
   },
   {
-    icon: Building2,
-    title: 'For Wedding Planners',
-    subtitle: 'One console, many weddings',
-    description:
-      'Planner organisations run every celebration from one place: events, staff, guest QR invites, gift goals and analytics, each kept private to its own team.',
+    world: 'venues',
+    kicker: 'Marriage halls',
+    title: 'Halls & Venues',
+    cta: 'Find a hall',
+    href: '/venues',
+    background: 'linear-gradient(135deg, #3E0B12, #7F1D1D)',
+    art: Mandap,
+    artClass: '-right-4 top-4 h-36 w-48',
+  },
+  {
+    world: 'planner',
+    kicker: 'For couples & planners',
+    title: 'Wedding Planner',
+    cta: 'Plan every ritual',
+    href: '/services',
+    background: 'linear-gradient(135deg, #D4920A, #C8102E)',
+    art: Bride,
+    artClass: 'right-0 top-2 h-40 w-32',
   },
 ] as const;
 
@@ -83,52 +98,51 @@ const fadeUp = {
 } as const;
 
 export function HomeExperience() {
-  const mode = useAppSelector((state) => state.theme.mode);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink">
       <PublicHeader activeRoute="/" />
 
-      {/* ---------- Hero ---------- */}
-      <section className="relative">
+      {/* ---------- Hero: Wedora Connect first ---------- */}
+      <section className="relative overflow-hidden">
+        <AmbientParticles world="connect" count={14} />
         <Mandala className="wedora-spin-slow absolute -left-40 top-24 h-[26rem] w-[26rem] opacity-[0.07] sm:-left-32" />
-        <Paisley className="absolute right-[6%] top-20 hidden h-24 w-16 rotate-12 opacity-40 lg:block" />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-20 sm:px-6 sm:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:pb-24">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:pb-20">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="space-y-7 text-center lg:text-left"
+            className="space-y-6 text-center lg:text-left"
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-border-gold/60 bg-surface/80 px-4 py-1.5 text-xs font-medium text-gold-deep shadow-[var(--shadow-soft)]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Made for Indian weddings</span>
+              <HeartHandshake className="h-3.5 w-3.5" />
+              <span>Wedora Connect · matchmaking at Indian weddings</span>
             </div>
 
-            <h1 className="font-serif text-[2.6rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-6xl lg:text-[4.2rem]">
-              Where timeless <span className="text-gold-sheen">connections</span> meet meaningful{' '}
-              <span className="text-primary">dreams</span>.
+            <h1 className="font-serif text-[2.5rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-6xl lg:text-[4rem]">
+              Meet your <span className="text-gold-sheen">someone special</span> at the weddings you{' '}
+              <span className="text-primary">attend</span>.
             </h1>
 
             <p className="mx-auto max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg lg:mx-0">
-              Wedora brings guests, couples and wedding planners together, with private 18+
-              matchmaking inside each celebration and heartfelt digital gifting through UPI.
+              Scan the wedding QR, say yes to Wedora Connect and discover other single guests at the same
+              celebration: private, 18+ and consent-first. Then step into gifting, venues and planning.
             </p>
 
             <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-              <a href="#services" className="w-full sm:w-auto">
-                <WedoraButton variant="primary" className="h-12 w-full px-7 text-base sm:w-auto">
-                  <span>Explore Services</span>
+              <Link href="/guest/onboarding" className="w-full sm:w-auto">
+                <WedoraButton variant="primary" className="wedora-glow-pulse h-12 w-full px-7 text-base sm:w-auto">
+                  <HeartHandshake className="h-5 w-5" />
+                  <span>Start with Connect</span>
+                </WedoraButton>
+              </Link>
+              <a href="#worlds" className="w-full sm:w-auto">
+                <WedoraButton variant="gold" className="h-12 w-full px-7 text-base sm:w-auto">
+                  <span>Explore the worlds</span>
                   <ArrowRight className="h-4 w-4" />
                 </WedoraButton>
               </a>
-              <Link href="/guest/onboarding" className="w-full sm:w-auto">
-                <WedoraButton variant="gold" className="h-12 w-full px-7 text-base sm:w-auto">
-                  <QrCode className="h-4 w-4" />
-                  <span>Guest Mobile Pass</span>
-                </WedoraButton>
-              </Link>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-xs text-ink-secondary lg:justify-start">
@@ -136,82 +150,71 @@ export function HomeExperience() {
                 <ShieldCheck className="h-4 w-4 text-gold" /> Consent-first &amp; 18+ only
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Smartphone className="h-4 w-4 text-gold" /> Gift with any UPI app
+                <QrCode className="h-4 w-4 text-gold" /> Only guests of the same wedding
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Building2 className="h-4 w-4 text-gold" /> Built for planners
+                <Users className="h-4 w-4 text-gold" /> Chat only when it&apos;s mutual
               </span>
             </div>
           </motion.div>
 
-          {/* Emblem composition */}
+          {/* Couple composition */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="relative mx-auto aspect-square w-full max-w-[26rem]"
+            className="relative mx-auto aspect-square w-full max-w-[28rem]"
           >
-            <div className="absolute inset-[6%] rounded-full bg-[radial-gradient(circle,rgba(244,190,60,0.28),transparent_68%)] blur-2xl" />
-            <Mandala className="wedora-spin-slow absolute inset-0 h-full w-full opacity-90" />
-            <div className="absolute inset-[30%] overflow-hidden rounded-full border-4 border-surface bg-surface shadow-[var(--shadow-gold)] ring-1 ring-border-gold/60">
-              <Image
-                src={mode === 'dark' ? '/brand/logo-dark-512.png' : '/brand/logo-light-512.png'}
-                alt="Wedora interlocking rings emblem"
-                fill
-                sizes="(min-width: 1024px) 170px, 40vw"
-                className="object-cover"
-                priority
-              />
+            <div className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(244,190,60,0.30),transparent_68%)] blur-2xl" />
+            <Mandala className="wedora-spin-slow absolute inset-0 h-full w-full opacity-80" />
+            <div className="absolute inset-[13%] overflow-hidden rounded-full border-4 border-surface bg-surface-tinted shadow-[var(--shadow-gold)] ring-1 ring-border-gold/60">
+              <WeddingCouple animated className="absolute inset-x-0 -bottom-2 h-[92%] w-full" />
             </div>
-            <Kalash className="wedora-float absolute -bottom-2 -left-2 h-28 w-24 drop-shadow-md sm:h-32 sm:w-28" />
+            <Kalash className="wedora-float absolute -bottom-2 -left-2 h-24 w-20 drop-shadow-md sm:h-28 sm:w-24" />
             <Diya
-              className="wedora-float absolute -bottom-1 -right-1 h-20 w-24 drop-shadow-md sm:h-24 sm:w-28"
+              className="wedora-float absolute -bottom-1 -right-1 h-16 w-20 drop-shadow-md sm:h-20 sm:w-24"
               style={{ animationDelay: '1.4s' }}
             />
-            <Paisley className="absolute -top-2 right-6 h-16 w-12 -rotate-12 opacity-80" />
+            <span className="wedora-float absolute right-[8%] top-[6%] flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-primary shadow-[var(--shadow-soft)]" style={{ animationDelay: '0.7s' }}>
+              <HeartMotif className="h-3.5 w-3.5 text-primary" /> It&apos;s a match!
+            </span>
           </motion.div>
         </div>
       </section>
 
       <OrnamentDivider className="mx-auto h-6 w-72 opacity-90" />
 
-      {/* ---------- Features ---------- */}
-      <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20">
-        <motion.div {...fadeUp} className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
-            Everything a celebration needs
+      {/* ---------- Worlds ---------- */}
+      <section id="worlds" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20">
+        <motion.div {...fadeUp} className="mx-auto mb-10 max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">One app, many worlds</p>
+          <h2 className="mt-3 font-serif text-3xl font-semibold text-ink sm:text-5xl">Step into every world of the wedding</h2>
+          <p className="mt-3 text-sm text-ink-secondary sm:text-base">
+            It starts with a connection. From there, bless the couple, find the hall and plan every ritual.
           </p>
-          <h2 className="mt-3 font-serif text-3xl font-semibold text-ink sm:text-5xl">
-            Rooted in tradition, made for today
-          </h2>
         </motion.div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {FEATURES.map((feature, index) => {
-            const Icon = feature.icon;
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {WORLDS.map((w, index) => {
+            const Art = w.art;
             return (
-              <motion.article
-                key={feature.title}
-                {...fadeUp}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
-                className="group relative overflow-hidden rounded-3xl border border-border-subtle bg-surface p-7 shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-1 hover:border-border-gold/70 hover:shadow-[var(--shadow-gold)]"
-              >
-                <CornerFlourish className="absolute left-2 top-2 h-12 w-12 opacity-60" />
-                <CornerFlourish className="absolute bottom-2 right-2 h-12 w-12 rotate-180 opacity-60" />
-                <Mandala className="absolute -bottom-16 -right-16 h-48 w-48 opacity-[0.06] transition-opacity group-hover:opacity-[0.12]" />
-                <div className="relative space-y-4">
-                  <div className="inline-flex rounded-2xl bg-[image:var(--brand-gradient)] p-3.5 text-white shadow-[var(--shadow-lift)]">
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-2xl font-semibold text-ink">{feature.title}</h3>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gold">
-                      {feature.subtitle}
-                    </p>
-                  </div>
-                  <p className="text-sm leading-relaxed text-ink-secondary">{feature.description}</p>
-                </div>
-              </motion.article>
+              <motion.div key={w.title} {...fadeUp} transition={{ duration: 0.5, delay: index * 0.08 }}>
+                <Link
+                  href={w.href}
+                  className="group relative flex h-64 flex-col justify-end overflow-hidden rounded-3xl p-5 text-white shadow-[var(--shadow-soft)] transition-transform duration-300 hover:-translate-y-1"
+                  style={{ background: w.background }}
+                >
+                  <AmbientParticles world={w.world} count={6} className="[&_span]:!opacity-80" />
+                  <Art className={`absolute drop-shadow-lg transition-transform duration-500 group-hover:scale-105 ${w.artClass}`} />
+                  <span className="relative">
+                    <span className="text-[11px] font-semibold uppercase tracking-widest text-white/80">{w.kicker}</span>
+                    <span className="block font-serif text-2xl font-semibold leading-tight drop-shadow">{w.title}</span>
+                    <span className="mt-1 flex items-center gap-1 text-sm text-white/85">
+                      {w.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </span>
+                </Link>
+              </motion.div>
             );
           })}
         </div>

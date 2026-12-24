@@ -53,6 +53,7 @@ import type {
 } from '@wedora/shared-types';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { Headcount, RemindersSwitch, RunSheet, Vendors } from '@/components/planner/planner-phase2';
+import { CelebrationBurst } from '@/components/brand/worlds';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { usePlanner, usePlannerMutation, useVenueSearch } from '@/hooks/use-venues';
 import { formatDate } from '@/lib/format';
@@ -534,6 +535,7 @@ function Checklist({ eventId, tasks }: { eventId: string; tasks: PlannerTaskItem
   const [editing, setEditing] = useState<PlannerTaskItem | 'new' | null>(null);
   const [form] = Form.useForm<TaskForm>();
   const template = usePlannerMutation(eventId, () => plannerApi.applyTemplate(eventId));
+  const [burst, setBurst] = useState<{ id: string; n: number } | null>(null);
   const setStatus = usePlannerMutation(eventId, ({ id, status }: { id: string; status: PlannerTaskStatus }) =>
     plannerApi.setTaskStatus(eventId, id, status),
   );
@@ -646,12 +648,17 @@ function Checklist({ eventId, tasks }: { eventId: string; tasks: PlannerTaskItem
             const overdue = t.status !== 'DONE' && t.dueDate && t.dueDate < today;
             return (
               <li key={t.id} className="flex items-start gap-3 p-3">
-                <Checkbox
-                  className="mt-0.5"
-                  checked={t.status === 'DONE'}
-                  onChange={(e) => setStatus.mutate({ id: t.id, status: e.target.checked ? 'DONE' : 'TODO' })}
-                  aria-label={`Mark ${t.title} done`}
-                />
+                <span className="relative mt-0.5">
+                  <Checkbox
+                    checked={t.status === 'DONE'}
+                    onChange={(e) => {
+                      if (e.target.checked) setBurst((b) => ({ id: t.id, n: (b?.n ?? 0) + 1 }));
+                      setStatus.mutate({ id: t.id, status: e.target.checked ? 'DONE' : 'TODO' });
+                    }}
+                    aria-label={`Mark ${t.title} done`}
+                  />
+                  {burst?.id === t.id ? <CelebrationBurst key={burst.n} kind="confetti" count={12} /> : null}
+                </span>
                 <button type="button" onClick={() => openForm(t)} className="min-w-0 flex-1 cursor-pointer text-left">
                   <p className={`text-sm font-medium ${t.status === 'DONE' ? 'text-ink-muted line-through' : 'text-ink'}`}>{t.title}</p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
