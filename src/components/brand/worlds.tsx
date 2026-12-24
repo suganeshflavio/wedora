@@ -6,11 +6,20 @@
  * Everything is decorative (aria-hidden, pointer-events-none), CSS-animated and switched off
  * when the device asks for reduced motion.
  */
-import { CalendarHeart, ClipboardList, Gift, HeartHandshake, Landmark, type LucideIcon } from 'lucide-react';
+import { Camera, CalendarHeart, ClipboardList, Gift, HeartHandshake, Landmark, Sparkles, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ComponentType, type CSSProperties } from 'react';
 import {
   Bride,
+  BrushMotif,
+  CameraMotif,
+  ClapperMotif,
   CoinMotif,
+  CompactMotif,
+  FilmMotif,
+  FilmReel,
+  LipstickMotif,
+  VanityMirror,
+  WeddingCamera,
   DiyaMotif,
   Doli,
   EnvelopeMotif,
@@ -25,7 +34,7 @@ import {
 } from '@/components/brand/illustrations';
 import { Mandala } from '@/components/brand/ornaments';
 
-export type World = 'home' | 'connect' | 'gifts' | 'venues' | 'planner' | 'schedule' | 'plain';
+export type World = 'home' | 'connect' | 'gifts' | 'venues' | 'planner' | 'schedule' | 'photography' | 'makeup' | 'plain';
 
 type Motif = ComponentType<{ className?: string; style?: CSSProperties }>;
 
@@ -97,6 +106,34 @@ export const WORLD_THEMES: Record<Exclude<World, 'plain'>, Theme> = {
     doors: 'linear-gradient(135deg, #C8102E, #D4920A)',
     motifs: [{ motif: DiyaMotif }, { motif: MarigoldMotif }],
     movement: 'twinkle',
+    count: 10,
+  },
+  photography: {
+    title: 'Photography & Films',
+    tagline: 'Find the eyes that will tell your story',
+    icon: Camera,
+    doors: 'linear-gradient(135deg, #3B2A4A, #2A1214 55%, #7F1D1D)',
+    motifs: [
+      { motif: CameraMotif, color: '#7F1D1D' },
+      { motif: FilmMotif, color: '#2A1214' },
+      { motif: ClapperMotif, color: 'var(--brand-primary)' },
+      { motif: SparkleMotif, color: 'var(--brand-gold-light)' },
+    ],
+    movement: 'twinkle',
+    count: 12,
+  },
+  makeup: {
+    title: 'Makeup Artists',
+    tagline: 'Your bridal glow, done by the best',
+    icon: Sparkles,
+    doors: 'linear-gradient(135deg, #F48FB1, #C2185B 50%, #7F1D1D)',
+    motifs: [
+      { motif: LipstickMotif, color: 'var(--brand-primary)' },
+      { motif: BrushMotif, color: '#C97F8B' },
+      { motif: CompactMotif, color: '#E9B7A0' },
+      { motif: PetalMotif, color: '#F48FB1' },
+    ],
+    movement: 'fall',
     count: 10,
   },
 };
@@ -187,6 +224,18 @@ export function WorldBackdrop({ world }: { world: World }) {
     schedule: (
       <>
         <Mandap className="absolute -right-10 bottom-14 h-56 w-72 opacity-[0.08]" />
+      </>
+    ),
+    photography: (
+      <>
+        <WeddingCamera className="absolute -right-10 bottom-14 h-56 w-72 rotate-6 opacity-[0.09] sm:h-72 sm:w-96" />
+        <FilmReel className="absolute -left-12 top-36 h-44 w-60 opacity-[0.07]" />
+      </>
+    ),
+    makeup: (
+      <>
+        <VanityMirror className="absolute -right-8 bottom-10 h-72 w-64 opacity-[0.10] sm:h-96 sm:w-80" />
+        <Mandala className="wedora-spin-slow absolute -left-28 top-28 h-64 w-64 opacity-[0.06]" />
       </>
     ),
   };

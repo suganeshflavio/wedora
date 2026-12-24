@@ -26,7 +26,7 @@ export function VenuesPageChrome({ children }: { children: ReactNode }) {
       <PublicHeader activeRoute="/venues" />
       <main className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6">
         {pathname === '/venues' ? (
-          <div aria-hidden className="pointer-events-none absolute right-4 top-6 hidden h-40 w-52 sm:block lg:right-8">
+          <div aria-hidden className="pointer-events-none absolute right-2 top-[7.5rem] hidden h-32 w-44 lg:block lg:right-6">
             <Mandap className="h-full w-full drop-shadow-md" />
           </div>
         ) : null}

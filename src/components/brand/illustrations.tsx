@@ -413,3 +413,161 @@ export function DiyaMotif({ className, style }: ArtProps) {
     </Svg>
   );
 }
+
+/** Server and browser can disagree on the last float digits of trig results: round to avoid hydration mismatches. */
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+// ---- Photography & Films ------------------------------------------------------------------------
+
+/** Wedding camera with a gold strap, a marigold on the strap and a flash that pops now and then. */
+export function WeddingCamera({ className, style, animated = false }: ArtProps & { animated?: boolean }) {
+  return (
+    <Svg viewBox="0 0 240 190" className={className} style={style}>
+      <path d="M20,70 C10,20 230,20 220,70" fill="none" stroke="var(--brand-gold)" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="56" cy="34" r="7" fill="var(--brand-gold-light)" />
+      <circle cx="56" cy="34" r="3" fill="var(--brand-primary)" />
+      <rect x="86" y="46" width="60" height="24" rx="6" fill={MAROON} />
+      <rect x="164" y="40" width="34" height="18" rx="4" fill="var(--brand-gold-deep)" />
+      <rect x="168" y="43" width="26" height="12" rx="2" fill="#FFF7E0" className={animated ? 'wedora-flash' : undefined} />
+      <rect x="20" y="62" width="200" height="112" rx="16" fill={MAROON} />
+      <rect x="20" y="86" width="200" height="66" fill="var(--brand-primary)" opacity="0.9" />
+      <path d="M20,86 L220,86 M20,152 L220,152" stroke="var(--brand-gold)" strokeWidth="2" strokeDasharray="3 5" />
+      <circle cx="120" cy="118" r="46" fill="var(--brand-gold)" />
+      <circle cx="120" cy="118" r="38" fill="#2A1214" />
+      <circle cx="120" cy="118" r="26" fill="#3B2A4A" />
+      <circle cx="120" cy="118" r="14" fill="#130A10" />
+      <circle cx="108" cy="106" r="6" fill="#fff" opacity="0.55" />
+      <circle cx="130" cy="126" r="3" fill="#fff" opacity="0.3" />
+      <circle cx="194" cy="76" r="6" fill="var(--brand-gold-light)" />
+    </Svg>
+  );
+}
+
+/** Film reel with a strip of frames unspooling. */
+export function FilmReel({ className, style, animated = false }: ArtProps & { animated?: boolean }) {
+  return (
+    <Svg viewBox="0 0 220 160" className={className} style={style}>
+      <path d="M86,118 C120,150 170,140 214,104 L206,90 C166,122 124,130 96,104 Z" fill="#2A1214" />
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={112 + i * 24} y={112 - i * 7} width="16" height="11" rx="2" fill="var(--brand-gold-light)" opacity="0.8" transform={`rotate(${-18 - i * 4} ${120 + i * 24} ${118 - i * 7})`} />
+      ))}
+      <g className={animated ? 'wedora-spin-slow' : undefined} style={{ transformOrigin: '76px 76px' }}>
+        <circle cx="76" cy="76" r="66" fill="var(--brand-gold)" />
+        <circle cx="76" cy="76" r="58" fill="var(--brand-gold-deep)" />
+        {[0, 60, 120, 180, 240, 300].map((a) => (
+          <circle key={a} cx={round2(76 + 34 * Math.cos((a * Math.PI) / 180))} cy={round2(76 + 34 * Math.sin((a * Math.PI) / 180))} r="13" fill={MAROON} />
+        ))}
+        <circle cx="76" cy="76" r="10" fill="var(--brand-gold-light)" />
+        <circle cx="76" cy="76" r="4" fill={MAROON} />
+      </g>
+    </Svg>
+  );
+}
+
+export function CameraMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 26 22" className={className} style={style}>
+      <rect x="8" y="2" width="10" height="5" rx="1.5" fill="currentColor" opacity="0.8" />
+      <rect x="1" y="5" width="24" height="16" rx="3" fill="currentColor" />
+      <circle cx="13" cy="13" r="5.5" fill="var(--brand-gold-light)" />
+      <circle cx="13" cy="13" r="3" fill="#2A1214" />
+    </Svg>
+  );
+}
+
+export function ClapperMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 26 24" className={className} style={style}>
+      <path d="M2,6 L22,1 L23.4,5.6 L3.4,10.6 Z" fill="#2A1214" />
+      <path d="M6,5 L9,9 M11,3.8 L14,7.8 M16,2.6 L19,6.6" stroke="var(--brand-gold-light)" strokeWidth="1.6" />
+      <rect x="2" y="10" width="22" height="13" rx="1.5" fill="currentColor" />
+      <path d="M5,15 L21,15 M5,19 L15,19" stroke="var(--brand-gold-light)" strokeWidth="1.2" />
+    </Svg>
+  );
+}
+
+export function FilmMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 24 24" className={className} style={style}>
+      <rect x="3" y="1" width="18" height="22" rx="2" fill="currentColor" />
+      {[3, 8, 13, 18].map((y) => (
+        <g key={y}>
+          <rect x="4.5" y={y} width="2" height="2.5" rx="0.5" fill="var(--brand-gold-light)" />
+          <rect x="17.5" y={y} width="2" height="2.5" rx="0.5" fill="var(--brand-gold-light)" />
+        </g>
+      ))}
+      <rect x="8" y="4" width="8" height="7" rx="1" fill="var(--brand-gold-light)" opacity="0.7" />
+      <rect x="8" y="13" width="8" height="7" rx="1" fill="var(--brand-gold-light)" opacity="0.7" />
+    </Svg>
+  );
+}
+
+// ---- Makeup Artists -----------------------------------------------------------------------------
+
+/** Vanity mirror with bulbs, a bride's silhouette in the glass, brushes and a lipstick. */
+export function VanityMirror({ className, style, animated = false }: ArtProps & { animated?: boolean }) {
+  const bulbs = Array.from({ length: 9 }, (_, i) => {
+    const a = Math.PI + (i / 8) * Math.PI;
+    return { x: round2(110 + 84 * Math.cos(a)), y: round2(104 + 84 * Math.sin(a)) };
+  });
+  return (
+    <Svg viewBox="0 0 220 230" className={className} style={style}>
+      <path d="M26,104 A84,84 0 0 1 194,104 L194,180 L26,180 Z" fill="var(--brand-gold)" />
+      <path d="M38,104 A72,72 0 0 1 182,104 L182,170 L38,170 Z" fill="#F6E7EA" />
+      {/* bride reflection */}
+      <g opacity="0.85">
+        <path d="M110,64 C92,64 84,80 86,98 C88,112 98,120 110,120 C122,120 132,112 134,98 C136,80 128,64 110,64 Z" fill={SKIN} />
+        <path d="M80,104 C78,70 96,54 110,54 C126,54 142,70 140,104 C134,82 124,72 110,72 C96,72 86,82 80,104 Z" fill={HAIR} />
+        <path d="M70,170 C70,120 84,104 110,104 C136,104 150,120 150,170 Z" fill="var(--brand-primary)" opacity="0.4" />
+        <path d="M84,96 C60,120 64,160 70,170 L84,170 C80,150 80,120 92,100 Z M136,96 C160,120 156,160 150,170 L136,170 C140,150 140,120 128,100 Z" fill={MAROON} opacity="0.75" />
+        <circle cx="110" cy="80" r="2.6" fill="var(--brand-primary)" />
+        <path d="M100,100 Q110,106 120,100" stroke="var(--brand-primary)" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      </g>
+      {bulbs.map((b, i) => (
+        <circle key={i} cx={b.x} cy={b.y} r="6" fill="#FFF7E0" className={animated ? 'wedora-twinkle-bulb' : undefined} style={animated ? { animationDelay: `${(i * 0.25).toFixed(2)}s` } : undefined} />
+      ))}
+      <rect x="10" y="178" width="200" height="14" rx="4" fill={MAROON} />
+      {/* brushes in a cup */}
+      <rect x="28" y="150" width="26" height="28" rx="4" fill="var(--brand-gold-deep)" />
+      <path d="M34,150 L30,118 M41,150 L42,112 M48,150 L54,120" stroke="#2A1214" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="30" cy="114" rx="4" ry="7" fill="#E9B7A0" />
+      <ellipse cx="42" cy="108" rx="4.5" ry="8" fill="#C97F8B" />
+      <ellipse cx="54" cy="116" rx="3.5" ry="6" fill="#2A1214" />
+      {/* lipstick + compact */}
+      <rect x="166" y="156" width="12" height="22" rx="2" fill="var(--brand-gold)" />
+      <path d="M168,156 L168,144 L176,140 L176,156 Z" fill="var(--brand-primary)" />
+      <ellipse cx="192" cy="174" rx="12" ry="4" fill="var(--brand-gold-deep)" />
+      <ellipse cx="192" cy="171" rx="12" ry="4" fill="#E9B7A0" />
+    </Svg>
+  );
+}
+
+export function LipstickMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 14 26" className={className} style={style}>
+      <path d="M4,10 L4,4 L10,1 L10,10 Z" fill="currentColor" />
+      <rect x="3" y="10" width="8" height="5" rx="1" fill="var(--brand-gold-light)" />
+      <rect x="2" y="15" width="10" height="10" rx="1.5" fill="var(--brand-gold)" />
+    </Svg>
+  );
+}
+
+export function BrushMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 12 28" className={className} style={style}>
+      <ellipse cx="6" cy="6" rx="5" ry="6" fill="currentColor" />
+      <rect x="4" y="11" width="4" height="4" fill="var(--brand-gold)" />
+      <path d="M4.5,15 L7.5,15 L7,27 L5,27 Z" fill="#2A1214" />
+    </Svg>
+  );
+}
+
+export function CompactMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 24 24" className={className} style={style}>
+      <circle cx="12" cy="12" r="11" fill="var(--brand-gold)" />
+      <circle cx="12" cy="12" r="8" fill="currentColor" />
+      <circle cx="9" cy="9" r="2" fill="#fff" opacity="0.5" />
+    </Svg>
+  );
+}

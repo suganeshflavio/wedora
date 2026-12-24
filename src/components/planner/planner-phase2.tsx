@@ -2,7 +2,8 @@
 
 import { App, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Popconfirm, Select, Switch, Tag } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
-import { BellRing, Copy, ExternalLink, Link2, Link2Off, Mail, MessageCircle, Pencil, Phone, Plus, Trash2, Users } from 'lucide-react';
+import { BellRing, Camera, Copy, ExternalLink, Link2, Link2Off, Mail, MessageCircle, Pencil, Phone, Plus, Sparkles, Trash2, Users } from 'lucide-react';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import type { CeremonyItem, PlannerOverview, RunSheetEntry, VendorItem, VendorPaymentItem } from '@wedora/shared-types';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
@@ -185,6 +186,15 @@ export function Vendors({ eventId, vendors }: { eventId: string; vendors: Vendor
         <MiniStat label="Balance to pay" value={formatRupees(Math.max(totals.booked - totals.paid, 0))} />
       </div>
       <p className="text-xs text-ink-muted">Booked vendors are added to your budget automatically, with the payments you mark as paid.</p>
+      <div className="flex flex-wrap gap-2 text-xs">
+        <span className="self-center text-ink-muted">Still looking?</span>
+        <Link href="/photographers" target="_blank" className="inline-flex items-center gap-1 rounded-full border border-border-gold/60 px-3 py-1 font-medium text-ink hover:bg-surface-tinted">
+          <Camera className="h-3.5 w-3.5 text-primary" /> Find photographers
+        </Link>
+        <Link href="/makeup-artists" target="_blank" className="inline-flex items-center gap-1 rounded-full border border-border-gold/60 px-3 py-1 font-medium text-ink hover:bg-surface-tinted">
+          <Sparkles className="h-3.5 w-3.5 text-primary" /> Find makeup artists
+        </Link>
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Select

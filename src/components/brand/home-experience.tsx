@@ -11,7 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
-import { Bride, HeartMotif, Mandap, MehendiHand, WeddingCouple } from '@/components/brand/illustrations';
+import { Bride, HeartMotif, Mandap, MehendiHand, VanityMirror, WeddingCamera, WeddingCouple } from '@/components/brand/illustrations';
 import { AmbientParticles } from '@/components/brand/worlds';
 import {
   Diya,
@@ -54,6 +54,26 @@ const WORLDS = [
     background: 'linear-gradient(135deg, #3E0B12, #7F1D1D)',
     art: Mandap,
     artClass: '-right-4 top-4 h-36 w-48',
+  },
+  {
+    world: 'photography',
+    kicker: 'Candid & cinematic',
+    title: 'Photography & Films',
+    cta: 'Find your photographer',
+    href: '/photographers',
+    background: 'linear-gradient(135deg, #3B2A4A, #2A1214 55%, #7F1D1D)',
+    art: WeddingCamera,
+    artClass: '-right-4 top-4 h-32 w-44 rotate-6',
+  },
+  {
+    world: 'makeup',
+    kicker: 'Bridal glow',
+    title: 'Makeup Artists',
+    cta: 'Find your artist',
+    href: '/makeup-artists',
+    background: 'linear-gradient(135deg, #F48FB1, #C2185B 55%, #7F1D1D)',
+    art: VanityMirror,
+    artClass: 'right-0 top-2 h-40 w-36',
   },
   {
     world: 'planner',
@@ -194,7 +214,7 @@ export function HomeExperience() {
           </p>
         </motion.div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {WORLDS.map((w, index) => {
             const Art = w.art;
             return (

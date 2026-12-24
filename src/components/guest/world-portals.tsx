@@ -3,7 +3,21 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ComponentType, CSSProperties } from 'react';
-import { CoinMotif, EnvelopeMotif, GiftMotif, Mandap, MarigoldMotif, MehendiHand, DiyaMotif } from '@/components/brand/illustrations';
+import {
+  BrushMotif,
+  CameraMotif,
+  CoinMotif,
+  DiyaMotif,
+  EnvelopeMotif,
+  FilmMotif,
+  GiftMotif,
+  LipstickMotif,
+  Mandap,
+  MarigoldMotif,
+  MehendiHand,
+  VanityMirror,
+  WeddingCamera,
+} from '@/components/brand/illustrations';
 
 interface Portal {
   href: string;
@@ -54,11 +68,29 @@ export function WorldPortals({ eventId, giftsEnabled }: { eventId: string; gifts
     {
       href: '/venues',
       title: 'Halls & venues',
-      hint: 'Planning your own wedding? Find the hall',
+      hint: 'Planning your own? Find the hall',
       background: 'linear-gradient(135deg, #3E0B12, #7F1D1D)',
       art: Mandap,
-      artClass: '-bottom-2 -right-4 h-24 w-32',
+      artClass: '-bottom-3 -right-6 h-20 w-28',
       motifs: [DiyaMotif, DiyaMotif],
+    },
+    {
+      href: '/photographers',
+      title: 'Photographers',
+      hint: 'Candid shots & wedding films',
+      background: 'linear-gradient(135deg, #3B2A4A, #2A1214 60%, #7F1D1D)',
+      art: WeddingCamera,
+      artClass: '-bottom-3 -right-5 h-16 w-24 rotate-6',
+      motifs: [CameraMotif, FilmMotif],
+    },
+    {
+      href: '/makeup-artists',
+      title: 'Makeup artists',
+      hint: 'Bridal looks, trials & hairstyling',
+      background: 'linear-gradient(135deg, #F48FB1, #C2185B 55%, #7F1D1D)',
+      art: VanityMirror,
+      artClass: '-bottom-4 -right-2 h-28 w-24',
+      motifs: [LipstickMotif, BrushMotif],
       wide: true,
     },
   ];

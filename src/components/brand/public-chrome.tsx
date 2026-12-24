@@ -6,7 +6,7 @@ import { Diya, Toran } from '@/components/brand/ornaments';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { WedoraButton } from '@/components/ui/wedora-button';
 
-export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/services' | '/venues' }) {
+export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/services' | '/venues' | '/photographers' | '/makeup-artists' }) {
   const sectionHref = (hash: string) => (activeRoute === '/' ? hash : `/${hash}`);
 
   return (
@@ -16,7 +16,7 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
         <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-2">
           <Link
             href={sectionHref('#features')}
-            className="hidden rounded-full px-3 py-1.5 text-sm text-ink-secondary hover:text-primary md:inline"
+            className="hidden rounded-full px-3 py-1.5 text-sm text-ink-secondary hover:text-primary lg:inline"
           >
             Features
           </Link>
@@ -40,9 +40,25 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
           >
             Venues
           </Link>
+          {(
+            [
+              ['/photographers', 'Photographers'],
+              ['/makeup-artists', 'Makeup'],
+            ] as const
+          ).map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              className={`hidden rounded-full px-3 py-1.5 text-sm md:inline ${
+                activeRoute === href ? 'font-semibold text-primary' : 'text-ink-secondary hover:text-primary'
+              }`}
+            >
+              {label}
+            </Link>
+          ))}
           <Link
             href={sectionHref('#how-it-works')}
-            className="hidden rounded-full px-3 py-1.5 text-sm text-ink-secondary hover:text-primary md:inline"
+            className="hidden rounded-full px-3 py-1.5 text-sm text-ink-secondary hover:text-primary xl:inline"
           >
             How it works
           </Link>
@@ -93,6 +109,16 @@ export function PublicFooter({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
             <li>
               <Link href="/venues" className="hover:text-primary">
                 Marriage Halls &amp; Venues
+              </Link>
+            </li>
+            <li>
+              <Link href="/photographers" className="hover:text-primary">
+                Photography &amp; Films
+              </Link>
+            </li>
+            <li>
+              <Link href="/makeup-artists" className="hover:text-primary">
+                Bridal Makeup Artists
               </Link>
             </li>
             <li>

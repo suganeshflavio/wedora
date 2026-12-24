@@ -584,3 +584,26 @@ body,
     display: none;
   }
 }
+
+/* Photography & Makeup worlds */
+@keyframes wedora-flash {
+  0%, 86%, 100% { fill: #FFF7E0; filter: none; }
+  90% { fill: #FFFFFF; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #FFE9A8); }
+}
+.wedora-flash { animation: wedora-flash 4.5s ease-in-out infinite; }
+@keyframes wedora-twinkle-bulb {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.wedora-twinkle-bulb { animation: wedora-twinkle-bulb 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wedora-flash, .wedora-twinkle-bulb { animation: none; }
+}
+@keyframes wedora-card-rise {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.wedora-card-rise { animation: wedora-card-rise 0.45s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .wedora-card-rise { animation: none; }
+}

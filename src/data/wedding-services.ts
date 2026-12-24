@@ -123,6 +123,7 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     slug: 'photography',
     title: 'Photography & Films',
+    action: { href: '/photographers', label: 'Find wedding photographers near you' },
     shortLabel: 'Photography',
     tagline: 'Candid storytelling, editorial portraits & cinematic 4K films',
     group: 'Entertainment & Memories',
@@ -268,6 +269,7 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     slug: 'makeup-artist',
     title: 'Makeup Artist',
+    action: { href: '/makeup-artists', label: 'Find bridal makeup artists near you' },
     shortLabel: 'Makeup Artist',
     tagline: 'Bridal HD & airbrush artistry designed for mandap warmth & 4K cameras',
     group: 'Bridal Glam',
