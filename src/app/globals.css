@@ -666,3 +666,15 @@ body,
     opacity: 1;
   }
 }
+
+/* Bride emblem jewellery shimmer */
+@keyframes wedora-jewel-glint {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.wedora-jewel-glint {
+  animation: wedora-jewel-glint 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wedora-jewel-glint { animation: none; }
+}

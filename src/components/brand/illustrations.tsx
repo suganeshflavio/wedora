@@ -649,123 +649,144 @@ export function ChilliMotif({ className, style }: ArtProps) {
 
 // ---- Bride emblem -------------------------------------------------------------------------------
 
-const EMBLEM_DOTS = Array.from({ length: 36 }, (_, i) => {
-  const a = (i / 36) * Math.PI * 2;
-  return { x: round2(100 + 90 * Math.cos(a)), y: round2(100 + 90 * Math.sin(a)), big: i % 3 === 0 };
+const EMBLEM_PETALS = Array.from({ length: 24 }, (_, i) => round2((i / 24) * 360));
+const EMBLEM_PEARLS = Array.from({ length: 48 }, (_, i) => {
+  const a = (i / 48) * Math.PI * 2;
+  return { x: round2(100 + 83.5 * Math.cos(a)), y: round2(100 + 83.5 * Math.sin(a)) };
 });
+/** Lace scallops along the dupatta's front edge (points sampled on that curve). */
+const LACE = [
+  [113, 60], [106, 59.6], [99, 61], [93, 64.5], [88, 69.5], [84.5, 75.5], [82, 82.5], [80.6, 90], [80.2, 97.5],
+  [80.6, 105], [81.6, 112.5], [83, 120], [84, 127.5], [84.2, 135], [83.6, 142.5], [82.4, 150], [80.8, 157.5],
+] as const;
 
 /**
- * Round emblem of an Indian bride in profile: dupatta over the head with a gold border,
- * maang tikka, nath with its chain, jhumka, choker, lowered eyes, inside a gold medallion.
- * 200 x 200. `animated` adds a gentle sparkle to the jewellery.
+ * Logo-style emblem of an Indian bride in profile: cream silhouette on deep maroon, a gold
+ * lace-edged dupatta, maang tikka, nath with pearl chain, jhumka and choker, inside a
+ * mandala-petal gold frame. 200 x 200. `animated` adds a soft sparkle to the jewellery.
  */
 export function BrideEmblem({ className, style, animated = false }: ArtProps & { animated?: boolean }) {
-  const twinkle = animated ? 'wedora-particle-twinkle' : undefined;
+  const sparkle = (delay: number) =>
+    animated ? { className: 'wedora-jewel-glint', style: { animationDelay: `${delay}s` } } : {};
+  const CREAM = '#FFF3DE';
+  const INK = '#5A0F17';
   return (
     <Svg viewBox="0 0 200 200" className={className} style={style}>
       <defs>
-        <clipPath id="bride-emblem-clip">
-          <circle cx="100" cy="100" r="82" />
-        </clipPath>
-        <radialGradient id="bride-emblem-bg" cx="62%" cy="40%" r="75%">
-          <stop offset="0%" stopColor="#FFF4DC" />
-          <stop offset="100%" stopColor="#F4D9B0" />
+        <radialGradient id="be-bg" cx="58%" cy="38%" r="70%">
+          <stop offset="0%" stopColor="#9E1F2B" />
+          <stop offset="100%" stopColor="#5A0F17" />
         </radialGradient>
-        <linearGradient id="bride-emblem-veil" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#B4232F" />
-          <stop offset="100%" stopColor={MAROON} />
+        <linearGradient id="be-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F7D774" />
+          <stop offset="50%" stopColor="#D4A017" />
+          <stop offset="100%" stopColor="#A8740E" />
         </linearGradient>
+        <linearGradient id="be-veil" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0%" stopColor="#E9B949" />
+          <stop offset="100%" stopColor="#B7860F" />
+        </linearGradient>
+        <radialGradient id="be-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFD98A" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#FFD98A" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="be-clip">
+          <circle cx="100" cy="100" r="80" />
+        </clipPath>
+        <pattern id="be-buti" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+          <circle cx="4.5" cy="4.5" r="0.9" fill="#8A5A06" opacity="0.55" />
+        </pattern>
       </defs>
 
-      {/* medallion */}
-      <circle cx="100" cy="100" r="96" fill="var(--brand-gold)" />
-      <circle cx="100" cy="100" r="92" fill={MAROON} />
-      {EMBLEM_DOTS.map((d, i) => (
-        <circle key={i} cx={d.x} cy={d.y} r={d.big ? 1.8 : 1} fill="var(--brand-gold-light)" />
+      {/* mandala petal frame */}
+      {EMBLEM_PETALS.map((deg) => (
+        <path key={deg} d="M100,2 C105,8 105,12 100,16 C95,12 95,8 100,2 Z" fill="url(#be-gold)" transform={`rotate(${deg} 100 100)`} />
       ))}
-      <circle cx="100" cy="100" r="84" fill="none" stroke="var(--brand-gold)" strokeWidth="2.5" />
+      <circle cx="100" cy="100" r="86" fill="url(#be-gold)" />
+      <circle cx="100" cy="100" r="82" fill="url(#be-bg)" />
+      {EMBLEM_PEARLS.map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r="0.9" fill="#F7D774" opacity="0.85" />
+      ))}
 
-      <g clipPath="url(#bride-emblem-clip)">
-        <circle cx="100" cy="100" r="82" fill="url(#bride-emblem-bg)" />
-        {/* sun-ray glow behind the head */}
-        <circle cx="104" cy="92" r="46" fill="#FFE3A3" opacity="0.55" />
+      <g clipPath="url(#be-clip)">
+        <circle cx="116" cy="92" r="44" fill="url(#be-glow)" />
 
-        {/* blouse and shoulders */}
-        <path d="M58,200 C60,172 76,160 100,158 C126,158 142,170 146,200 Z" fill={MAROON} />
-        <path d="M74,170 C86,164 112,162 132,170" stroke="var(--brand-gold)" strokeWidth="2" fill="none" strokeDasharray="1 3" strokeLinecap="round" />
+        {/* hair, seen between dupatta and face */}
+        <path d="M112,60 C98,60 88,70 85,86 C83,100 85,116 90,128 L98,126 C95,112 95,96 99,82 C102,72 106,65 114,62 Z" fill="#2B0A0E" />
 
-        {/* neck */}
-        <path d="M92,128 L90,160 L116,160 L113,128 Z" fill={SKIN_SHADE} />
-
-        {/* hair under the dupatta */}
-        <path d="M102,56 C86,58 76,72 76,92 C76,104 80,114 86,120 L94,112 C90,100 90,84 96,72 C99,66 104,61 110,59 Z" fill={HAIR} />
-
-        {/* face in profile, looking right */}
+        {/* face, neck and shoulder: cream silhouette */}
         <path
-          d="M104,58 C116,58 124,66 125,77 L126,85 C128,89 133,94 133,97 C133,99.5 130,100.5 127,100.5
-             C128,103 128,105 126.5,107 C127.5,108.5 127,111 124.5,112.5 C124.5,117 123,121 119,124
-             C116,126 114,128 113.5,134 L92,134 C90,126 88,120 88,112 C86,96 90,76 96,66 C98,61 101,58 104,58 Z"
-          fill={SKIN}
+          d="M112,62 C120,63 125,70 126,78 C126.5,81 126,83 127,85 C128.5,88 131,92 134,96
+             C135,97.5 134,99 132,99.5 C130.5,100 129,100.2 128.5,101 C128.6,102.5 129.6,103.5 129.4,104.6
+             C129.2,105.6 127.8,106 127.6,106.6 C128.6,107.4 128.8,109 127.6,110 C126.6,110.8 126,112 126.6,114
+             C127,117 125.6,120 122,121.5 C118,123 115,125 114,130 C113,140 114,150 118,160
+             C126,166 140,172 150,200 L70,200 C78,178 86,160 92,142 C94,128 96,110 99,90 C101,76 105,66 112,62 Z"
+          fill={CREAM}
         />
-        {/* ear */}
-        <ellipse cx="97" cy="96" rx="4.6" ry="7" fill={SKIN_SHADE} />
 
-        {/* brow, lowered eye and lashes */}
-        <path d="M109,80 Q115,77 121,79.5" stroke={HAIR} strokeWidth="1.8" fill="none" strokeLinecap="round" />
-        <path d="M110,88 Q115,91.5 120.5,88" stroke={HAIR} strokeWidth="1.8" fill="none" strokeLinecap="round" />
-        <path d="M112,89.5 L111,92 M115,90.6 L114.6,93.2 M118,90 L118.4,92.6" stroke={HAIR} strokeWidth="1" strokeLinecap="round" />
-        {/* lips */}
-        <path d="M126.6,106.8 Q125,106.4 122.8,108.3 Q125,108.9 127.1,108.4 Z" fill="#B4232F" />
-        <path d="M127,108.6 Q125.6,111.2 123.4,109.6 Q125.2,109.6 127,108.6 Z" fill="#9B1C27" />
-
-        {/* dupatta over the head with gold border */}
-        <path
-          d="M116,60 C112,40 84,34 68,50 C54,64 54,96 60,128 C64,150 58,172 48,200 L92,200
-             C84,176 84,152 86,132 C80,118 78,98 84,80 C90,66 102,58 116,60 Z"
-          fill="url(#bride-emblem-veil)"
-        />
-        <path
-          d="M116,60 C102,58 90,66 84,80 C78,98 80,118 86,132 C84,152 84,176 92,200"
-          stroke="var(--brand-gold)" strokeWidth="3.5" fill="none" strokeLinecap="round"
-        />
-        <path
-          d="M113,56 C104,54 92,60 86,72 C80,86 78,102 82,122"
-          stroke="var(--brand-gold-light)" strokeWidth="1.2" fill="none" strokeDasharray="1 4" strokeLinecap="round"
-        />
-        {/* butis on the dupatta */}
-        {[
-          [72, 70], [66, 96], [70, 122], [64, 150], [74, 176], [90, 48],
-        ].map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.8" fill="var(--brand-gold-light)" opacity="0.9" />
-        ))}
+        {/* brow, lowered eye with lashes, lips */}
+        <path d="M112.5,82 Q118,78.6 123.6,81" stroke={INK} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        <path d="M113.5,89.6 Q118.4,93 123.4,89.8" stroke={INK} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        <path d="M115,91.4 L114,93.8 M118,92.4 L117.6,95 M121,91.8 L121.4,94.2" stroke={INK} strokeWidth="0.9" strokeLinecap="round" />
+        <path d="M129.4,104.6 C127.6,104.2 126,105 124.6,106 C126.4,106.8 128,106.8 127.6,106.6 Z" fill="#B4232F" />
+        <path d="M127.6,106.8 C128.6,107.4 128.6,109 127.4,109.8 C126.2,109.4 125.4,108 124.8,106.6 C126,107.2 127,107.2 127.6,106.8 Z" fill="#9B1C27" />
 
         {/* maang tikka */}
-        <path d="M108,59 C114,62 118,66 120,70" stroke="var(--brand-gold)" strokeWidth="1.4" fill="none" />
-        <circle cx="120.5" cy="72" r="3" fill="var(--brand-gold)" className={twinkle} />
-        <circle cx="120.5" cy="72" r="1.2" fill="#B4232F" />
+        <path d="M107,61.5 C113,63 118,67 121,72" stroke="url(#be-gold)" strokeWidth="1.3" fill="none" />
+        <path d="M121.6,72 l2.6,3.6 l-2.6,3.6 l-2.6,-3.6 Z" fill="#D4A017" stroke="#A8740E" strokeWidth="0.5" {...sparkle(0)} />
+        <circle cx="121.6" cy="81" r="1" fill="#F5F0E6" />
 
-        {/* nath and its chain to the ear */}
-        <circle cx="128" cy="101" r="5.5" stroke="var(--brand-gold)" strokeWidth="1.6" fill="none" />
-        <path d="M123,104 C114,108 104,104 99,98" stroke="var(--brand-gold)" strokeWidth="0.9" fill="none" strokeDasharray="1.2 1.6" />
-        <circle cx="132.5" cy="103" r="1.4" fill="#F5F0E6" className={twinkle} style={animated ? { animationDelay: '0.6s' } : undefined} />
+        {/* nath: gold ring with pearls, chain back into the hair */}
+        <circle cx="131" cy="102.5" r="6.2" stroke="url(#be-gold)" strokeWidth="1.5" fill="none" />
+        <circle cx="136.4" cy="105.6" r="1.3" fill="#F5F0E6" {...sparkle(0.7)} />
+        <circle cx="135.2" cy="107.8" r="1" fill="#F5F0E6" />
+        <path d="M125.4,106.6 C116,110 106,104 100,94" stroke="url(#be-gold)" strokeWidth="0.8" fill="none" strokeDasharray="1.1 1.5" />
 
-        {/* jhumka */}
-        <path d="M97,102 L97,106" stroke="var(--brand-gold)" strokeWidth="1.2" />
-        <path d="M91.5,113 Q97,103 102.5,113 Z" fill="var(--brand-gold)" />
-        {[92.5, 95, 97.5, 100, 102].map((x) => (
-          <circle key={x} cx={x} cy="115" r="0.9" fill="var(--brand-gold-light)" />
+        {/* jhumka hanging below the dupatta edge */}
+        <path d="M104,104 L104,110" stroke="#D4A017" strokeWidth="1.1" />
+        <circle cx="104" cy="110.4" r="1.7" fill="#B4232F" stroke="#D4A017" strokeWidth="0.6" />
+        <path d="M98,121 Q104,108.5 110,121 Z" fill="#D4A017" stroke="#A8740E" strokeWidth="0.6" {...sparkle(1.3)} />
+        {[99, 101.5, 104, 106.5, 109].map((x) => (
+          <circle key={x} cx={x} cy="123.2" r="1" fill="#F5F0E6" />
         ))}
-        <circle cx="97" cy="110" r="1.2" fill="#B4232F" className={twinkle} style={animated ? { animationDelay: '1.2s' } : undefined} />
 
-        {/* choker and rani haar */}
-        <path d="M91,140 Q102,148 114,141" stroke="var(--brand-gold)" strokeWidth="3.2" fill="none" strokeLinecap="round" />
-        <path d="M90,148 Q102,162 116,149" stroke="var(--brand-gold)" strokeWidth="1.6" fill="none" strokeDasharray="0.1 3.4" strokeLinecap="round" />
-        <circle cx="102.5" cy="146" r="2" fill="#B4232F" />
+        {/* choker and haar */}
+        <path d="M113.6,138 C108,141 102,141 96.6,138.6" stroke="url(#be-gold)" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+        {[100, 104, 108, 112].map((x, i) => (
+          <path key={x} d={`M${x},${141 + (i === 1 || i === 2 ? 0.6 : 0)} l0,3.4`} stroke="url(#be-gold)" strokeWidth="1.2" strokeLinecap="round" />
+        ))}
+        <circle cx="105.5" cy="140" r="1.6" fill="#B4232F" />
+        <path d="M95,148 C102,158 112,158 117,150" stroke="url(#be-gold)" strokeWidth="1.6" fill="none" strokeDasharray="0.1 3.2" strokeLinecap="round" />
+
+        {/* dupatta over the head and down the back */}
+        <path
+          d="M114,60 C110,42 86,36 72,48 C58,60 58,84 60,104 C62,128 56,156 42,200 L100,200
+             C90,186 84,170 82,156 C84,140 84,126 82,114 C80,100 80,86 84,76 C90,64 100,58 114,60 Z"
+          fill="url(#be-veil)"
+        />
+        <path
+          d="M114,60 C110,42 86,36 72,48 C58,60 58,84 60,104 C62,128 56,156 42,200 L100,200
+             C90,186 84,170 82,156 C84,140 84,126 82,114 C80,100 80,86 84,76 C90,64 100,58 114,60 Z"
+          fill="url(#be-buti)"
+        />
+        {/* gota border and lace scallops along the front edge */}
+        <path
+          d="M114,60 C100,58 90,64 84,76 C80,86 80,100 82,114 C84,126 84,140 82,156 C84,170 90,186 100,200"
+          stroke="#7A4E05" strokeWidth="4.2" fill="none" strokeLinecap="round"
+        />
+        <path
+          d="M114,60 C100,58 90,64 84,76 C80,86 80,100 82,114 C84,126 84,140 82,156 C84,170 90,186 100,200"
+          stroke="#F7D774" strokeWidth="1.2" fill="none" strokeDasharray="2 2.2" strokeLinecap="round"
+        />
+        {LACE.map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x + 1.8} cy={y + 0.6} r="1.2" fill="#F7D774" />
+        ))}
+        {/* a fold line for depth */}
+        <path d="M72,52 C64,70 66,100 68,124 C70,150 64,174 56,200" stroke="#9C6C0B" strokeWidth="1" fill="none" opacity="0.6" />
       </g>
 
-      {/* lotus at the foot of the medallion */}
-      <path d="M100,188 C94,182 94,176 100,170 C106,176 106,182 100,188 Z" fill="var(--brand-gold)" />
-      <path d="M100,188 C92,186 86,182 84,176 C92,176 97,180 100,188 Z M100,188 C108,186 114,182 116,176 C108,176 103,180 100,188 Z" fill="var(--brand-gold-light)" />
+      {/* inner rim */}
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#F7D774" strokeWidth="1.2" />
     </Svg>
   );
 }

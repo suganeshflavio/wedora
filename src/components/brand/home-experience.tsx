@@ -308,8 +308,8 @@ export function HomeExperience() {
               Make every wedding unforgettable
             </h2>
             <p className="text-sm text-white/85 sm:text-base">
-              Planners, couples and staff sign in to manage their celebrations. Guests join with
-              their mobile number from the wedding QR.
+              Couples, families and guests sign in with email or Google to plan, shortlist and join
+              weddings. Planners, venue teams and admins use the console.
             </p>
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/services" className="w-full sm:w-auto">
@@ -318,13 +318,15 @@ export function HomeExperience() {
                   <ArrowRight className="h-4 w-4" />
                 </WedoraButton>
               </Link>
-              <Link
-                href="/login"
-                className="text-sm font-medium text-white underline-offset-4 hover:underline"
-              >
-                Sign in to Console →
+              <Link href="/signin" className="w-full sm:w-auto">
+                <WedoraButton variant="outline" className="h-12 w-full border-white/70 bg-white/10 px-8 text-base text-white hover:!bg-white/20 sm:w-auto">
+                  Sign in
+                </WedoraButton>
               </Link>
             </div>
+            <Link href="/login" className="inline-block text-xs font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
+              Planner &amp; admin console →
+            </Link>
           </div>
         </motion.div>
       </section>
