@@ -95,7 +95,7 @@ export default function AdminProEnquiriesPage() {
     <div className="space-y-5">
       <div>
         <Typography.Title level={3} className="!mb-1 !font-serif">
-          Photographer &amp; makeup enquiries
+          Wedding pro enquiries
         </Typography.Title>
         <Typography.Text type="secondary">
           Follow up with customers. They get an email each time you change the status or reply. Marking an enquiry Booked lets the customer review the pro after the wedding.
@@ -112,6 +112,7 @@ export default function AdminProEnquiriesPage() {
             { value: 'ALL', label: 'All' },
             { value: 'PHOTOGRAPHY', label: 'Photography' },
             { value: 'MAKEUP', label: 'Makeup' },
+            { value: 'CATERING', label: 'Catering' },
           ]}
         />
         <Select

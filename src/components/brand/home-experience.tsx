@@ -11,7 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
-import { Bride, HeartMotif, Mandap, MehendiHand, VanityMirror, WeddingCamera, WeddingCouple } from '@/components/brand/illustrations';
+import { BananaLeafFeast, Bride, HeartMotif, Mandap, MehendiHand, VanityMirror, WeddingCamera, WeddingCouple } from '@/components/brand/illustrations';
 import { AmbientParticles } from '@/components/brand/worlds';
 import {
   Diya,
@@ -74,6 +74,16 @@ const WORLDS = [
     background: 'linear-gradient(135deg, #F48FB1, #C2185B 55%, #7F1D1D)',
     art: VanityMirror,
     artClass: 'right-0 top-2 h-40 w-36',
+  },
+  {
+    world: 'catering',
+    kicker: 'Feasts & menus',
+    title: 'Catering & Feasts',
+    cta: 'Find your caterer',
+    href: '/caterers',
+    background: 'linear-gradient(135deg, #2F8F46, #1F6B33 55%, #7F1D1D)',
+    art: BananaLeafFeast,
+    artClass: '-right-6 top-4 h-32 w-48 -rotate-6',
   },
   {
     world: 'planner',

@@ -55,7 +55,7 @@ const NAV_ITEMS = [
   {
     key: '/super-admin/pros',
     icon: <Camera className="h-4 w-4" />,
-    label: <Link href="/super-admin/pros">Photographers &amp; Makeup</Link>,
+    label: <Link href="/super-admin/pros">Wedding Pros</Link>,
   },
   {
     key: '/super-admin/pro-enquiries',

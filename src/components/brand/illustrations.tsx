@@ -571,3 +571,78 @@ export function CompactMotif({ className, style }: ArtProps) {
     </Svg>
   );
 }
+
+// ---- Catering & Feasts --------------------------------------------------------------------------
+
+/** A banana leaf feast: rice, sambar, poriyal, sweets and a payasam cup, with steam rising. */
+export function BananaLeafFeast({ className, style, animated = false }: ArtProps & { animated?: boolean }) {
+  return (
+    <Svg viewBox="0 0 260 170" className={className} style={style}>
+      <path d="M8,96 C30,40 150,22 252,54 C240,120 120,160 18,132 Z" fill="#2F8F46" />
+      <path d="M8,96 C30,40 150,22 252,54 C240,120 120,160 18,132 Z" fill="none" stroke="#1F6B33" strokeWidth="2" />
+      <path d="M14,112 C90,100 170,80 250,56" stroke="#9BD3A5" strokeWidth="2.4" fill="none" />
+      {[40, 70, 100, 130, 160, 190, 220].map((x, i) => (
+        <path key={x} d={`M${x},${110 - i * 7.5} C${x + 6},${90 - i * 7} ${x + 14},${78 - i * 6} ${x + 22},${70 - i * 5}`} stroke="#5BB06D" strokeWidth="1" fill="none" opacity="0.7" />
+      ))}
+      {/* rice mound + sambar */}
+      <ellipse cx="128" cy="98" rx="34" ry="16" fill="#FFF8E7" />
+      <ellipse cx="124" cy="92" rx="22" ry="9" fill="#FFFFFF" />
+      <ellipse cx="140" cy="100" rx="14" ry="6" fill="#D97706" opacity="0.9" />
+      {/* poriyal, kootu, pickle */}
+      <ellipse cx="74" cy="82" rx="14" ry="7" fill="#84CC16" />
+      <ellipse cx="102" cy="70" rx="12" ry="6" fill="#FBBF24" />
+      <ellipse cx="138" cy="62" rx="10" ry="5" fill="#B91C1C" />
+      <ellipse cx="172" cy="70" rx="13" ry="6" fill="#F59E0B" />
+      {/* sweets */}
+      <circle cx="198" cy="80" r="8" fill="#F59E0B" />
+      <circle cx="196" cy="77" r="2" fill="#FCD34D" />
+      <path d="M212,92 c6,-8 16,-2 10,4 c-6,6 -14,-2 -6,-6" stroke="#EA580C" strokeWidth="3" fill="none" strokeLinecap="round" />
+      {/* payasam cup */}
+      <path d="M176,108 L206,108 L202,124 L180,124 Z" fill="var(--brand-gold)" />
+      <ellipse cx="191" cy="108" rx="15" ry="4" fill="#FDE7C2" />
+      {/* steam */}
+      {[116, 130, 144].map((x, i) => (
+        <path
+          key={x}
+          d={`M${x},78 C${x - 6},66 ${x + 6},58 ${x},46`}
+          stroke="#FFFFFF"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.75"
+          className={animated ? 'wedora-steam' : undefined}
+          style={animated ? { animationDelay: `${i * 0.5}s` } : undefined}
+        />
+      ))}
+    </Svg>
+  );
+}
+
+export function LeafMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 26 18" className={className} style={style}>
+      <path d="M1,12 C5,2 18,0 25,4 C22,14 10,18 1,12 Z" fill="currentColor" />
+      <path d="M2,12 C10,10 18,7 24,4" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="1" fill="none" />
+    </Svg>
+  );
+}
+
+export function LadduMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 20 20" className={className} style={style}>
+      <circle cx="10" cy="10" r="9" fill="currentColor" />
+      {[[6, 7], [12, 6], [9, 12], [14, 12], [5, 13]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.2" fill="#FDE68A" />
+      ))}
+    </Svg>
+  );
+}
+
+export function ChilliMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 26 14" className={className} style={style}>
+      <path d="M4,6 C10,12 20,13 25,8 C20,9 12,7 6,3 Z" fill="currentColor" />
+      <path d="M2,2 C3,4 4,5 6,4" stroke="#2F8F46" strokeWidth="2" fill="none" strokeLinecap="round" />
+    </Svg>
+  );
+}

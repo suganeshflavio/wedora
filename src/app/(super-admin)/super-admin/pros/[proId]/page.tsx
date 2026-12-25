@@ -16,7 +16,7 @@ export default function EditProPage() {
   return (
     <div className="space-y-4">
       <Link href="/super-admin/pros" className="inline-flex items-center gap-1 text-sm text-ink-secondary hover:text-primary">
-        <ArrowLeft className="h-4 w-4" /> Photographers &amp; Makeup
+        <ArrowLeft className="h-4 w-4" /> Wedding pros
       </Link>
       {isLoading ? (
         <LoadingState label="Loading…" />

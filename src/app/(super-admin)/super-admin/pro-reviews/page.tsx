@@ -83,7 +83,7 @@ export default function AdminProReviewsPage() {
     <div className="space-y-5">
       <div>
         <Typography.Title level={3} className="!mb-1 !font-serif">
-          Photographer &amp; makeup reviews
+          Wedding pro reviews
         </Typography.Title>
         <Typography.Text type="secondary">
           Reviews come from couples whose enquiry was marked Booked, after their wedding. Hide anything abusive or off-topic; the rating updates straight away.

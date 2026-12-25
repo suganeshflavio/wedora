@@ -63,7 +63,7 @@ function toValues(category: ProCategory, p?: AdminProDetail): Partial<FormValues
   if (!p) {
     return {
       category,
-      priceUnit: category === 'MAKEUP' ? 'PER_PERSON' : 'PER_DAY',
+      priceUnit: PRO_CATEGORIES[category].defaultPriceUnit,
       travelsOutstation: true,
       services: [],
       languages: ['Tamil', 'English'],
@@ -229,19 +229,20 @@ export function AdminProForm({ pro, category: initialCategory = 'PHOTOGRAPHY' }:
             <Form.Item name="category" label="Category" rules={[{ required: true }]}>
               <Select
                 disabled={Boolean(pro)}
-                onChange={() => form.setFieldsValue({ services: [] })}
+                onChange={(c: ProCategory) => form.setFieldsValue({ services: [], priceUnit: PRO_CATEGORIES[c].defaultPriceUnit })}
                 options={[
                   { value: 'PHOTOGRAPHY', label: 'Photography & Films' },
                   { value: 'MAKEUP', label: 'Makeup Artist' },
+                  { value: 'CATERING', label: 'Catering & Feasts' },
                 ]}
               />
             </Form.Item>
             <Form.Item name="name" label="Studio / artist name" rules={[{ required: true, whitespace: true, message: 'Enter the name' }]}>
-              <Input maxLength={160} placeholder={category === 'MAKEUP' ? 'Glow by Meera' : 'Frames & Vows Studio'} />
+              <Input maxLength={160} placeholder={config.examples.name} />
             </Form.Item>
           </div>
           <Form.Item name="tagline" label="Tagline">
-            <Input maxLength={160} placeholder={category === 'MAKEUP' ? 'Soft, glowing bridal looks' : 'Candid stories, cinematic films'} />
+            <Input maxLength={160} placeholder={config.examples.tagline} />
           </Form.Item>
           <Form.Item name="description" label="About">
             <Input.TextArea rows={4} maxLength={5000} showCount />
@@ -294,7 +295,7 @@ export function AdminProForm({ pro, category: initialCategory = 'PHOTOGRAPHY' }:
                   <div key={field.key} className="rounded-xl border border-border-subtle p-3">
                     <div className="flex flex-wrap items-start gap-2">
                       <Form.Item name={[field.name, 'name']} className="!mb-2 min-w-48 flex-1" rules={[{ required: true, whitespace: true, message: 'Package name' }]}>
-                        <Input placeholder={category === 'MAKEUP' ? 'Bridal HD' : 'Wedding day: photo + film'} maxLength={80} />
+                        <Input placeholder={config.examples.packageName} maxLength={80} />
                       </Form.Item>
                       <Form.Item name={[field.name, 'priceRupees']} className="!mb-2 w-40">
                         <InputNumber<number> {...rupee} placeholder="Price ₹" />
@@ -305,7 +306,7 @@ export function AdminProForm({ pro, category: initialCategory = 'PHOTOGRAPHY' }:
                       <Input maxLength={600} placeholder="Short description" />
                     </Form.Item>
                     <Form.Item name={[field.name, 'inclusionsText']} className="!mb-0" extra="One inclusion per line (up to 15)">
-                      <Input.TextArea rows={3} placeholder={category === 'MAKEUP' ? 'Airbrush base\nHairstyling\nSaree draping' : '2 photographers\n1 cinematographer\n300 edited photos'} />
+                      <Input.TextArea rows={3} placeholder={config.examples.inclusions} />
                     </Form.Item>
                   </div>
                 ))}
@@ -319,6 +320,7 @@ export function AdminProForm({ pro, category: initialCategory = 'PHOTOGRAPHY' }:
           </Form.List>
         </Card>
 
+        {category === 'PHOTOGRAPHY' || (pro?.filmLinks.length ?? 0) > 0 ? (
         <Card title="Films">
           <p className="mb-2 text-xs text-ink-muted">YouTube or Vimeo links only. They play on the listing page.</p>
           <Form.List name="filmLinks">
@@ -348,6 +350,7 @@ export function AdminProForm({ pro, category: initialCategory = 'PHOTOGRAPHY' }:
             )}
           </Form.List>
         </Card>
+        ) : null}
 
         <Card title="Location">
           <Form.Item name="studioAddress" label="Studio address">

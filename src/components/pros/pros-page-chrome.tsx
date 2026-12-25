@@ -1,27 +1,26 @@
 'use client';
 
 import type { ProCategory } from '@wedora/shared-types';
-import { Camera, ClipboardList, Heart, Search, Sparkles } from 'lucide-react';
+import { ClipboardList, Heart, Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { FilmReel, VanityMirror, WeddingCamera } from '@/components/brand/illustrations';
+import { BananaLeafFeast, FilmReel, VanityMirror, WeddingCamera } from '@/components/brand/illustrations';
 import { WorldBackdrop, WorldGate } from '@/components/brand/worlds';
 import { PublicFooter, PublicHeader } from '@/components/brand/public-chrome';
-import { PRO_CATEGORIES } from '@/lib/pros';
+import { PRO_CATEGORIES, PRO_CATEGORY_LIST } from '@/lib/pros';
 
 export function ProsPageChrome({ category, children }: { category: ProCategory; children: ReactNode }) {
   const pathname = usePathname();
   const config = PRO_CATEGORIES[category];
   const base = config.path;
   const tabs = [
-    { href: base, label: category === 'MAKEUP' ? 'Find artists' : 'Find photographers', icon: Search },
+    { href: base, label: config.findLabel, icon: Search },
     { href: `${base}/shortlist`, label: 'Shortlist', icon: Heart },
     { href: `${base}/enquiries`, label: 'My enquiries', icon: ClipboardList },
   ];
   const active = (href: string) => (href === base ? pathname === base : pathname === href || pathname.startsWith(`${href}/`));
-  const other = PRO_CATEGORIES[category === 'PHOTOGRAPHY' ? 'MAKEUP' : 'PHOTOGRAPHY'];
-  const OtherIcon = category === 'PHOTOGRAPHY' ? Sparkles : Camera;
+  const others = PRO_CATEGORY_LIST.filter((c) => c !== category).map((c) => PRO_CATEGORIES[c]);
 
   return (
     <div className="wedora-rangoli-bg relative min-h-screen overflow-x-hidden bg-canvas text-ink">
@@ -36,6 +35,8 @@ export function ProsPageChrome({ category, children }: { category: ProCategory; 
                 <FilmReel animated className="absolute -left-14 top-12 h-20 w-28 opacity-80" />
                 <WeddingCamera animated className="absolute right-0 top-0 h-28 w-36 rotate-6 drop-shadow-md" />
               </>
+            ) : category === 'CATERING' ? (
+              <BananaLeafFeast animated className="h-full w-full drop-shadow-md" />
             ) : (
               <VanityMirror animated className="h-full w-full drop-shadow-md" />
             )}
@@ -56,18 +57,26 @@ export function ProsPageChrome({ category, children }: { category: ProCategory; 
           ))}
         </nav>
         {children}
-        <Link
-          href={other.path}
-          className="mt-10 flex items-center gap-3 rounded-2xl border border-border-gold/60 bg-surface-tinted p-4 transition hover:shadow-[var(--shadow-gold)]"
-        >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[image:var(--brand-gradient)] text-white">
-            <OtherIcon className="h-5 w-5" />
-          </span>
-          <span>
-            <span className="block font-serif text-lg font-semibold text-ink">Also need {other.singular === 'makeup artist' ? 'a makeup artist' : 'a photographer'}?</span>
-            <span className="block text-xs text-ink-secondary">Step into {other.title} →</span>
-          </span>
-        </Link>
+        <div className="mt-10 grid gap-3 sm:grid-cols-2">
+          {others.map((other) => {
+            const Icon = other.icon;
+            return (
+              <Link
+                key={other.path}
+                href={other.path}
+                className="flex items-center gap-3 rounded-2xl border border-border-gold/60 bg-surface-tinted p-4 transition hover:shadow-[var(--shadow-gold)]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[image:var(--brand-gradient)] text-white">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block font-serif text-lg font-semibold text-ink">Also need {other.aSingular}?</span>
+                  <span className="block text-xs text-ink-secondary">Step into {other.title} →</span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </main>
       <PublicFooter />
     </div>

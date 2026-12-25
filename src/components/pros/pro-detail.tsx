@@ -7,7 +7,6 @@ import {
   AtSign,
   BadgeCheck,
   CalendarX,
-  Camera,
   Check,
   Clapperboard,
   Globe,
@@ -19,7 +18,6 @@ import {
   Phone,
   Plane,
   Send,
-  Sparkles,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -70,7 +68,7 @@ function ProView({ pro }: { pro: ProDetail }) {
   const [active, setActive] = useState(0);
   const [burst, setBurst] = useState(0);
   const films = pro.filmLinks.map((l) => ({ link: l, embed: filmEmbedUrl(l) })).filter((f) => f.embed);
-  const Placeholder = pro.category === 'MAKEUP' ? Sparkles : Camera;
+  const Placeholder = config.icon;
   const here = `${config.path}/${pro.slug}`;
 
   const toggleShortlist = () => {
@@ -91,7 +89,7 @@ function ProView({ pro }: { pro: ProDetail }) {
   return (
     <div className="space-y-6">
       <Link href={config.path} className="inline-flex items-center gap-1 text-sm text-ink-secondary hover:text-primary">
-        <ArrowLeft className="h-4 w-4" /> All {config.shortTitle.toLowerCase() === 'makeup' ? 'makeup artists' : config.shortTitle.toLowerCase()}
+        <ArrowLeft className="h-4 w-4" /> All {config.plural}
       </Link>
 
       {/* Portfolio */}
@@ -465,8 +463,8 @@ function EnquiryCard({ pro, signedIn, here }: { pro: ProDetail; signedIn: boolea
         ) : null}
         <div className="grid grid-cols-2 gap-x-3">
           {config.peopleLabel ? (
-            <Form.Item name="peopleCount" label="People">
-              <InputNumber min={1} max={500} className="w-full" placeholder="e.g. 4" />
+            <Form.Item name="peopleCount" label={config.peopleLabel}>
+              <InputNumber min={1} max={pro.category === 'CATERING' ? 100000 : 500} className="w-full" placeholder={pro.category === 'CATERING' ? 'e.g. 800' : 'e.g. 4'} />
             </Form.Item>
           ) : null}
           <Form.Item name="budgetRupees" label="Budget (₹)" className={config.peopleLabel ? '' : 'col-span-2'}>
@@ -477,7 +475,7 @@ function EnquiryCard({ pro, signedIn, here }: { pro: ProDetail; signedIn: boolea
           <Input.TextArea
             rows={3}
             maxLength={2000}
-            placeholder={pro.category === 'MAKEUP' ? 'Look you want, functions, trial date, venue…' : 'Functions, number of days, style you love…'}
+            placeholder={config.messagePlaceholder}
           />
         </Form.Item>
         <WedoraButton type="submit" className="w-full" disabled={send.isPending}>

@@ -607,3 +607,12 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .wedora-card-rise { animation: none; }
 }
+@keyframes wedora-steam {
+  0% { transform: translateY(6px); opacity: 0; }
+  40% { opacity: 0.8; }
+  100% { transform: translateY(-10px); opacity: 0; }
+}
+.wedora-steam { animation: wedora-steam 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wedora-steam { animation: none; opacity: 0.6; }
+}

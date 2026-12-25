@@ -160,6 +160,7 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     slug: 'catering',
     title: 'Catering & Feasts',
+    action: { href: '/caterers', label: 'Find wedding caterers near you' },
     shortLabel: 'Catering',
     tagline: 'Royal regional thalis, live chaat counters & gourmet banquets',
     group: 'Venue & Hospitality',

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ProCard as ProCardData } from '@wedora/shared-types';
-import { BadgeCheck, Camera, Heart, MapPin, Plane, Sparkles } from 'lucide-react';
+import { BadgeCheck, Heart, MapPin, Plane } from 'lucide-react';
 import Link from 'next/link';
 import { StarRating } from '@/components/venues/venue-reviews';
 import { PRO_CATEGORIES, SERVICE_LABELS, proPhotoSrc } from '@/lib/pros';
@@ -16,7 +16,7 @@ interface ProCardProps {
 export function ProCard({ pro, shortlisted, onToggleShortlist }: ProCardProps) {
   const cover = proPhotoSrc(pro.coverPhotoUrl);
   const config = PRO_CATEGORIES[pro.category];
-  const Placeholder = pro.category === 'MAKEUP' ? Sparkles : Camera;
+  const Placeholder = config.icon;
 
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-gold)]">

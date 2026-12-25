@@ -1,4 +1,5 @@
-import type { MakeupService, PhotographyService, ProCategory, ProEnquiryStatus, ProPriceUnit, ProService } from '@wedora/shared-types';
+import type { CateringService, MakeupService, PhotographyService, ProCategory, ProEnquiryStatus, ProPriceUnit, ProService } from '@wedora/shared-types';
+import { Camera, Sparkles, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 
 export const PHOTOGRAPHY_SERVICE_LABELS: Record<PhotographyService, string> = {
   CANDID_PHOTOGRAPHY: 'Candid photography',
@@ -27,12 +28,30 @@ export const MAKEUP_SERVICE_LABELS: Record<MakeupService, string> = {
   NAIL_ART: 'Nail art',
 };
 
-export const SERVICE_LABELS: Record<ProService, string> = { ...PHOTOGRAPHY_SERVICE_LABELS, ...MAKEUP_SERVICE_LABELS };
+export const CATERING_SERVICE_LABELS: Record<CateringService, string> = {
+  PURE_VEG: 'Pure veg',
+  NON_VEG: 'Non-veg',
+  JAIN_FOOD: 'Jain food',
+  BANANA_LEAF_MEALS: 'Banana leaf meals',
+  SOUTH_INDIAN: 'South Indian',
+  NORTH_INDIAN: 'North Indian',
+  CHETTINAD: 'Chettinad',
+  BIRYANI: 'Biryani',
+  BREAKFAST_TIFFIN: 'Breakfast & tiffin',
+  LIVE_COUNTERS: 'Live counters',
+  SWEETS_DESSERTS: 'Sweets & desserts',
+  FOOD_TASTING: 'Food tasting',
+  SERVING_STAFF: 'Serving staff',
+  TABLEWARE: 'Tableware & setup',
+};
+
+export const SERVICE_LABELS: Record<ProService, string> = { ...PHOTOGRAPHY_SERVICE_LABELS, ...MAKEUP_SERVICE_LABELS, ...CATERING_SERVICE_LABELS };
 
 export const PRICE_UNIT_LABELS: Record<ProPriceUnit, string> = {
   PER_DAY: 'per day',
   PER_EVENT: 'per event',
   PER_PERSON: 'per person',
+  PER_PLATE: 'per plate',
   PACKAGE: 'package',
 };
 
@@ -45,13 +64,22 @@ export const PRO_ENQUIRY_STATUS_STYLES: Record<ProEnquiryStatus, string> = {
 
 export interface ProCategoryConfig {
   category: ProCategory;
-  path: '/photographers' | '/makeup-artists';
+  path: '/photographers' | '/makeup-artists' | '/caterers';
+  icon: LucideIcon;
+  findLabel: string;
+  /** "a photographer" style phrase used in cross-links. */
+  aSingular: string;
+  /** Lower-case plural for "All …" links. */
+  plural: string;
+  defaultPriceUnit: ProPriceUnit;
+  messagePlaceholder: string;
+  examples: { name: string; tagline: string; packageName: string; inclusions: string };
   title: string;
   shortTitle: string;
   singular: string;
   heading: string;
   intro: string;
-  world: 'photography' | 'makeup';
+  world: 'photography' | 'makeup' | 'catering';
   serviceLabels: Record<string, string>;
   /** Services shown as quick filter chips on the directory. */
   quickServices: ProService[];
@@ -68,6 +96,13 @@ export const PRO_CATEGORIES: Record<ProCategory, ProCategoryConfig> = {
     heading: 'Find your wedding photographer',
     intro: 'Candid photographers and wedding filmmakers near you, with portfolios, films, packages and open dates.',
     world: 'photography',
+    icon: Camera,
+    findLabel: 'Find photographers',
+    aSingular: 'a photographer',
+    plural: 'photographers',
+    defaultPriceUnit: 'PER_DAY',
+    messagePlaceholder: 'Functions, number of days, style you love…',
+    examples: { name: 'Frames & Vows Studio', tagline: 'Candid stories, cinematic films', packageName: 'Wedding day: photo + film', inclusions: '2 photographers\n1 cinematographer\n300 edited photos' },
     serviceLabels: PHOTOGRAPHY_SERVICE_LABELS,
     quickServices: ['CANDID_PHOTOGRAPHY', 'CINEMATIC_FILM', 'PRE_WEDDING_SHOOT', 'DRONE'],
     peopleLabel: null,
@@ -81,11 +116,40 @@ export const PRO_CATEGORIES: Record<ProCategory, ProCategoryConfig> = {
     heading: 'Find your bridal makeup artist',
     intro: 'Bridal makeup artists near you, with looks, packages, trials and open dates. Many come to your venue.',
     world: 'makeup',
+    icon: Sparkles,
+    findLabel: 'Find artists',
+    aSingular: 'a makeup artist',
+    plural: 'makeup artists',
+    defaultPriceUnit: 'PER_PERSON',
+    messagePlaceholder: 'Look you want, functions, trial date, venue…',
+    examples: { name: 'Glow by Meera', tagline: 'Soft, glowing bridal looks', packageName: 'Bridal HD', inclusions: 'Airbrush base\nHairstyling\nSaree draping' },
     serviceLabels: MAKEUP_SERVICE_LABELS,
     quickServices: ['BRIDAL_MAKEUP', 'HD_MAKEUP', 'AIRBRUSH_MAKEUP', 'SAREE_DRAPING'],
     peopleLabel: 'People to get ready (bride, family…)',
   },
+  CATERING: {
+    category: 'CATERING',
+    path: '/caterers',
+    title: 'Catering & Feasts',
+    shortTitle: 'Caterers',
+    singular: 'caterer',
+    heading: 'Find your wedding caterer',
+    intro: 'Wedding caterers near you, from banana leaf feasts to live counters, with menus, per-plate prices and open dates.',
+    world: 'catering',
+    icon: UtensilsCrossed,
+    findLabel: 'Find caterers',
+    aSingular: 'a caterer',
+    plural: 'caterers',
+    defaultPriceUnit: 'PER_PLATE',
+    messagePlaceholder: 'Functions, veg / non-veg split, menu ideas, food tasting date…',
+    examples: { name: 'Annapoorna Feasts', tagline: 'Banana leaf feasts, served with love', packageName: 'Veg wedding lunch', inclusions: 'Welcome drink\n2 sweets\nRice, sambar, rasam\n4 poriyal & kootu\nPaneer gravy\nPayasam & ice cream' },
+    serviceLabels: CATERING_SERVICE_LABELS,
+    quickServices: ['PURE_VEG', 'NON_VEG', 'BANANA_LEAF_MEALS', 'LIVE_COUNTERS'],
+    peopleLabel: 'Guests (plates)',
+  },
 };
+
+export const PRO_CATEGORY_LIST: ProCategory[] = ['PHOTOGRAPHY', 'MAKEUP', 'CATERING'];
 
 export const categoryFor = (c: ProCategory) => PRO_CATEGORIES[c];
 

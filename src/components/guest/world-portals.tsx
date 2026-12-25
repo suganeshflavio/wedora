@@ -4,7 +4,10 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ComponentType, CSSProperties } from 'react';
 import {
+  BananaLeafFeast,
   BrushMotif,
+  LadduMotif,
+  LeafMotif,
   CameraMotif,
   CoinMotif,
   DiyaMotif,
@@ -91,7 +94,15 @@ export function WorldPortals({ eventId, giftsEnabled }: { eventId: string; gifts
       art: VanityMirror,
       artClass: '-bottom-4 -right-2 h-28 w-24',
       motifs: [LipstickMotif, BrushMotif],
-      wide: true,
+    },
+    {
+      href: '/caterers',
+      title: 'Caterers',
+      hint: 'Banana leaf feasts & live counters',
+      background: 'linear-gradient(135deg, #2F8F46, #1F6B33 60%, #7F1D1D)',
+      art: BananaLeafFeast,
+      artClass: '-bottom-3 -right-6 h-16 w-28 -rotate-6',
+      motifs: [LeafMotif, LadduMotif],
     },
   ];
 

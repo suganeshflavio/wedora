@@ -6,9 +6,13 @@
  * Everything is decorative (aria-hidden, pointer-events-none), CSS-animated and switched off
  * when the device asks for reduced motion.
  */
-import { Camera, CalendarHeart, ClipboardList, Gift, HeartHandshake, Landmark, Sparkles, type LucideIcon } from 'lucide-react';
+import { Camera, CalendarHeart, UtensilsCrossed, ClipboardList, Gift, HeartHandshake, Landmark, Sparkles, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ComponentType, type CSSProperties } from 'react';
 import {
+  BananaLeafFeast,
+  ChilliMotif,
+  LadduMotif,
+  LeafMotif,
   Bride,
   BrushMotif,
   CameraMotif,
@@ -34,7 +38,7 @@ import {
 } from '@/components/brand/illustrations';
 import { Mandala } from '@/components/brand/ornaments';
 
-export type World = 'home' | 'connect' | 'gifts' | 'venues' | 'planner' | 'schedule' | 'photography' | 'makeup' | 'plain';
+export type World = 'home' | 'connect' | 'gifts' | 'venues' | 'planner' | 'schedule' | 'photography' | 'makeup' | 'catering' | 'plain';
 
 type Motif = ComponentType<{ className?: string; style?: CSSProperties }>;
 
@@ -136,6 +140,20 @@ export const WORLD_THEMES: Record<Exclude<World, 'plain'>, Theme> = {
     movement: 'fall',
     count: 10,
   },
+  catering: {
+    title: 'Catering & Feasts',
+    tagline: 'A feast your guests will talk about',
+    icon: UtensilsCrossed,
+    doors: 'linear-gradient(135deg, #2F8F46, #1F6B33 55%, #7F1D1D)',
+    motifs: [
+      { motif: LeafMotif, color: '#2F8F46' },
+      { motif: LadduMotif, color: '#F59E0B' },
+      { motif: ChilliMotif, color: '#B91C1C' },
+      { motif: MarigoldMotif },
+    ],
+    movement: 'fall',
+    count: 10,
+  },
 };
 
 /** Deterministic 0..1 noise so server and client render the same particles. */
@@ -230,6 +248,12 @@ export function WorldBackdrop({ world }: { world: World }) {
       <>
         <WeddingCamera className="absolute -right-10 bottom-14 h-56 w-72 rotate-6 opacity-[0.09] sm:h-72 sm:w-96" />
         <FilmReel className="absolute -left-12 top-36 h-44 w-60 opacity-[0.07]" />
+      </>
+    ),
+    catering: (
+      <>
+        <BananaLeafFeast className="absolute -right-10 bottom-12 h-56 w-80 -rotate-6 opacity-[0.10] sm:h-72 sm:w-[26rem]" />
+        <Mandala className="wedora-spin-slow absolute -left-28 top-28 h-64 w-64 opacity-[0.06]" />
       </>
     ),
     makeup: (

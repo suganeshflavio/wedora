@@ -2,7 +2,7 @@
 
 import { Input, Segmented, Select, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { BadgeCheck, Camera, ExternalLink, Plus, Sparkles } from 'lucide-react';
+import { BadgeCheck, ExternalLink, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -36,7 +36,7 @@ export default function AdminProsPage() {
       key: 'name',
       render: (_, p) => {
         const cover = proPhotoSrc(p.coverPhotoUrl);
-        const Icon = p.category === 'MAKEUP' ? Sparkles : Camera;
+        const Icon = PRO_CATEGORIES[p.category].icon;
         return (
           <div className="flex items-center gap-3">
             <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-subtle">
@@ -85,9 +85,9 @@ export default function AdminProsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Typography.Title level={3} className="!mb-1 !font-serif">
-            Photographers &amp; Makeup Artists
+            Photographers, Makeup &amp; Caterers
           </Typography.Title>
-          <Typography.Text type="secondary">Add wedding pros, their portfolio, films and packages, and publish them.</Typography.Text>
+          <Typography.Text type="secondary">Add wedding pros, their portfolio, films, menus and packages, and publish them.</Typography.Text>
         </div>
         <Link href={`/super-admin/pros/new${category === 'ALL' ? '' : `?category=${category}`}`}>
           <WedoraButton>
@@ -106,6 +106,7 @@ export default function AdminProsPage() {
             { value: 'ALL', label: 'All' },
             { value: 'PHOTOGRAPHY', label: 'Photography' },
             { value: 'MAKEUP', label: 'Makeup' },
+            { value: 'CATERING', label: 'Catering' },
           ]}
         />
         <Input.Search allowClear placeholder="Search name, city or area" onSearch={(v) => { setQ(v.trim()); setPage(1); }} className="max-w-sm" />
