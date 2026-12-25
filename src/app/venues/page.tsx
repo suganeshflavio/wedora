@@ -104,7 +104,7 @@ export default function VenuesDirectoryPage() {
 
   const onToggleShortlist = (venue: VenueCardData, next: boolean) => {
     if (!signedIn) {
-      router.push(`/login?next=${encodeURIComponent('/venues')}`);
+      router.push(`/signin?next=${encodeURIComponent('/venues')}`);
       return;
     }
     toggle.mutate(

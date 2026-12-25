@@ -20,7 +20,7 @@ export function SignInGate({ title, description, children }: { title: string; de
         title={title}
         description={description}
         action={
-          <Link href={`/login?next=${encodeURIComponent(pathname)}`}>
+          <Link href={`/signin?next=${encodeURIComponent(pathname)}`}>
             <WedoraButton>Sign in</WedoraButton>
           </Link>
         }

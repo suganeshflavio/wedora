@@ -1,5 +1,6 @@
 'use client';
 
+import { Drawer } from 'antd';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -180,6 +181,12 @@ export function WeddingServiceDetailCard({
 /** Interactive 8-service explorer embedded on the landing page (`#services`). */
 export function HomeServicesExplorer() {
   const [selectedSlug, setSelectedSlug] = useState<string>(WEDDING_SERVICES[0].slug);
+  // On phones the details open in a bottom sheet; below the grid they'd be off-screen and easy to miss.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const select = (slug: string) => {
+    setSelectedSlug(slug);
+    if (window.matchMedia('(max-width: 639px)').matches) setSheetOpen(true);
+  };
   const activeService =
     WEDDING_SERVICES.find((service) => service.slug === selectedSlug) ?? WEDDING_SERVICES[0];
 
@@ -215,7 +222,7 @@ export function HomeServicesExplorer() {
               type="button"
               role="tab"
               aria-selected={selected}
-              onClick={() => setSelectedSlug(service.slug)}
+              onClick={() => select(service.slug)}
               className={`group flex flex-col items-start gap-2.5 rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer ${
                 selected
                   ? 'border-border-gold bg-surface shadow-[var(--shadow-gold)] -translate-y-0.5'
@@ -247,8 +254,23 @@ export function HomeServicesExplorer() {
         })}
       </div>
 
-      {/* Active Service Detailed Spotlight */}
-      <div className="mt-6">
+      <p className="mt-3 text-center text-xs text-ink-muted sm:hidden">Tap a service to see packages and details</p>
+
+      <Drawer
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        placement="bottom"
+        height="88dvh"
+        title={activeService.title}
+        destroyOnHidden
+        className="sm:hidden"
+        styles={{ body: { padding: 12 }, wrapper: { borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' } }}
+      >
+        <WeddingServiceDetailCard service={activeService} />
+      </Drawer>
+
+      {/* Active Service Detailed Spotlight (tablet and desktop) */}
+      <div className="mt-6 hidden sm:block">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeService.slug}

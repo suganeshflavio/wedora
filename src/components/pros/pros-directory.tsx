@@ -96,7 +96,7 @@ export function ProsDirectory({ category }: { category: ProCategory }) {
 
   const onToggleShortlist = (pro: ProCardData, next: boolean) => {
     if (!signedIn) {
-      router.push(`/login?next=${encodeURIComponent(config.path)}`);
+      router.push(`/signin?next=${encodeURIComponent(config.path)}`);
       return;
     }
     toggle.mutate(

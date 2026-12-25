@@ -66,7 +66,7 @@ export default function GoogleCallbackPage() {
         </p>
         <GoogleSignInButton nextPath={retryPath} />
         <div className="text-center text-sm">
-          <Link href={retryPath ?? '/guest/onboarding'} className="font-medium text-primary hover:underline">
+          <Link href={`/signin${retryPath ? `?next=${encodeURIComponent(retryPath)}` : ''}`} className="font-medium text-primary hover:underline">
             Sign in another way
           </Link>
         </div>

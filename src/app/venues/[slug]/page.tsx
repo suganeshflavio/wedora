@@ -78,7 +78,7 @@ function VenueView({ venue }: { venue: VenueDetail }) {
 
   const toggleShortlist = () => {
     if (!signedIn) {
-      router.push(`/login?next=${encodeURIComponent(`/venues/${venue.slug}`)}`);
+      router.push(`/signin?next=${encodeURIComponent(`/venues/${venue.slug}`)}`);
       return;
     }
     toggle.mutate(
@@ -361,7 +361,7 @@ function EnquiryCard({ venue, signedIn }: { venue: VenueDetail; signedIn: boolea
       <div className="space-y-3 rounded-2xl border border-border-gold/60 bg-surface-tinted p-4 text-center">
         <p className="font-serif text-lg font-semibold text-ink">Check availability</p>
         <p className="text-sm text-ink-secondary">Sign in to send an enquiry or book a site visit. We share it with the venue.</p>
-        <Link href={`/login?next=${encodeURIComponent(`/venues/${venue.slug}`)}`}>
+        <Link href={`/signin?next=${encodeURIComponent(`/venues/${venue.slug}`)}`}>
           <WedoraButton className="w-full">Sign in to enquire</WedoraButton>
         </Link>
       </div>

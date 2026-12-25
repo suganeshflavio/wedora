@@ -68,7 +68,7 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
             How it works
           </Link>
           <ThemeToggle />
-          <Link href="/login">
+          <Link href="/signin">
             <WedoraButton variant="outline" className="h-9 whitespace-nowrap px-3.5 text-xs sm:px-4 sm:text-sm">
               Sign in
             </WedoraButton>
@@ -158,8 +158,13 @@ export function PublicFooter({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
           </p>
           <ul className="space-y-2 text-sm text-ink-secondary">
             <li>
-              <Link href="/login" className="hover:text-primary">
+              <Link href="/signin" className="hover:text-primary">
                 Sign in
+              </Link>
+            </li>
+            <li>
+              <Link href="/login" className="hover:text-primary">
+                Planner &amp; admin console
               </Link>
             </li>
             <li>

@@ -73,7 +73,7 @@ function ProView({ pro }: { pro: ProDetail }) {
 
   const toggleShortlist = () => {
     if (!signedIn) {
-      router.push(`/login?next=${encodeURIComponent(here)}`);
+      router.push(`/signin?next=${encodeURIComponent(here)}`);
       return;
     }
     const next = !isShortlisted;
@@ -350,7 +350,7 @@ function EnquiryCard({ pro, signedIn, here }: { pro: ProDetail; signedIn: boolea
       <div className="space-y-3 rounded-2xl border border-border-gold/60 bg-surface-tinted p-4 text-center">
         <p className="font-serif text-lg font-semibold text-ink">Check your date</p>
         <p className="text-sm text-ink-secondary">Sign in to send an enquiry. We share it with the {config.singular}.</p>
-        <Link href={`/login?next=${encodeURIComponent(here)}`}>
+        <Link href={`/signin?next=${encodeURIComponent(here)}`}>
           <WedoraButton className="w-full">Sign in to enquire</WedoraButton>
         </Link>
       </div>

@@ -9,7 +9,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { passwordLoginSchema, type PasswordLoginInput } from '@wedora/validation';
 import Link from 'next/link';
 import { AuthPageLayout } from '@/components/auth/auth-page-layout';
-import { GoogleSignInButton, SignInDivider } from '@/components/auth/google-sign-in-button';
 import { LoadingState } from '@/components/ui/state-feedback';
 import { useCurrentPrincipal, usePasswordLogin } from '@/hooks/use-auth';
 import { ApiClientError, getStoredAccessToken } from '@/services/api-client';
@@ -142,10 +141,15 @@ function LoginFormContent() {
             </Button>
           </Form>
 
-          <div className="mt-5 space-y-4">
-            <SignInDivider />
-            <GoogleSignInButton nextPath={searchParams.get('next')} />
-          </div>
+          <p className="mt-5 text-center text-sm text-ink-secondary">
+            Couple, family or guest?{' '}
+            <Link
+              href={`/signin${searchParams.get('next') ? `?next=${encodeURIComponent(searchParams.get('next') as string)}` : ''}`}
+              className="font-medium text-primary hover:underline"
+            >
+              Sign in with email or Google
+            </Link>
+          </p>
     </AuthPageLayout>
   );
 }
