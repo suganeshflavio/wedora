@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { AccountMenu } from '@/components/brand/account-menu';
 import { BrandLogo } from '@/components/brand/brand-logo';
 import { Diya, Toran } from '@/components/brand/ornaments';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
-import { WedoraButton } from '@/components/ui/wedora-button';
 import { useFeatures } from '@/hooks/use-features';
 
 export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/services' | '/venues' | '/photographers' | '/makeup-artists' | '/caterers' }) {
@@ -68,11 +68,7 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
             How it works
           </Link>
           <ThemeToggle />
-          <Link href="/signin">
-            <WedoraButton variant="outline" className="h-9 whitespace-nowrap px-3.5 text-xs sm:px-4 sm:text-sm">
-              Sign in
-            </WedoraButton>
-          </Link>
+          <AccountMenu />
         </nav>
       </div>
       <Toran className="absolute inset-x-0 top-full h-8 w-full opacity-80 sm:h-10" />
