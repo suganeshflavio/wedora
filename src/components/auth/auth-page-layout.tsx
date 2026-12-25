@@ -40,7 +40,7 @@ export function AuthPageLayout({
           <CornerFlourish className="absolute left-1.5 top-2.5 h-10 w-10 opacity-50" />
           <CornerFlourish className="absolute right-1.5 top-2.5 h-10 w-10 rotate-90 opacity-50" />
           <div className="relative mb-6 space-y-2 text-center">
-            {emblem ? <div className="mx-auto -mt-1 mb-3 h-24 w-24 drop-shadow-md sm:h-28 sm:w-28">{emblem}</div> : null}
+            {emblem ? <div className="mx-auto -mt-1 mb-3 h-32 w-32 sm:h-36 sm:w-36">{emblem}</div> : null}
             <Typography.Title level={2} className="!mb-0 !font-serif !text-3xl">
               {title}
             </Typography.Title>

@@ -2,6 +2,7 @@
 
 import { ArrowRight, CalendarHeart, HeartHandshake, MapPin, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
+import { CoupleArt } from '@/components/brand/couple-art';
 import { GuestShell } from '@/components/guest/guest-shell';
 import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-feedback';
@@ -32,9 +33,12 @@ export default function GuestEventsListPage() {
   return (
     <GuestShell>
       <div className="space-y-5">
-        <div className="space-y-1">
-          <h1 className="font-serif text-3xl font-semibold text-ink">My Weddings</h1>
-          <p className="text-sm text-ink-secondary">Tap a wedding to open it.</p>
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="font-serif text-3xl font-semibold text-ink">My Weddings</h1>
+            <p className="text-sm text-ink-secondary">Tap a wedding to open it.</p>
+          </div>
+          <CoupleArt className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
         </div>
 
         {authLoading ? (
