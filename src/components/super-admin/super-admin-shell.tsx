@@ -3,6 +3,7 @@
 import { Button, Result, Space, Tag, Tooltip, Typography } from 'antd';
 import {
   Building2,
+  ToggleRight,
   Camera,
   MessagesSquare,
   StarHalf,
@@ -66,6 +67,11 @@ const NAV_ITEMS = [
     key: '/super-admin/pro-reviews',
     icon: <StarHalf className="h-4 w-4" />,
     label: <Link href="/super-admin/pro-reviews">Pro Reviews</Link>,
+  },
+  {
+    key: '/super-admin/features',
+    icon: <ToggleRight className="h-4 w-4" />,
+    label: <Link href="/super-admin/features">Features</Link>,
   },
   {
     key: '/super-admin/subscriptions',

@@ -8,6 +8,8 @@ import type { ReactNode } from 'react';
 import { BananaLeafFeast, FilmReel, VanityMirror, WeddingCamera } from '@/components/brand/illustrations';
 import { WorldBackdrop, WorldGate } from '@/components/brand/worlds';
 import { PublicFooter, PublicHeader } from '@/components/brand/public-chrome';
+import { FeatureGate } from '@/components/ui/feature-gate';
+import { useFeatures } from '@/hooks/use-features';
 import { PRO_CATEGORIES, PRO_CATEGORY_LIST } from '@/lib/pros';
 
 export function ProsPageChrome({ category, children }: { category: ProCategory; children: ReactNode }) {
@@ -20,7 +22,8 @@ export function ProsPageChrome({ category, children }: { category: ProCategory; 
     { href: `${base}/enquiries`, label: 'My enquiries', icon: ClipboardList },
   ];
   const active = (href: string) => (href === base ? pathname === base : pathname === href || pathname.startsWith(`${href}/`));
-  const others = PRO_CATEGORY_LIST.filter((c) => c !== category).map((c) => PRO_CATEGORIES[c]);
+  const { isEnabled } = useFeatures();
+  const others = PRO_CATEGORY_LIST.filter((c) => c !== category && isEnabled(c)).map((c) => PRO_CATEGORIES[c]);
 
   return (
     <div className="wedora-rangoli-bg relative min-h-screen overflow-x-hidden bg-canvas text-ink">
@@ -56,7 +59,7 @@ export function ProsPageChrome({ category, children }: { category: ProCategory; 
             </Link>
           ))}
         </nav>
-        {children}
+        <FeatureGate feature={category}>{children}</FeatureGate>
         <div className="mt-10 grid gap-3 sm:grid-cols-2">
           {others.map((other) => {
             const Icon = other.icon;

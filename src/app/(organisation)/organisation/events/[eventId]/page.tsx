@@ -53,11 +53,13 @@ import {
 } from '@/hooks/use-organisation';
 import { formatDate } from '@/lib/format';
 import { ApiClientError } from '@/services/api-client';
+import { useFeatures } from '@/hooks/use-features';
 
 export default function OrganisationEventDetailPage() {
   const params = useParams<{ eventId: string }>();
   const eventId = params.eventId;
   const { message } = App.useApp();
+  const { isEnabled } = useFeatures();
 
   const { current } = useActiveOrganisationContext();
   const orgId = current?.organisationId ?? '';
@@ -280,12 +282,16 @@ export default function OrganisationEventDetailPage() {
         </div>
 
         <Space wrap>
-          <Link href={`/events/${eventId}/gifts`}>
-            <Button icon={<Gift className="h-4 w-4" />}>Manage Gift Goals</Button>
-          </Link>
-          <Link href={`/events/${eventId}/planner`}>
-            <Button icon={<ListChecks className="h-4 w-4" />}>Wedding Planner</Button>
-          </Link>
+          {isEnabled('GIFTS') ? (
+            <Link href={`/events/${eventId}/gifts`}>
+              <Button icon={<Gift className="h-4 w-4" />}>Manage Gift Goals</Button>
+            </Link>
+          ) : null}
+          {isEnabled('PLANNER') ? (
+            <Link href={`/events/${eventId}/planner`}>
+              <Button icon={<ListChecks className="h-4 w-4" />}>Wedding Planner</Button>
+            </Link>
+          ) : null}
           <Link href={`/couple/events/${eventId}`}>
             <Button>Couple Studio</Button>
           </Link>

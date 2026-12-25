@@ -28,6 +28,7 @@ import {
 } from '@/hooks/use-guests';
 import { formatDate } from '@/lib/format';
 import { ApiClientError } from '@/services/api-client';
+import { useFeatures } from '@/hooks/use-features';
 
 const SIDE_OPTIONS: Array<{ value: GuestSide; label: string }> = [
   { value: 'BRIDE', label: "Bride's Side" },
@@ -40,6 +41,7 @@ export default function GuestSingleEventHubPage() {
   const params = useParams<{ eventId: string }>();
   const eventId = params.eventId;
   const { message } = App.useApp();
+  const { isEnabled } = useFeatures();
 
   const [ageConfirmed, setAgeConfirmed] = useState(false);
 
@@ -149,7 +151,7 @@ export default function GuestSingleEventHubPage() {
               </div>
             </div>
 
-            {membership.matchmakingEnabled && (
+            {membership.matchmakingEnabled && isEnabled('CONNECT') && (
               <ConnectHero
                 eventId={eventId}
                 optedIn={membership.matchmakingOptIn}
@@ -161,7 +163,7 @@ export default function GuestSingleEventHubPage() {
               />
             )}
 
-            <WorldPortals eventId={eventId} giftsEnabled={membership.giftsEnabled} />
+            <WorldPortals eventId={eventId} giftsEnabled={membership.giftsEnabled && isEnabled('GIFTS')} />
 
             <div id="schedule" className="scroll-mt-24 space-y-3">
               {membership.storyText && (
@@ -204,7 +206,7 @@ export default function GuestSingleEventHubPage() {
                 </div>
               </div>
 
-              {membership.matchmakingEnabled && membership.matchmakingOptIn && (
+              {membership.matchmakingEnabled && isEnabled('CONNECT') && membership.matchmakingOptIn && (
                 <div
                   id="connect-settings"
                   className="scroll-mt-24 rounded-2xl border border-border-gold/50 bg-subtle p-4 space-y-3"

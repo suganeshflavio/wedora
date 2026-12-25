@@ -66,6 +66,7 @@ import {
 import { webEnv } from '@/lib/env';
 import { formatDate, formatDateTime, formatInrFromPaise } from '@/lib/format';
 import { ApiClientError } from '@/services/api-client';
+import { useFeatures } from '@/hooks/use-features';
 
 interface GoalFormState {
   title: string;
@@ -100,6 +101,7 @@ export function CoupleGiftStudio({
   eventId: string;
   surface: 'COUPLE' | 'EVENT_OPS';
 }) {
+  const { showHref } = useFeatures();
   const { message } = App.useApp();
   const { data: principal, isLoading: authLoading } = useCurrentPrincipal();
 
@@ -644,11 +646,13 @@ export function CoupleGiftStudio({
             </Link>
           </div>
           <div className="flex items-center gap-2">
-            <Link href={`/events/${eventId}/planner`}>
-              <Button size="small" type="primary">
-                Wedding Planner
-              </Button>
-            </Link>
+            {showHref('/planner') ? (
+              <Link href={`/events/${eventId}/planner`}>
+                <Button size="small" type="primary">
+                  Wedding Planner
+                </Button>
+              </Link>
+            ) : null}
             <Link href={`/guest/events/${eventId}/gifts`}>
               <Button size="small">Guest Registry View</Button>
             </Link>

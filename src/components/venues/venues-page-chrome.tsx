@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { Mandap } from '@/components/brand/illustrations';
 import { WorldBackdrop, WorldGate } from '@/components/brand/worlds';
 import { PublicFooter, PublicHeader } from '@/components/brand/public-chrome';
+import { FeatureGate } from '@/components/ui/feature-gate';
 
 const TABS = [
   { href: '/venues', label: 'Find venues', icon: Search },
@@ -44,7 +45,7 @@ export function VenuesPageChrome({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        {children}
+        <FeatureGate feature="VENUES">{children}</FeatureGate>
       </main>
       <PublicFooter />
     </div>

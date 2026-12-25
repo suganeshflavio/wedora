@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CornerFlourish, Mandala, OrnamentDivider } from '@/components/brand/ornaments';
 import { WedoraButton } from '@/components/ui/wedora-button';
+import { useFeatures } from '@/hooks/use-features';
 import {
   SERVICE_GROUPS,
   WEDDING_SERVICES,
@@ -59,6 +60,7 @@ export function WeddingServiceDetailCard({
   service: WeddingServiceItem;
   showExploreLink?: boolean;
 }) {
+  const { showHref } = useFeatures();
   return (
     <div className="relative overflow-hidden rounded-3xl border border-border-gold/60 bg-surface p-6 shadow-[var(--shadow-gold)] sm:p-8">
       <CornerFlourish className="absolute left-2 top-2 h-11 w-11 opacity-55" />
@@ -120,7 +122,7 @@ export function WeddingServiceDetailCard({
               {service.wedoraSynergy}
             </div>
 
-            {service.action ? (
+            {service.action && showHref(service.action.href) ? (
               <Link href={service.action.href} className="inline-block">
                 <WedoraButton variant="primary" className="h-10 px-4 text-sm">
                   <span>{service.action.label}</span>

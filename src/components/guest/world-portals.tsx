@@ -21,6 +21,7 @@ import {
   VanityMirror,
   WeddingCamera,
 } from '@/components/brand/illustrations';
+import { useFeatures } from '@/hooks/use-features';
 
 interface Portal {
   href: string;
@@ -35,6 +36,7 @@ interface Portal {
 
 /** "Explore this wedding": doorways into the other Wedora worlds. */
 export function WorldPortals({ eventId, giftsEnabled }: { eventId: string; giftsEnabled: boolean }) {
+  const { showHref } = useFeatures();
   const portals: Portal[] = [
     {
       href: '#schedule',
@@ -113,7 +115,7 @@ export function WorldPortals({ eventId, giftsEnabled }: { eventId: string; gifts
         <p className="text-xs text-ink-muted">Step into each world of the celebration.</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        {portals.map((p) => {
+        {portals.filter((p) => showHref(p.href)).map((p) => {
           const Art = p.art;
           return (
             <Link

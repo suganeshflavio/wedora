@@ -23,6 +23,7 @@ import {
 import { PublicFooter, PublicHeader } from '@/components/brand/public-chrome';
 import { HomeServicesExplorer } from '@/components/brand/services-showcase';
 import { WedoraButton } from '@/components/ui/wedora-button';
+import { useFeatures } from '@/hooks/use-features';
 
 const WORLDS = [
   {
@@ -128,6 +129,7 @@ const fadeUp = {
 } as const;
 
 export function HomeExperience() {
+  const { isEnabled, showHref } = useFeatures();
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink">
@@ -225,7 +227,7 @@ export function HomeExperience() {
         </motion.div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {WORLDS.map((w, index) => {
+          {WORLDS.filter((w) => showHref(w.href) && (w.world !== 'connect' || isEnabled('CONNECT')) && (w.world !== 'gifts' || isEnabled('GIFTS')) && (w.world !== 'planner' || isEnabled('PLANNER'))).map((w, index) => {
             const Art = w.art;
             return (
               <motion.div key={w.title} {...fadeUp} transition={{ duration: 0.5, delay: index * 0.08 }}>

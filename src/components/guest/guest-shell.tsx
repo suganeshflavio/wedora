@@ -19,12 +19,15 @@ import { Toran } from '@/components/brand/ornaments';
 import { WorldBackdrop, WorldGate, type World } from '@/components/brand/worlds';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { useCurrentPrincipal, useLogout } from '@/hooks/use-auth';
+import { FeatureGate } from '@/components/ui/feature-gate';
+import { useFeatures } from '@/hooks/use-features';
 
 export function GuestShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const params = useParams<{ eventId?: string }>();
   const { data: principal } = useCurrentPrincipal();
   const logoutMutation = useLogout();
+  const { showHref } = useFeatures();
 
   const eventId = params?.eventId;
   const inEvent = Boolean(eventId) && pathname.startsWith(`/guest/events/${eventId}`);
@@ -67,7 +70,7 @@ export function GuestShell({ children }: { children: ReactNode }) {
           icon: UserCircle2,
           active: pathname.endsWith('/profile'),
         },
-      ]
+      ].filter((item) => showHref(item.href))
     : [
         {
           href: '/guest/events',
@@ -108,7 +111,15 @@ export function GuestShell({ children }: { children: ReactNode }) {
         <Toran className="absolute inset-x-0 top-full h-6 w-full opacity-70" flowers={15} />
       </header>
 
-      <main className="relative mx-auto max-w-lg px-4 pb-6 pt-10">{children}</main>
+      <main className="relative mx-auto max-w-lg px-4 pb-6 pt-10">
+        {isConnectPage ? (
+          <FeatureGate feature="CONNECT" backHref={eventId ? `/guest/events/${eventId}` : '/guest/events'}>{children}</FeatureGate>
+        ) : isGiftsPage ? (
+          <FeatureGate feature="GIFTS" backHref={eventId ? `/guest/events/${eventId}` : '/guest/events'}>{children}</FeatureGate>
+        ) : (
+          children
+        )}
+      </main>
 
       <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-border-subtle bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-lg items-center justify-around py-2">

@@ -5,9 +5,11 @@ import { BrandLogo } from '@/components/brand/brand-logo';
 import { Diya, Toran } from '@/components/brand/ornaments';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { WedoraButton } from '@/components/ui/wedora-button';
+import { useFeatures } from '@/hooks/use-features';
 
 export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/services' | '/venues' | '/photographers' | '/makeup-artists' | '/caterers' }) {
   const sectionHref = (hash: string) => (activeRoute === '/' ? hash : `/${hash}`);
+  const { showHref } = useFeatures();
 
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-canvas/85 backdrop-blur-md">
@@ -30,6 +32,7 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
           >
             Services
           </Link>
+          {showHref('/venues') ? (
           <Link
             href="/venues"
             className={`rounded-full px-2.5 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-sm ${
@@ -40,13 +43,14 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
           >
             Venues
           </Link>
+          ) : null}
           {(
             [
               ['/photographers', 'Photographers'],
               ['/makeup-artists', 'Makeup'],
               ['/caterers', 'Catering'],
             ] as const
-          ).map(([href, label]) => (
+          ).filter(([href]) => showHref(href)).map(([href, label]) => (
             <Link
               key={href}
               href={href}
@@ -78,6 +82,7 @@ export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
 
 export function PublicFooter({ activeRoute = '/' }: { activeRoute?: '/' | '/services' }) {
   const year = new Date().getFullYear();
+  const { showHref } = useFeatures();
   const sectionHref = (hash: string) => (activeRoute === '/' ? hash : `/${hash}`);
 
   return (
@@ -107,26 +112,34 @@ export function PublicFooter({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
                 Wedding Services (8)
               </Link>
             </li>
+            {showHref('/venues') ? (
             <li>
               <Link href="/venues" className="hover:text-primary">
                 Marriage Halls &amp; Venues
               </Link>
             </li>
+            ) : null}
+            {showHref('/photographers') ? (
             <li>
               <Link href="/photographers" className="hover:text-primary">
                 Photography &amp; Films
               </Link>
             </li>
+            ) : null}
+            {showHref('/makeup-artists') ? (
             <li>
               <Link href="/makeup-artists" className="hover:text-primary">
                 Bridal Makeup Artists
               </Link>
             </li>
+            ) : null}
+            {showHref('/caterers') ? (
             <li>
               <Link href="/caterers" className="hover:text-primary">
                 Wedding Caterers
               </Link>
             </li>
+            ) : null}
             <li>
               <Link href={sectionHref('#how-it-works')} className="hover:text-primary">
                 How it works

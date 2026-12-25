@@ -12,6 +12,7 @@ import { useHeadcount, usePlannerMutation } from '@/hooks/use-venues';
 import { formatDate } from '@/lib/format';
 import { VENDOR_CATEGORY_LABELS, VENDOR_STATUS_LABELS, formatRupees, options, telHref, whatsappHref } from '@/lib/venues';
 import { plannerApi, type RunSheetInput, type VendorInput, type VendorPaymentInput } from '@/services/venues.service';
+import { useFeatures } from '@/hooks/use-features';
 
 const errorText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
@@ -77,6 +78,7 @@ interface PaymentForm {
 }
 
 export function Vendors({ eventId, vendors }: { eventId: string; vendors: VendorItem[] }) {
+  const { isEnabled } = useFeatures();
   const { message } = App.useApp();
   const [editing, setEditing] = useState<VendorItem | 'new' | null>(null);
   const [initial, setInitial] = useState<Partial<VendorForm>>({});
@@ -188,15 +190,21 @@ export function Vendors({ eventId, vendors }: { eventId: string; vendors: Vendor
       <p className="text-xs text-ink-muted">Booked vendors are added to your budget automatically, with the payments you mark as paid.</p>
       <div className="flex flex-wrap gap-2 text-xs">
         <span className="self-center text-ink-muted">Still looking?</span>
+        {isEnabled('PHOTOGRAPHY') ? (
         <Link href="/photographers" target="_blank" className="inline-flex items-center gap-1 rounded-full border border-border-gold/60 px-3 py-1 font-medium text-ink hover:bg-surface-tinted">
           <Camera className="h-3.5 w-3.5 text-primary" /> Find photographers
         </Link>
+        ) : null}
+        {isEnabled('MAKEUP') ? (
         <Link href="/makeup-artists" target="_blank" className="inline-flex items-center gap-1 rounded-full border border-border-gold/60 px-3 py-1 font-medium text-ink hover:bg-surface-tinted">
           <Sparkles className="h-3.5 w-3.5 text-primary" /> Find makeup artists
         </Link>
+        ) : null}
+        {isEnabled('CATERING') ? (
         <Link href="/caterers" target="_blank" className="inline-flex items-center gap-1 rounded-full border border-border-gold/60 px-3 py-1 font-medium text-ink hover:bg-surface-tinted">
           <UtensilsCrossed className="h-3.5 w-3.5 text-primary" /> Find caterers
         </Link>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
