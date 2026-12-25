@@ -14,6 +14,7 @@ import { LoadingState } from '@/components/ui/state-feedback';
 import { resolvePostSignInPath } from '@/lib/post-sign-in';
 import { ApiClientError } from '@/services/api-client';
 import { fetchPasswordTokenInfo, setPasswordWithToken } from '@/services/auth.service';
+import { PageLoader } from '@/components/ui/wedding-loader';
 
 function Requirement({ met, label }: { met: boolean; label: string }) {
   const Icon = met ? CheckCircle2 : Circle;
@@ -178,7 +179,7 @@ function SetPasswordContent() {
 
 export default function SetPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas"><PageLoader /></div>}>
       <SetPasswordContent />
     </Suspense>
   );

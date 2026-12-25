@@ -13,6 +13,7 @@ import { LoadingState } from '@/components/ui/state-feedback';
 import { useCurrentPrincipal, usePasswordLogin } from '@/hooks/use-auth';
 import { ApiClientError, getStoredAccessToken } from '@/services/api-client';
 import { resolvePostSignInPath } from '@/lib/post-sign-in';
+import { PageLoader } from '@/components/ui/wedding-loader';
 
 function LoginFormContent() {
   const router = useRouter();
@@ -156,7 +157,7 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas"><PageLoader /></div>}>
       <LoginFormContent />
     </Suspense>
   );

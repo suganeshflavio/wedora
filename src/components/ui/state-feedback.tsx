@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { AlertTriangle, Inbox, Loader2 } from 'lucide-react';
+import { AlertTriangle, Inbox } from 'lucide-react';
+import { WeddingLoader } from './wedding-loader';
 
-export function LoadingState({ label = 'Loading...' }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-surface p-10 text-center">
-      <Loader2 className="h-6 w-6 animate-spin text-gold" />
-      <p className="text-sm text-ink-secondary">{label}</p>
+    <div className="rounded-2xl border border-border-subtle bg-surface p-8">
+      <WeddingLoader label={label && label !== 'Loading...' ? label : undefined} />
     </div>
   );
 }

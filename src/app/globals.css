@@ -616,3 +616,53 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .wedora-steam { animation: none; opacity: 0.6; }
 }
+
+/* Wedding loader (components/ui/wedding-loader.tsx): diya, marigold ring, kolam dots */
+@keyframes wedora-loader-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes wedora-loader-glow {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 0.85; transform: scale(1.12); }
+}
+@keyframes wedora-loader-phrase {
+  0% { opacity: 0; transform: translateY(4px); }
+  4%, 30% { opacity: 1; transform: translateY(0); }
+  34%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+.wedora-loader-orbit,
+.wedora-loader-orbit-rev {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: wedora-loader-orbit 9s linear infinite;
+}
+.wedora-loader-orbit-rev {
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+.wedora-loader-glow {
+  transform-box: view-box;
+  transform-origin: 60px 58px;
+  animation: wedora-loader-glow 1.8s ease-in-out infinite;
+}
+.wedora-loader-flame {
+  transform-box: view-box;
+  transform-origin: 60px 65px;
+  animation: wedora-flicker 1.1s ease-in-out infinite;
+}
+.wedora-loader-phrase {
+  opacity: 0;
+  animation: wedora-loader-phrase 9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wedora-loader-orbit,
+  .wedora-loader-orbit-rev,
+  .wedora-loader-glow,
+  .wedora-loader-flame,
+  .wedora-loader-phrase {
+    animation: none;
+  }
+  .wedora-loader-phrase:first-child {
+    opacity: 1;
+  }
+}

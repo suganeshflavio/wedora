@@ -1,8 +1,8 @@
 'use client';
 
+import { useSessionToken } from '@/hooks/use-session-token';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { VenueCard, VenueEnquiryStatus, VenueStatus } from '@wedora/shared-types';
-import { getStoredAccessToken } from '@/services/api-client';
 import {
   compareVenues,
   createAdminVenue,
@@ -53,7 +53,7 @@ export const VENUE_KEYS = {
 
 /** True once a session token exists (shortlist / enquiries need a signed-in user). */
 export function useHasSession(): boolean {
-  return typeof window !== 'undefined' && Boolean(getStoredAccessToken());
+  return useSessionToken();
 }
 
 export function useVenueSearch(params: VenueSearchParams) {

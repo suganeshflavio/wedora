@@ -5,11 +5,10 @@ import { Dropdown, type MenuProps } from 'antd';
 import { CalendarHeart, ChevronDown, ClipboardList, Heart, LayoutDashboard, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 import { WedoraButton } from '@/components/ui/wedora-button';
 import { useCurrentPrincipal, useLogout } from '@/hooks/use-auth';
 import { useFeatures } from '@/hooks/use-features';
-import { getStoredAccessToken } from '@/services/api-client';
+import { useSessionToken } from '@/hooks/use-session-token';
 
 const MODULES = [
   { base: '/venues', label: 'Venues' },
@@ -22,8 +21,7 @@ const MODULES = [
 export function AccountMenu() {
   const router = useRouter();
   const qc = useQueryClient();
-  const [hasToken, setHasToken] = useState(false);
-  useEffect(() => setHasToken(Boolean(getStoredAccessToken())), []);
+  const hasToken = useSessionToken();
   const { data: principal, isError } = useCurrentPrincipal(hasToken);
   const logout = useLogout();
   const { showHref } = useFeatures();
@@ -88,7 +86,6 @@ export function AccountMenu() {
   const onClick: MenuProps['onClick'] = ({ key }) => {
     if (key === 'logout') {
       void logout.mutateAsync().finally(() => {
-        setHasToken(false);
         // Drop everything tied to the old session (shortlists, enquiries…).
         qc.clear();
       });

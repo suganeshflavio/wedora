@@ -43,6 +43,7 @@ import {
   useUnmatch,
 } from '@/hooks/use-connect';
 import { ApiClientError } from '@/services/api-client';
+import { PageLoader } from '@/components/ui/wedding-loader';
 
 // ---- time helpers (WhatsApp style) ----------------------------------------------------------
 
@@ -743,7 +744,7 @@ function GuestChatContent() {
 
 export default function GuestChatPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas"><PageLoader /></div>}>
       <GuestChatContent />
     </Suspense>
   );

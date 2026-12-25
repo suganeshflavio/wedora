@@ -19,9 +19,27 @@ export function setStoredAccessToken(token: string | null): void {
   } else {
     window.localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
   }
+  window.dispatchEvent(new CustomEvent(AUTH_CHANGED_EVENT));
 }
 
 export const SESSION_EXPIRED_EVENT = 'wedora:session-expired';
+/** Fired in this tab whenever the stored token is set or cleared (sign in, refresh, sign out). */
+export const AUTH_CHANGED_EVENT = 'wedora:auth-changed';
+
+/** Calls `onChange` when the session may have changed here or in another tab. Returns an unsubscribe. */
+export function subscribeToSession(onChange: () => void): () => void {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === ACCESS_TOKEN_STORAGE_KEY) onChange();
+  };
+  window.addEventListener(AUTH_CHANGED_EVENT, onChange);
+  window.addEventListener(SESSION_EXPIRED_EVENT, onChange);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(AUTH_CHANGED_EVENT, onChange);
+    window.removeEventListener(SESSION_EXPIRED_EVENT, onChange);
+    window.removeEventListener('storage', onStorage);
+  };
+}
 
 /** Reads `iat`/`exp` (seconds) from the stored JWT without verifying it; the API verifies. */
 export function readTokenTimes(token: string): { issuedAt: number; expiresAt: number } | null {

@@ -35,6 +35,7 @@ import {
 } from '@/hooks/use-dreams';
 import { formatInrFromPaise } from '@/lib/format';
 import { ApiClientError } from '@/services/api-client';
+import { PageLoader } from '@/components/ui/wedding-loader';
 
 const PRESET_AMOUNTS_RUPEES = [1100, 2500, 5100, 11000, 21000];
 
@@ -642,7 +643,7 @@ function ContributeContent() {
 
 export default function GuestContributePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas"><PageLoader /></div>}>
       <ContributeContent />
     </Suspense>
   );
