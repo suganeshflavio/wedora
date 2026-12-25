@@ -234,6 +234,7 @@ export function AdminProForm({ pro, category: initialCategory = 'PHOTOGRAPHY' }:
                   { value: 'PHOTOGRAPHY', label: 'Photography & Films' },
                   { value: 'MAKEUP', label: 'Makeup Artist' },
                   { value: 'CATERING', label: 'Catering & Feasts' },
+                  { value: 'MUSIC', label: 'DJ & Music' },
                 ]}
               />
             </Form.Item>
@@ -320,8 +321,8 @@ export function AdminProForm({ pro, category: initialCategory = 'PHOTOGRAPHY' }:
           </Form.List>
         </Card>
 
-        {category === 'PHOTOGRAPHY' || (pro?.filmLinks.length ?? 0) > 0 ? (
-        <Card title="Films">
+        {PRO_CATEGORIES[category].hasFilms || (pro?.filmLinks.length ?? 0) > 0 ? (
+        <Card title={PRO_CATEGORIES[category].filmsTitle}>
           <p className="mb-2 text-xs text-ink-muted">YouTube or Vimeo links only. They play on the listing page.</p>
           <Form.List name="filmLinks">
             {(fields, { add, remove: removeFilm }) => (

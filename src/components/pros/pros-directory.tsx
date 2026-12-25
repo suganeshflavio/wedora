@@ -130,7 +130,7 @@ export function ProsDirectory({ category }: { category: ProCategory }) {
           <Input.Search
             size="large"
             allowClear
-            placeholder={`Search ${config.shortTitle.toLowerCase()} by name or area`}
+            placeholder={`Search ${config.plural} by name or area`}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onSearch={(value) => {
@@ -256,7 +256,7 @@ export function ProsDirectory({ category }: { category: ProCategory }) {
       </section>
 
       {isLoading ? (
-        <LoadingState label={`Finding ${config.shortTitle.toLowerCase()}…`} />
+        <LoadingState label={`Finding ${config.plural}…`} />
       ) : isError ? (
         <ErrorState message={error instanceof Error ? error.message : 'Could not load listings'} onRetry={() => void refetch()} />
       ) : items.length === 0 ? (
@@ -268,7 +268,7 @@ export function ProsDirectory({ category }: { category: ProCategory }) {
       ) : (
         <>
           <p className="text-sm text-ink-secondary">
-            {data?.meta.totalItems.toLocaleString('en-IN')} {data?.meta.totalItems === 1 ? config.singular : `${config.singular}s`}
+            {data?.meta.totalItems.toLocaleString('en-IN')} {data?.meta.totalItems === 1 ? config.singular : config.plural}
             {near ? ` within ${radiusKm} km` : city ? ` in ${city}` : ''}
             {isFetching ? ' · updating…' : ''}
           </p>

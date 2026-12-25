@@ -3,70 +3,45 @@
 import Link from 'next/link';
 import { AccountMenu } from '@/components/brand/account-menu';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { SideMenu } from '@/components/brand/side-menu';
 import { Diya, Toran } from '@/components/brand/ornaments';
 import { ThemeToggle } from '@/components/brand/theme-toggle';
 import { useFeatures } from '@/hooks/use-features';
 
-export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/services' | '/venues' | '/photographers' | '/makeup-artists' | '/caterers' }) {
-  const sectionHref = (hash: string) => (activeRoute === '/' ? hash : `/${hash}`);
+export function PublicHeader({ activeRoute = '/' }: { activeRoute?: '/' | '/services' | '/venues' | '/photographers' | '/makeup-artists' | '/caterers' | '/dj-music' }) {
   const { showHref } = useFeatures();
+
+  const linkClass = (href: string) =>
+    `rounded-full px-3 py-1.5 text-sm ${activeRoute === href ? 'font-semibold text-primary' : 'text-ink-secondary hover:text-primary'}`;
 
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-canvas/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-        <BrandLogo size="md" showWordmark />
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <SideMenu />
+          <BrandLogo size="md" showWordmark />
+        </div>
         <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-2">
-          <Link
-            href={sectionHref('#features')}
-            className="hidden rounded-full px-3 py-1.5 text-sm text-ink-secondary hover:text-primary xl:inline"
-          >
-            Features
-          </Link>
-          <Link
-            href="/services"
-            className={`hidden rounded-full px-2.5 py-1 text-xs sm:inline sm:px-3 sm:py-1.5 sm:text-sm ${
-              activeRoute === '/services'
-                ? 'font-semibold text-primary'
-                : 'text-ink-secondary hover:text-primary'
-            }`}
-          >
+          <Link href="/services" className={`hidden lg:inline ${linkClass('/services')}`}>
             Services
           </Link>
           {showHref('/venues') ? (
-          <Link
-            href="/venues"
-            className={`rounded-full px-2.5 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-sm ${
-              activeRoute === '/venues'
-                ? 'font-semibold text-primary'
-                : 'text-ink-secondary hover:text-primary'
-            }`}
-          >
-            Venues
-          </Link>
+            <Link href="/venues" className={`hidden lg:inline ${linkClass('/venues')}`}>
+              Venues
+            </Link>
           ) : null}
           {(
             [
               ['/photographers', 'Photographers'],
               ['/makeup-artists', 'Makeup'],
               ['/caterers', 'Catering'],
+              ['/dj-music', 'Music'],
             ] as const
           ).filter(([href]) => showHref(href)).map(([href, label]) => (
-            <Link
-              key={href}
-              href={href}
-              className={`hidden rounded-full px-3 py-1.5 text-sm md:inline ${
-                activeRoute === href ? 'font-semibold text-primary' : 'text-ink-secondary hover:text-primary'
-              }`}
-            >
+            <Link key={href} href={href} className={`hidden xl:inline ${linkClass(href)}`}>
               {label}
             </Link>
           ))}
-          <Link
-            href={sectionHref('#how-it-works')}
-            className="hidden rounded-full px-3 py-1.5 text-sm text-ink-secondary hover:text-primary xl:inline"
-          >
-            How it works
-          </Link>
           <ThemeToggle />
           <AccountMenu />
         </nav>
@@ -136,6 +111,13 @@ export function PublicFooter({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
               </Link>
             </li>
             ) : null}
+            {showHref('/dj-music') ? (
+            <li>
+              <Link href="/dj-music" className="hover:text-primary">
+                Wedding DJs &amp; Music
+              </Link>
+            </li>
+            ) : null}
             <li>
               <Link href={sectionHref('#how-it-works')} className="hover:text-primary">
                 How it works
@@ -156,6 +138,11 @@ export function PublicFooter({ activeRoute = '/' }: { activeRoute?: '/' | '/serv
             <li>
               <Link href="/signin" className="hover:text-primary">
                 Sign in
+              </Link>
+            </li>
+            <li>
+              <Link href="/for-business" className="font-medium text-primary hover:underline">
+                List your business
               </Link>
             </li>
             <li>

@@ -1,5 +1,5 @@
-import type { CateringService, MakeupService, PhotographyService, ProCategory, ProEnquiryStatus, ProPriceUnit, ProService } from '@wedora/shared-types';
-import { Camera, Sparkles, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import type { CateringService, MakeupService, MusicService, PhotographyService, ProCategory, ProEnquiryStatus, ProPriceUnit, ProService } from '@wedora/shared-types';
+import { Camera, Music2, Sparkles, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 
 export const PHOTOGRAPHY_SERVICE_LABELS: Record<PhotographyService, string> = {
   CANDID_PHOTOGRAPHY: 'Candid photography',
@@ -45,7 +45,28 @@ export const CATERING_SERVICE_LABELS: Record<CateringService, string> = {
   TABLEWARE: 'Tableware & setup',
 };
 
-export const SERVICE_LABELS: Record<ProService, string> = { ...PHOTOGRAPHY_SERVICE_LABELS, ...MAKEUP_SERVICE_LABELS, ...CATERING_SERVICE_LABELS };
+export const MUSIC_SERVICE_LABELS: Record<MusicService, string> = {
+  WEDDING_DJ: 'Wedding DJ',
+  LIVE_BAND: 'Live band',
+  DHOL_BARAAT: 'Dhol & baraat band',
+  NADASWARAM_THAVIL: 'Nadaswaram & thavil',
+  SHEHNAI: 'Shehnai',
+  SUFI_QAWWALI: 'Sufi & qawwali',
+  CLASSICAL_MUSIC: 'Classical music',
+  SANGEET_CHOREOGRAPHY: 'Sangeet choreography',
+  SOUND_SYSTEM: 'Sound system',
+  STAGE_LIGHTING: 'Stage lighting',
+  LED_DANCE_FLOOR: 'LED dance floor',
+  ANCHOR_EMCEE: 'Anchor / emcee',
+  COLD_PYRO: 'Cold pyro & effects',
+};
+
+export const SERVICE_LABELS: Record<ProService, string> = {
+  ...PHOTOGRAPHY_SERVICE_LABELS,
+  ...MAKEUP_SERVICE_LABELS,
+  ...CATERING_SERVICE_LABELS,
+  ...MUSIC_SERVICE_LABELS,
+};
 
 export const PRICE_UNIT_LABELS: Record<ProPriceUnit, string> = {
   PER_DAY: 'per day',
@@ -64,7 +85,7 @@ export const PRO_ENQUIRY_STATUS_STYLES: Record<ProEnquiryStatus, string> = {
 
 export interface ProCategoryConfig {
   category: ProCategory;
-  path: '/photographers' | '/makeup-artists' | '/caterers';
+  path: '/photographers' | '/makeup-artists' | '/caterers' | '/dj-music';
   icon: LucideIcon;
   findLabel: string;
   /** "a photographer" style phrase used in cross-links. */
@@ -79,7 +100,10 @@ export interface ProCategoryConfig {
   singular: string;
   heading: string;
   intro: string;
-  world: 'photography' | 'makeup' | 'catering';
+  world: 'photography' | 'makeup' | 'catering' | 'music';
+  /** Show the films / performance videos section (YouTube or Vimeo links). */
+  hasFilms: boolean;
+  filmsTitle: string;
   serviceLabels: Record<string, string>;
   /** Services shown as quick filter chips on the directory. */
   quickServices: ProService[];
@@ -106,6 +130,8 @@ export const PRO_CATEGORIES: Record<ProCategory, ProCategoryConfig> = {
     serviceLabels: PHOTOGRAPHY_SERVICE_LABELS,
     quickServices: ['CANDID_PHOTOGRAPHY', 'CINEMATIC_FILM', 'PRE_WEDDING_SHOOT', 'DRONE'],
     peopleLabel: null,
+    hasFilms: true,
+    filmsTitle: 'Wedding films',
   },
   MAKEUP: {
     category: 'MAKEUP',
@@ -126,6 +152,8 @@ export const PRO_CATEGORIES: Record<ProCategory, ProCategoryConfig> = {
     serviceLabels: MAKEUP_SERVICE_LABELS,
     quickServices: ['BRIDAL_MAKEUP', 'HD_MAKEUP', 'AIRBRUSH_MAKEUP', 'SAREE_DRAPING'],
     peopleLabel: 'People to get ready (bride, family…)',
+    hasFilms: false,
+    filmsTitle: 'Videos',
   },
   CATERING: {
     category: 'CATERING',
@@ -146,10 +174,34 @@ export const PRO_CATEGORIES: Record<ProCategory, ProCategoryConfig> = {
     serviceLabels: CATERING_SERVICE_LABELS,
     quickServices: ['PURE_VEG', 'NON_VEG', 'BANANA_LEAF_MEALS', 'LIVE_COUNTERS'],
     peopleLabel: 'Guests (plates)',
+    hasFilms: false,
+    filmsTitle: 'Videos',
+  },
+  MUSIC: {
+    category: 'MUSIC',
+    path: '/dj-music',
+    title: 'DJ & Music',
+    shortTitle: 'DJ & Music',
+    singular: 'DJ or band',
+    heading: 'Find your wedding DJ & musicians',
+    intro: 'Wedding DJs, live bands, dhol, nadaswaram and shehnai near you, with performance videos, packages and open dates.',
+    world: 'music',
+    icon: Music2,
+    findLabel: 'Find DJs & bands',
+    aSingular: 'a DJ or band',
+    plural: 'DJs & musicians',
+    defaultPriceUnit: 'PER_EVENT',
+    messagePlaceholder: 'Functions (sangeet, baraat, muhurtham, reception), timings, music you love…',
+    examples: { name: 'Beat Baraat Collective', tagline: 'Sangeet nights and baraat energy', packageName: 'Sangeet night', inclusions: 'Wedding DJ (5 hours)\nLine-array sound\nWash lights\n2 wireless mics' },
+    serviceLabels: MUSIC_SERVICE_LABELS,
+    quickServices: ['WEDDING_DJ', 'LIVE_BAND', 'DHOL_BARAAT', 'NADASWARAM_THAVIL'],
+    peopleLabel: 'Expected guests',
+    hasFilms: true,
+    filmsTitle: 'Performance videos',
   },
 };
 
-export const PRO_CATEGORY_LIST: ProCategory[] = ['PHOTOGRAPHY', 'MAKEUP', 'CATERING'];
+export const PRO_CATEGORY_LIST: ProCategory[] = ['PHOTOGRAPHY', 'MAKEUP', 'CATERING', 'MUSIC'];
 
 export const categoryFor = (c: ProCategory) => PRO_CATEGORIES[c];
 

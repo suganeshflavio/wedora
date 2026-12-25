@@ -647,6 +647,101 @@ export function ChilliMotif({ className, style }: ArtProps) {
   );
 }
 
+// ---- DJ & Music ---------------------------------------------------------------------------------
+
+const DHOL_LACE = Array.from({ length: 9 }, (_, i) => round2(70 + i * 12.5));
+
+/** A festive dhol with rope lacing, a strap, the two sticks, and notes rising off it. 240 x 180. */
+export function DholDrum({ className, style, animated = false }: ArtProps & { animated?: boolean }) {
+  const note = (delay: number) => (animated ? { className: 'wedora-note-rise', style: { animationDelay: `${delay}s` } } : {});
+  return (
+    <Svg viewBox="0 0 240 180" className={className} style={style}>
+      {/* strap */}
+      <path d="M62,92 C70,30 170,30 178,92" stroke={MAROON} strokeWidth="6" fill="none" strokeLinecap="round" />
+      <path d="M62,92 C70,30 170,30 178,92" stroke="var(--brand-gold)" strokeWidth="1.6" fill="none" strokeDasharray="2 5" strokeLinecap="round" />
+      <g className={animated ? 'wedora-dhol-beat' : undefined}>
+        {/* barrel */}
+        <path d="M58,96 C58,82 182,82 182,96 L182,140 C182,154 58,154 58,140 Z" fill="var(--brand-primary)" />
+        <path d="M58,104 C58,92 182,92 182,104" stroke="var(--brand-gold)" strokeWidth="3" fill="none" />
+        <path d="M58,132 C58,144 182,144 182,132" stroke="var(--brand-gold)" strokeWidth="3" fill="none" />
+        {/* rope lacing */}
+        {DHOL_LACE.map((x, i) => (
+          <path key={x} d={`M${x},${i % 2 ? 136 : 100} L${round2(x + 12.5)},${i % 2 ? 100 : 136}`} stroke="#FDE68A" strokeWidth="1.8" strokeLinecap="round" />
+        ))}
+        {DHOL_LACE.map((x) => (
+          <g key={`r${x}`}>
+            <circle cx={x} cy="100" r="2" fill="var(--brand-gold)" />
+            <circle cx={x} cy="136" r="2" fill="var(--brand-gold)" />
+          </g>
+        ))}
+        {/* drum heads */}
+        <ellipse cx="58" cy="118" rx="12" ry="31" fill="#F5E6C8" stroke="var(--brand-gold-deep)" strokeWidth="3" />
+        <ellipse cx="58" cy="118" rx="5" ry="13" fill="#E8D3A8" />
+        <ellipse cx="182" cy="118" rx="12" ry="31" fill="#F5E6C8" stroke="var(--brand-gold-deep)" strokeWidth="3" />
+        <ellipse cx="182" cy="118" rx="5" ry="13" fill="#E8D3A8" />
+        {/* tassels */}
+        <path d="M100,148 l-3,16 M110,150 l0,16 M130,150 l0,16 M140,148 l3,16" stroke="#F59E0B" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="97" cy="166" r="3" fill="#F59E0B" />
+        <circle cx="110" cy="168" r="3" fill="var(--brand-primary)" />
+        <circle cx="130" cy="168" r="3" fill="var(--brand-primary)" />
+        <circle cx="143" cy="166" r="3" fill="#F59E0B" />
+      </g>
+      {/* sticks: curved dagga and thin tilli */}
+      <path d="M24,62 C34,74 40,86 44,104" stroke="#5B3A1E" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <path d="M214,56 L194,104" stroke="#5B3A1E" strokeWidth="3" strokeLinecap="round" />
+      {/* notes */}
+      <g fill="var(--brand-primary)">
+        <g {...note(0)}>
+          <path d="M196,40 L196,16 L214,12 L214,34" stroke="var(--brand-primary)" strokeWidth="2.6" fill="none" />
+          <ellipse cx="192" cy="40" rx="5" ry="4" />
+          <ellipse cx="210" cy="35" rx="5" ry="4" />
+        </g>
+        <g {...note(0.9)} fill="var(--brand-gold)">
+          <path d="M30,34 L30,12" stroke="var(--brand-gold)" strokeWidth="2.4" />
+          <path d="M30,12 C36,14 38,18 36,24" stroke="var(--brand-gold)" strokeWidth="2.4" fill="none" />
+          <ellipse cx="26" cy="34" rx="5" ry="4" />
+        </g>
+        <g {...note(1.7)} fill="#C2185B">
+          <path d="M120,22 L120,4" stroke="#C2185B" strokeWidth="2.2" />
+          <ellipse cx="116.5" cy="22" rx="4.4" ry="3.4" />
+        </g>
+      </g>
+    </Svg>
+  );
+}
+
+export function MusicNoteMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 24 24" className={className} style={style}>
+      <path d="M8,19 L8,5 L20,3 L20,16" stroke="currentColor" strokeWidth="2.2" fill="none" />
+      <ellipse cx="5.5" cy="19" rx="3.5" ry="2.8" fill="currentColor" />
+      <ellipse cx="17.5" cy="16" rx="3.5" ry="2.8" fill="currentColor" />
+    </Svg>
+  );
+}
+
+export function DholMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 28 18" className={className} style={style}>
+      <rect x="4" y="3" width="20" height="12" rx="3" fill="currentColor" />
+      <path d="M7,4 L11,14 L15,4 L19,14 L22,5" stroke="#FDE68A" strokeWidth="1.2" fill="none" />
+      <ellipse cx="4" cy="9" rx="2.4" ry="6" fill="#F5E6C8" />
+      <ellipse cx="24" cy="9" rx="2.4" ry="6" fill="#F5E6C8" />
+    </Svg>
+  );
+}
+
+export function ShehnaiMotif({ className, style }: ArtProps) {
+  return (
+    <Svg viewBox="0 0 30 14" className={className} style={style}>
+      <path d="M2,6 L20,5 L28,1 L28,13 L20,9 L2,8 Z" fill="currentColor" />
+      {[7, 11, 15].map((x) => (
+        <circle key={x} cx={x} cy="7" r="0.9" fill="#FDE68A" />
+      ))}
+    </Svg>
+  );
+}
+
 // ---- Bride emblem -------------------------------------------------------------------------------
 
 const EMBLEM_PETALS = Array.from({ length: 24 }, (_, i) => round2((i / 24) * 360));

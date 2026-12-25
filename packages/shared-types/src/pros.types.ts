@@ -1,6 +1,6 @@
 import type { PaginationMeta } from './api.types';
 
-export type ProCategory = 'PHOTOGRAPHY' | 'MAKEUP' | 'CATERING';
+export type ProCategory = 'PHOTOGRAPHY' | 'MAKEUP' | 'CATERING' | 'MUSIC';
 export type ProStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type ProPriceUnit = 'PER_DAY' | 'PER_EVENT' | 'PER_PERSON' | 'PER_PLATE' | 'PACKAGE';
 export type ProEnquiryStatus = 'SENT' | 'REPLIED' | 'BOOKED' | 'CLOSED';
@@ -42,7 +42,21 @@ export type CateringService =
   | 'FOOD_TASTING'
   | 'SERVING_STAFF'
   | 'TABLEWARE';
-export type ProService = PhotographyService | MakeupService | CateringService;
+export type MusicService =
+  | 'WEDDING_DJ'
+  | 'LIVE_BAND'
+  | 'DHOL_BARAAT'
+  | 'NADASWARAM_THAVIL'
+  | 'SHEHNAI'
+  | 'SUFI_QAWWALI'
+  | 'CLASSICAL_MUSIC'
+  | 'SANGEET_CHOREOGRAPHY'
+  | 'SOUND_SYSTEM'
+  | 'STAGE_LIGHTING'
+  | 'LED_DANCE_FLOOR'
+  | 'ANCHOR_EMCEE'
+  | 'COLD_PYRO';
+export type ProService = PhotographyService | MakeupService | CateringService | MusicService;
 
 export interface ProPackage {
   name: string;

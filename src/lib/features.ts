@@ -1,4 +1,4 @@
-export type FeatureKey = 'CONNECT' | 'GIFTS' | 'VENUES' | 'PHOTOGRAPHY' | 'MAKEUP' | 'CATERING' | 'PLANNER';
+export type FeatureKey = 'CONNECT' | 'GIFTS' | 'VENUES' | 'PHOTOGRAPHY' | 'MAKEUP' | 'CATERING' | 'MUSIC' | 'PLANNER';
 
 export const FEATURE_TITLES: Record<FeatureKey, string> = {
   CONNECT: 'Wedora Connect',
@@ -7,6 +7,7 @@ export const FEATURE_TITLES: Record<FeatureKey, string> = {
   PHOTOGRAPHY: 'Photography & Films',
   MAKEUP: 'Makeup Artists',
   CATERING: 'Catering & Feasts',
+  MUSIC: 'DJ & Music',
   PLANNER: 'Wedding Planner',
 };
 
@@ -15,6 +16,7 @@ const PREFIXES: [RegExp, FeatureKey][] = [
   [/^\/photographers(\/|$)/, 'PHOTOGRAPHY'],
   [/^\/makeup-artists(\/|$)/, 'MAKEUP'],
   [/^\/caterers(\/|$)/, 'CATERING'],
+  [/^\/dj-music(\/|$)/, 'MUSIC'],
   [/\/planner(\/|$)/, 'PLANNER'],
   [/\/(discover|matches|chat)(\/|$)/, 'CONNECT'],
   [/\/(gifts|contribute)(\/|$)/, 'GIFTS'],

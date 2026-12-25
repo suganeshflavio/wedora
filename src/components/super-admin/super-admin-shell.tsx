@@ -4,6 +4,7 @@ import { Button, Result, Space, Tag, Tooltip, Typography } from 'antd';
 import {
   Building2,
   ToggleRight,
+  Briefcase,
   Camera,
   MessagesSquare,
   StarHalf,
@@ -67,6 +68,11 @@ const NAV_ITEMS = [
     key: '/super-admin/pro-reviews',
     icon: <StarHalf className="h-4 w-4" />,
     label: <Link href="/super-admin/pro-reviews">Pro Reviews</Link>,
+  },
+  {
+    key: '/super-admin/business-leads',
+    icon: <Briefcase className="h-4 w-4" />,
+    label: <Link href="/super-admin/business-leads">Business Enquiries</Link>,
   },
   {
     key: '/super-admin/features',

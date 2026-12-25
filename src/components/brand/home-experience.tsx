@@ -11,7 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
-import { BananaLeafFeast, Bride, HeartMotif, Mandap, MehendiHand, VanityMirror, WeddingCamera, WeddingCouple } from '@/components/brand/illustrations';
+import { BananaLeafFeast, Bride, DholDrum, HeartMotif, Mandap, MehendiHand, VanityMirror, WeddingCamera, WeddingCouple } from '@/components/brand/illustrations';
 import { AmbientParticles } from '@/components/brand/worlds';
 import {
   Diya,
@@ -85,6 +85,16 @@ const WORLDS = [
     background: 'linear-gradient(135deg, #2F8F46, #1F6B33 55%, #7F1D1D)',
     art: BananaLeafFeast,
     artClass: '-right-6 top-4 h-32 w-48 -rotate-6',
+  },
+  {
+    world: 'music',
+    kicker: 'Sangeet & baraat',
+    title: 'DJ & Music',
+    cta: 'Find your DJ or band',
+    href: '/dj-music',
+    background: 'linear-gradient(135deg, #4C1D95, #6D28D9 50%, #7F1D1D)',
+    art: DholDrum,
+    artClass: '-right-6 top-4 h-32 w-44 -rotate-6',
   },
   {
     world: 'planner',

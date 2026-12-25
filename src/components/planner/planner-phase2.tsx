@@ -2,7 +2,7 @@
 
 import { App, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Popconfirm, Select, Switch, Tag } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
-import { BellRing, Camera, Copy, ExternalLink, Link2, Link2Off, Mail, MessageCircle, Pencil, Phone, Plus, Sparkles, Trash2, Users, UtensilsCrossed } from 'lucide-react';
+import { BellRing, Camera, Copy, ExternalLink, Link2, Link2Off, Mail, MessageCircle, Pencil, Phone, Music2, Plus, Sparkles, Trash2, Users, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import type { CeremonyItem, PlannerOverview, RunSheetEntry, VendorItem, VendorPaymentItem } from '@wedora/shared-types';
@@ -203,6 +203,11 @@ export function Vendors({ eventId, vendors }: { eventId: string; vendors: Vendor
         {isEnabled('CATERING') ? (
         <Link href="/caterers" target="_blank" className="inline-flex items-center gap-1 rounded-full border border-border-gold/60 px-3 py-1 font-medium text-ink hover:bg-surface-tinted">
           <UtensilsCrossed className="h-3.5 w-3.5 text-primary" /> Find caterers
+        </Link>
+        ) : null}
+        {isEnabled('MUSIC') ? (
+        <Link href="/dj-music" target="_blank" className="inline-flex items-center gap-1 rounded-full border border-border-gold/60 px-3 py-1 font-medium text-ink hover:bg-surface-tinted">
+          <Music2 className="h-3.5 w-3.5 text-primary" /> Find DJs &amp; bands
         </Link>
         ) : null}
       </div>

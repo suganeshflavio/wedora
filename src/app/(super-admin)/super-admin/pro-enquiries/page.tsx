@@ -113,6 +113,7 @@ export default function AdminProEnquiriesPage() {
             { value: 'PHOTOGRAPHY', label: 'Photography' },
             { value: 'MAKEUP', label: 'Makeup' },
             { value: 'CATERING', label: 'Catering' },
+            { value: 'MUSIC', label: 'Music' },
           ]}
         />
         <Select

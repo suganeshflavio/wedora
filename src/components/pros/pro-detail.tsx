@@ -195,7 +195,7 @@ function ProView({ pro }: { pro: ProDetail }) {
           ) : null}
 
           {films.length ? (
-            <Section title="Wedding films" icon={<Clapperboard className="h-5 w-5 text-primary" />}>
+            <Section title={config.filmsTitle} icon={<Clapperboard className="h-5 w-5 text-primary" />}>
               <div className="grid gap-3 sm:grid-cols-2">
                 {films.map((f) => (
                   <div key={f.link} className="aspect-video overflow-hidden rounded-xl bg-black">
@@ -464,7 +464,7 @@ function EnquiryCard({ pro, signedIn, here }: { pro: ProDetail; signedIn: boolea
         <div className="grid grid-cols-2 gap-x-3">
           {config.peopleLabel ? (
             <Form.Item name="peopleCount" label={config.peopleLabel}>
-              <InputNumber min={1} max={pro.category === 'CATERING' ? 100000 : 500} className="w-full" placeholder={pro.category === 'CATERING' ? 'e.g. 800' : 'e.g. 4'} />
+              <InputNumber min={1} max={pro.category === 'CATERING' || pro.category === 'MUSIC' ? 100000 : 500} className="w-full" placeholder={pro.category === 'CATERING' || pro.category === 'MUSIC' ? 'e.g. 800' : 'e.g. 4'} />
             </Form.Item>
           ) : null}
           <Form.Item name="budgetRupees" label="Budget (₹)" className={config.peopleLabel ? '' : 'col-span-2'}>

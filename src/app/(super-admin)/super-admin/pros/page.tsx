@@ -107,6 +107,7 @@ export default function AdminProsPage() {
             { value: 'PHOTOGRAPHY', label: 'Photography' },
             { value: 'MAKEUP', label: 'Makeup' },
             { value: 'CATERING', label: 'Catering' },
+            { value: 'MUSIC', label: 'Music' },
           ]}
         />
         <Input.Search allowClear placeholder="Search name, city or area" onSearch={(v) => { setQ(v.trim()); setPage(1); }} className="max-w-sm" />

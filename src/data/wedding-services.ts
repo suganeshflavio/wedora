@@ -119,6 +119,7 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
     ],
     wedoraSynergy:
       'Coordinate ceremony music cues and soundcheck timings directly within your Event schedule.',
+    action: { href: '/dj-music', label: 'Find wedding DJs & musicians near you' },
   },
   {
     slug: 'photography',

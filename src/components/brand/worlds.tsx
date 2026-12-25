@@ -6,10 +6,14 @@
  * Everything is decorative (aria-hidden, pointer-events-none), CSS-animated and switched off
  * when the device asks for reduced motion.
  */
-import { Camera, CalendarHeart, UtensilsCrossed, ClipboardList, Gift, HeartHandshake, Landmark, Sparkles, type LucideIcon } from 'lucide-react';
+import { Camera, CalendarHeart, Music2, UtensilsCrossed, ClipboardList, Gift, HeartHandshake, Landmark, Sparkles, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ComponentType, type CSSProperties } from 'react';
 import {
   BananaLeafFeast,
+  DholDrum,
+  DholMotif,
+  MusicNoteMotif,
+  ShehnaiMotif,
   ChilliMotif,
   LadduMotif,
   LeafMotif,
@@ -38,7 +42,7 @@ import {
 } from '@/components/brand/illustrations';
 import { Mandala } from '@/components/brand/ornaments';
 
-export type World = 'home' | 'connect' | 'gifts' | 'venues' | 'planner' | 'schedule' | 'photography' | 'makeup' | 'catering' | 'plain';
+export type World = 'home' | 'connect' | 'gifts' | 'venues' | 'planner' | 'schedule' | 'photography' | 'makeup' | 'catering' | 'music' | 'plain';
 
 type Motif = ComponentType<{ className?: string; style?: CSSProperties }>;
 
@@ -154,6 +158,20 @@ export const WORLD_THEMES: Record<Exclude<World, 'plain'>, Theme> = {
     movement: 'fall',
     count: 10,
   },
+  music: {
+    title: 'DJ & Music',
+    tagline: 'Sangeet nights, baraat beats, muhurtham melodies',
+    icon: Music2,
+    doors: 'linear-gradient(135deg, #4C1D95, #6D28D9 45%, #7F1D1D)',
+    motifs: [
+      { motif: MusicNoteMotif, color: '#6D28D9' },
+      { motif: DholMotif, color: 'var(--brand-primary)' },
+      { motif: ShehnaiMotif, color: 'var(--brand-gold)' },
+      { motif: MusicNoteMotif, color: '#C2185B' },
+    ],
+    movement: 'rise',
+    count: 12,
+  },
 };
 
 /** Deterministic 0..1 noise so server and client render the same particles. */
@@ -253,6 +271,12 @@ export function WorldBackdrop({ world }: { world: World }) {
     catering: (
       <>
         <BananaLeafFeast className="absolute -right-10 bottom-12 h-56 w-80 -rotate-6 opacity-[0.10] sm:h-72 sm:w-[26rem]" />
+        <Mandala className="wedora-spin-slow absolute -left-28 top-28 h-64 w-64 opacity-[0.06]" />
+      </>
+    ),
+    music: (
+      <>
+        <DholDrum className="absolute -right-10 bottom-12 h-56 w-72 -rotate-6 opacity-[0.10] sm:h-72 sm:w-96" />
         <Mandala className="wedora-spin-slow absolute -left-28 top-28 h-64 w-64 opacity-[0.06]" />
       </>
     ),

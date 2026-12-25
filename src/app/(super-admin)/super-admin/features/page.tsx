@@ -1,7 +1,7 @@
 'use client';
 
 import { App, Popconfirm, Switch, Typography } from 'antd';
-import { CalendarHeart, Camera, ClipboardList, Gift, HeartHandshake, Landmark, Sparkles, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { CalendarHeart, Camera, ClipboardList, Gift, HeartHandshake, Landmark, Music2, Sparkles, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { ErrorState, LoadingState } from '@/components/ui/state-feedback';
 import { useAdminFeatures, useUpdateFeatures } from '@/hooks/use-features';
@@ -15,6 +15,7 @@ const ICONS: Record<FeatureKey, LucideIcon> = {
   PHOTOGRAPHY: Camera,
   MAKEUP: Sparkles,
   CATERING: UtensilsCrossed,
+  MUSIC: Music2,
   PLANNER: ClipboardList,
 };
 
