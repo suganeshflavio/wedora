@@ -646,3 +646,126 @@ export function ChilliMotif({ className, style }: ArtProps) {
     </Svg>
   );
 }
+
+// ---- Bride emblem -------------------------------------------------------------------------------
+
+const EMBLEM_DOTS = Array.from({ length: 36 }, (_, i) => {
+  const a = (i / 36) * Math.PI * 2;
+  return { x: round2(100 + 90 * Math.cos(a)), y: round2(100 + 90 * Math.sin(a)), big: i % 3 === 0 };
+});
+
+/**
+ * Round emblem of an Indian bride in profile: dupatta over the head with a gold border,
+ * maang tikka, nath with its chain, jhumka, choker, lowered eyes, inside a gold medallion.
+ * 200 x 200. `animated` adds a gentle sparkle to the jewellery.
+ */
+export function BrideEmblem({ className, style, animated = false }: ArtProps & { animated?: boolean }) {
+  const twinkle = animated ? 'wedora-particle-twinkle' : undefined;
+  return (
+    <Svg viewBox="0 0 200 200" className={className} style={style}>
+      <defs>
+        <clipPath id="bride-emblem-clip">
+          <circle cx="100" cy="100" r="82" />
+        </clipPath>
+        <radialGradient id="bride-emblem-bg" cx="62%" cy="40%" r="75%">
+          <stop offset="0%" stopColor="#FFF4DC" />
+          <stop offset="100%" stopColor="#F4D9B0" />
+        </radialGradient>
+        <linearGradient id="bride-emblem-veil" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#B4232F" />
+          <stop offset="100%" stopColor={MAROON} />
+        </linearGradient>
+      </defs>
+
+      {/* medallion */}
+      <circle cx="100" cy="100" r="96" fill="var(--brand-gold)" />
+      <circle cx="100" cy="100" r="92" fill={MAROON} />
+      {EMBLEM_DOTS.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r={d.big ? 1.8 : 1} fill="var(--brand-gold-light)" />
+      ))}
+      <circle cx="100" cy="100" r="84" fill="none" stroke="var(--brand-gold)" strokeWidth="2.5" />
+
+      <g clipPath="url(#bride-emblem-clip)">
+        <circle cx="100" cy="100" r="82" fill="url(#bride-emblem-bg)" />
+        {/* sun-ray glow behind the head */}
+        <circle cx="104" cy="92" r="46" fill="#FFE3A3" opacity="0.55" />
+
+        {/* blouse and shoulders */}
+        <path d="M58,200 C60,172 76,160 100,158 C126,158 142,170 146,200 Z" fill={MAROON} />
+        <path d="M74,170 C86,164 112,162 132,170" stroke="var(--brand-gold)" strokeWidth="2" fill="none" strokeDasharray="1 3" strokeLinecap="round" />
+
+        {/* neck */}
+        <path d="M92,128 L90,160 L116,160 L113,128 Z" fill={SKIN_SHADE} />
+
+        {/* hair under the dupatta */}
+        <path d="M102,56 C86,58 76,72 76,92 C76,104 80,114 86,120 L94,112 C90,100 90,84 96,72 C99,66 104,61 110,59 Z" fill={HAIR} />
+
+        {/* face in profile, looking right */}
+        <path
+          d="M104,58 C116,58 124,66 125,77 L126,85 C128,89 133,94 133,97 C133,99.5 130,100.5 127,100.5
+             C128,103 128,105 126.5,107 C127.5,108.5 127,111 124.5,112.5 C124.5,117 123,121 119,124
+             C116,126 114,128 113.5,134 L92,134 C90,126 88,120 88,112 C86,96 90,76 96,66 C98,61 101,58 104,58 Z"
+          fill={SKIN}
+        />
+        {/* ear */}
+        <ellipse cx="97" cy="96" rx="4.6" ry="7" fill={SKIN_SHADE} />
+
+        {/* brow, lowered eye and lashes */}
+        <path d="M109,80 Q115,77 121,79.5" stroke={HAIR} strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path d="M110,88 Q115,91.5 120.5,88" stroke={HAIR} strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path d="M112,89.5 L111,92 M115,90.6 L114.6,93.2 M118,90 L118.4,92.6" stroke={HAIR} strokeWidth="1" strokeLinecap="round" />
+        {/* lips */}
+        <path d="M126.6,106.8 Q125,106.4 122.8,108.3 Q125,108.9 127.1,108.4 Z" fill="#B4232F" />
+        <path d="M127,108.6 Q125.6,111.2 123.4,109.6 Q125.2,109.6 127,108.6 Z" fill="#9B1C27" />
+
+        {/* dupatta over the head with gold border */}
+        <path
+          d="M116,60 C112,40 84,34 68,50 C54,64 54,96 60,128 C64,150 58,172 48,200 L92,200
+             C84,176 84,152 86,132 C80,118 78,98 84,80 C90,66 102,58 116,60 Z"
+          fill="url(#bride-emblem-veil)"
+        />
+        <path
+          d="M116,60 C102,58 90,66 84,80 C78,98 80,118 86,132 C84,152 84,176 92,200"
+          stroke="var(--brand-gold)" strokeWidth="3.5" fill="none" strokeLinecap="round"
+        />
+        <path
+          d="M113,56 C104,54 92,60 86,72 C80,86 78,102 82,122"
+          stroke="var(--brand-gold-light)" strokeWidth="1.2" fill="none" strokeDasharray="1 4" strokeLinecap="round"
+        />
+        {/* butis on the dupatta */}
+        {[
+          [72, 70], [66, 96], [70, 122], [64, 150], [74, 176], [90, 48],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.8" fill="var(--brand-gold-light)" opacity="0.9" />
+        ))}
+
+        {/* maang tikka */}
+        <path d="M108,59 C114,62 118,66 120,70" stroke="var(--brand-gold)" strokeWidth="1.4" fill="none" />
+        <circle cx="120.5" cy="72" r="3" fill="var(--brand-gold)" className={twinkle} />
+        <circle cx="120.5" cy="72" r="1.2" fill="#B4232F" />
+
+        {/* nath and its chain to the ear */}
+        <circle cx="128" cy="101" r="5.5" stroke="var(--brand-gold)" strokeWidth="1.6" fill="none" />
+        <path d="M123,104 C114,108 104,104 99,98" stroke="var(--brand-gold)" strokeWidth="0.9" fill="none" strokeDasharray="1.2 1.6" />
+        <circle cx="132.5" cy="103" r="1.4" fill="#F5F0E6" className={twinkle} style={animated ? { animationDelay: '0.6s' } : undefined} />
+
+        {/* jhumka */}
+        <path d="M97,102 L97,106" stroke="var(--brand-gold)" strokeWidth="1.2" />
+        <path d="M91.5,113 Q97,103 102.5,113 Z" fill="var(--brand-gold)" />
+        {[92.5, 95, 97.5, 100, 102].map((x) => (
+          <circle key={x} cx={x} cy="115" r="0.9" fill="var(--brand-gold-light)" />
+        ))}
+        <circle cx="97" cy="110" r="1.2" fill="#B4232F" className={twinkle} style={animated ? { animationDelay: '1.2s' } : undefined} />
+
+        {/* choker and rani haar */}
+        <path d="M91,140 Q102,148 114,141" stroke="var(--brand-gold)" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+        <path d="M90,148 Q102,162 116,149" stroke="var(--brand-gold)" strokeWidth="1.6" fill="none" strokeDasharray="0.1 3.4" strokeLinecap="round" />
+        <circle cx="102.5" cy="146" r="2" fill="#B4232F" />
+      </g>
+
+      {/* lotus at the foot of the medallion */}
+      <path d="M100,188 C94,182 94,176 100,170 C106,176 106,182 100,188 Z" fill="var(--brand-gold)" />
+      <path d="M100,188 C92,186 86,182 84,176 C92,176 97,180 100,188 Z M100,188 C108,186 114,182 116,176 C108,176 103,180 100,188 Z" fill="var(--brand-gold-light)" />
+    </Svg>
+  );
+}

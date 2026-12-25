@@ -5,7 +5,7 @@ import { ClipboardList, Heart, Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { BananaLeafFeast, FilmReel, VanityMirror, WeddingCamera } from '@/components/brand/illustrations';
+import { BananaLeafFeast, BrideEmblem, FilmReel, WeddingCamera } from '@/components/brand/illustrations';
 import { WorldBackdrop, WorldGate } from '@/components/brand/worlds';
 import { PublicFooter, PublicHeader } from '@/components/brand/public-chrome';
 import { FeatureGate } from '@/components/ui/feature-gate';
@@ -41,7 +41,7 @@ export function ProsPageChrome({ category, children }: { category: ProCategory; 
             ) : category === 'CATERING' ? (
               <BananaLeafFeast animated className="h-full w-full drop-shadow-md" />
             ) : (
-              <VanityMirror animated className="h-full w-full drop-shadow-md" />
+              <BrideEmblem animated className="absolute -top-2 right-2 h-28 w-28 drop-shadow-md" />
             )}
           </div>
         ) : null}

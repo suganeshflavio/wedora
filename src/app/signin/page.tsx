@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { AuthPageLayout } from '@/components/auth/auth-page-layout';
+import { BrideEmblem } from '@/components/brand/illustrations';
 import { GuestOtpCard } from '@/components/guest/guest-otp-card';
 import { LoadingState } from '@/components/ui/state-feedback';
 import { useCurrentPrincipal } from '@/hooks/use-auth';
@@ -50,6 +51,7 @@ function SignInContent() {
 
   return (
     <AuthPageLayout
+      emblem={<BrideEmblem animated className="h-full w-full" />}
       title="Sign in to Wedora"
       subtitle="Shortlist favourites, send enquiries and join weddings. No password needed."
       footer={
